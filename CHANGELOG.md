@@ -2,6 +2,12 @@
 
 All notable changes to MikeDown Editor are documented here.
 
+## [2.18.1] - 2026-12-01
+
+### Fixed
+
+- Copying text selected inside a table cell now copies just that text, not a one-cell markdown table.
+
 ## [2.18.0] - 2026-11-06
 
 ### Added

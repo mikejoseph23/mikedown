@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Copying text selected inside a table cell now copies just that text, not a one-cell markdown table. The table copy serializer now leaves a selection inside one cell to the plain-text serializer.
+
 ## 0.4.0
 
 - New `ai/docs/` module (public through `@mikedown/core/ai`): the documentation base model, home document precedence, link graph, keyword fallback, secrets scan, citations and the navigation loop. Hosts provide `host.docs` (`MikeDownDocsHost`) to back it; without it the chat shows "This document" only.
