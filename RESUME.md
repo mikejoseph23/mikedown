@@ -42,11 +42,10 @@ See `CLAUDE.md` for critical constraints (never mutate `editor.view.dom` outside
 
 ## Planning Docs
 
-- `ai-activity-panel-plan.md`: complete. File into `docs/` with `/iadev:repo-markdown-cleanup`.
 - `workspace-rag-plan.md`: M11 (hands-on) open, walked through 1.1 only; S1 to S13 security table. `workspace-rag-hands-on.md` is the checklist.
 - `ghost-text-plan.md`: M7 accepted 2026-11-06; three decisions still open. File into `docs/` when those are settled.
-- `table-editing-improvements-plan.md`, `desktop-site-redesign-plan.md`: done, hand checks only.
-- `ai-setup-privacy-polish-plan.md`: T4 Desktop and Q8 open. `ai-inference-engines-plan.md`: done. `angular-core-extraction-plan.md`: M10 open.
+- `ai-setup-privacy-polish-plan.md`: T4 Desktop and Q8 open.
+- Filed 2026-12-01: `docs/ai-activity-panel-plan.md`, `docs/ai-inference-engines-plan.md`, `docs/table-editing-improvements-plan.md`, `docs/angular-core-extraction-plan.md` (M10 moved to BACKLOG.md), `docs/_archive/desktop-site-redesign-plan.md`.
 - `docs/README.md`: index of finished plans.
 
 ## Servers

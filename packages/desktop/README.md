@@ -223,7 +223,7 @@ hidden).
 
 ### AI engines (`commands/ai.rs`)
 
-The AI provider layer (see `ai-inference-engines-plan.md`) runs in Rust: the
+The AI provider layer (see `docs/ai-inference-engines-plan.md`) runs in Rust: the
 webview never opens a socket to an engine and never sees an API key. The
 commands are `ai_complete` (streams `ai-token:<id>`, then `ai-done:<id>` or
 `ai-error:<id>` to the calling window; closing the window cancels its

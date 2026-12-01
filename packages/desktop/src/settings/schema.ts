@@ -26,7 +26,7 @@ export const DESKTOP_KEY_DEFAULTS = {
   'tree.confirmDelete': true,
   'outline.visibility': 'never',
   'outline.sectionPrefs': {} as Record<string, boolean>,
-  // AI inference engines (ai-inference-engines-plan.md). Same keys the VS Code
+  // AI inference engines (docs/ai-inference-engines-plan.md). Same keys the VS Code
   // extension keeps under `mikedown.ai.*`; core's `parseAiSettings` validates
   // the open-ended values, so only the container type is checked here.
   'ai.enabled': false,
