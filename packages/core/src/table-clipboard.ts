@@ -212,6 +212,10 @@ export function sliceToMarkdown(editor: Editor, slice: Slice): string | null {
   if (!serializer) {return null;}
   const { schema } = editor;
   let content = slice.content;
+  // Text selected inside one cell: the slice still wraps it in table > row >
+  // cell (open on both sides), but it is plain text, not a table.
+  if (content.childCount === 1 && content.firstChild?.type.name === 'table'
+      && slice.openStart >= 3 && slice.openEnd >= 3) {return null;}
   // A CellSelection that is not the whole table copies bare rows.
   if (content.firstChild?.type.name === 'tableRow') {
     const rows: PMNode[] = [];

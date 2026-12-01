@@ -279,6 +279,15 @@ describe('Copying a table', () => {
     expect(text.endsWith('| c | 4 |\n\nAfter')).toBe(true);
   });
 
+  it('copies text selected inside one cell as plain text, not a table', () => {
+    const h = mount('| Host | Role |\n| --- | --- |\n| `sandbox-web02` | deploy |\n');
+    const { view } = h.tiptap;
+    view.focus();
+    const from = cellTextPos(h, 2);
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, from + 'sandbox-web02'.length)));
+    expect(copy(h)['text/plain']).toBe('sandbox-web02');
+  });
+
   it('leaves copies without a table to the default serializer', () => {
     const h = mount('One **two**\n\nThree\n');
     const { view } = h.tiptap;
