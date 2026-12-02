@@ -17,7 +17,7 @@ See `CLAUDE.md` for critical constraints (never mutate `editor.view.dom` outside
 
 - **Desktop:** `verify-published.sh` passed on www, apex, edge and origin. Mike confirmed the in-app update to 0.6.2 works on his Mac; Windows not tried.
 - **Shipped under-walked, Mike's call:** chat and documentation bases had only checklist 1.1 walked (VS Code). Inline suggestions was accepted as a whole with only its first step reported. All of it is experimental and off by default.
-- `develop` is pushed except for the wrap-up docs commit.
+- `develop` and every release tag are pushed.
 
 ## What's Done
 
@@ -70,17 +70,18 @@ See `CLAUDE.md` for critical constraints (never mutate `editor.view.dom` outside
 
 ## Recent Git Log (`develop`)
 
-- `deef2b1` MikeDown Desktop 0.6.0
-- `255735c` Release 2.18.0
-- `feb3205` Pin Desktop to @mikedown/core 0.4.0
-- `d32102b` npm packages 0.4.0
-- `c5e24c8` Add an Inline suggestions switch to the AI menu
+- `35d22d5` Record the 2.18.1, 0.4.1 and Desktop 0.6.2 hotfix in RESUME
+- `9108384` MikeDown Desktop 0.6.2
+- `49ba6b9` Release 2.18.1 and @mikedown/* 0.4.1
+- `236e38b` Archive processed working docs from the repo root
+- `977e582` Copy text selected inside a table cell as plain text, not a one-cell table
+- `98d7ba0` MikeDown Desktop 0.6.1
 
 ## Any Other Notes
 
 - **Commits:** no AI attribution. A PreToolUse hook blocks commands containing the strings, even in a grep in the same command.
 - **Workers:** Mike wants small fixes done by Sonnet subagents directly, no clipboard; orchestrators get a clipboard kickoff for a fresh Opus context. Tell subagents not to spawn agents. Stop idle subagents.
-- **Tests:** `npm run test:unit` exits 1 from 3 pre-existing `elementFromPoint` errors in `packages/core/test/table-editing.test.ts`; judge by counts. Flaky: `ai-engineService.test.ts` "routes a request without a route through core" (log regex misses `~N tok/s`). Run vitest from the repo root, not `packages/core`. Run `npm run build:core` before Desktop `tsc`.
+- **Tests:** `npm run test:unit` exits 1 from 3 pre-existing jsdom `elementFromPoint` errors (mousedown in table tests); judge by counts. Flaky: `ai-engineService.test.ts` "routes a request without a route through core" (log regex misses `~N tok/s`). Run vitest from the repo root, not `packages/core`. Run `npm run build:core` before Desktop `tsc`.
 - **Chat is read-only:** Insert at cursor is the only write. "Proposed edits" is in the RAG plan's Later section.
-- **Release gotchas:** `npm publish` waits at "Press ENTER to open in the browser" for each package, and the request expires in about 5 minutes with a 404; the registry shows a new version about 2 minutes after the `202`. Bumping the Desktop pin can leave a stale `packages/desktop/node_modules/@mikedown`, which fails `vsce package` with `ELSPROBLEMS`; delete that folder. `release.sh` and `vsix:minor` can't overlap, since the former refuses a dirty tree. A subagent waiting on a long background build can stall, so check the artifacts yourself.
+- **Release gotchas:** `npm publish` waits at "Press ENTER to open in the browser" for each package, and the request expires in about 5 minutes with a 404; the registry shows a new version about 2 minutes after the `202`. Bumping the Desktop pin can leave a stale `packages/desktop/node_modules/@mikedown`, which fails `vsce package` with `ELSPROBLEMS`; delete that folder. `release.sh` and `vsix:minor` can't overlap, since the former refuses a dirty tree. A subagent waiting on a long background build can stall, so check the artifacts yourself. Desktop: write `packages/desktop/deploy/release-notes/<v>.md`, run `release.sh patch --notes-file <it> --yes --publish`; it stops after the Mac half (exit 10) until the bump commit is pushed, then re-run with `--no-bump` and the same flags; tag `desktop-v<v>` afterwards.
 - Never run machine-wide `pkill`; kill by PID. Mike's npm 2FA is a passkey (see memory).
