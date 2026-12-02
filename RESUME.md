@@ -13,26 +13,26 @@ See `CLAUDE.md` for critical constraints (never mutate `editor.view.dom` outside
 
 ## Current Status
 
-**Shipped 2026-11-06: Desktop 0.6.0 (published and verified), npm family 0.4.0 (live). Extension 2.18.0 is built but waits on Mike's Marketplace upload.**
+**Shipped 2026-12-01 hotfix: extension 2.18.1, npm family 0.4.1, Desktop 0.6.2.** All live and tagged (`v2.18.1`, `desktop-v0.6.2`; `v2.18.0` added on `255735c`). One fix: copying text selected inside a table cell copied a one-cell markdown table (`977e582`).
 
-- **Extension:** `mikedown-editor-2.18.0.vsix` at the repo root; commit `255735c` (`Release 2.18.0`). After the upload: `git tag v2.18.0 255735c && git push origin v2.18.0`.
-- **Desktop:** tag `desktop-v0.6.0` is pushed. `verify-published.sh` passed on www, apex, edge and origin. The in-app update from 0.5.0 has not been tried on a Mac or Windows box.
+- **Desktop:** `verify-published.sh` passed on www, apex, edge and origin. Mike confirmed the in-app update to 0.6.2 works on his Mac; Windows not tried.
 - **Shipped under-walked, Mike's call:** chat and documentation bases had only checklist 1.1 walked (VS Code). Inline suggestions was accepted as a whole with only its first step reported. All of it is experimental and off by default.
 - `develop` is pushed except for the wrap-up docs commit.
 
 ## What's Done
 
 1. **2026-11-05, built:** AI Activity panel, per-feature AI toggles, documentation bases (chat, 9 security fixes), inline suggestions.
-2. **2026-11-06, ghost text:** M7 accepted by Mike. Added an Inline suggestions on/off row to the AI menu, saved at once (`c5e24c8`).
-3. **2026-11-06, released:** npm 0.4.0, Desktop 0.6.0, extension 2.18.0 built. Changelogs split core's 0.3.0 and 0.4.0 entries; Desktop notes gained Chat and the fixes.
-4. **Backlog added:** spell check toolbar toggle and on by default for new users. Flipping the default also affects existing users who never set it; decide before building.
+2. **2026-11-06, released:** npm 0.4.0, Desktop 0.6.0, extension 2.18.0 (ghost text M7 accepted by Mike).
+3. **2026-11-14, Desktop 0.6.1:** print and Export as PDF through the native print sheet on macOS.
+4. **2026-12-01, hotfix:** table-cell copy fix in all three channels; Desktop pins `@mikedown/core` 0.4.1. Root markdown cleanup filed five plans into `docs/` and `docs/_archive/` (`236e38b`).
+5. **Backlog added:** spell check toolbar toggle and on by default for new users. Flipping the default also affects existing users who never set it; decide before building.
 
 ## What's Next
 
-1. **Mike:** upload the 2.18.0 `.vsix` to the Marketplace, then tag it (see above).
-2. **Try the in-app update** on a Mac and a Windows box running Desktop 0.5.0 (Help > Check for Updates).
-3. **Site-only publish, if wanted:** the Desktop publish refreshed the download page only. Next site release is `0.6.0-site.1`.
-4. **Bump the core pin downstream** (LymeStarter, Quantico Creek) to `@mikedown/core` 0.4.0 when convenient.
+1. **Try the in-app update on Windows** (Help > Check for Updates from 0.6.1 or earlier). macOS confirmed on 0.6.2.
+2. **Site-only publish, if wanted:** the Desktop publish refreshed the download page only. Next site release is `0.6.2-site.1`.
+3. **Bump the core pin downstream** (LymeStarter, Quantico Creek) to `@mikedown/core` 0.4.1 when convenient.
+4. **npm login:** the token had expired on 2026-12-01, so the first publish only packed tarballs. Run `npm whoami` before `release:npm -- --publish`.
 5. **Finish the RAG walk** from 1.2 in `workspace-rag-hands-on.md`, both hosts; bugs now reach users, so fix what it finds as patch releases. Then tick M11, log sign-off, move `workspace-rag-plan.md` to `docs/`, fix the link in `docs/ai-writing-features-plan.md`, and remove the RAG entry from `.orchestrator/active-sessions.json`.
 6. **Decisions for Mike** (day-man recommendations in parentheses):
    - RAG: follow-ups see earlier turns? (yes, last few); re-ask consent when base pages first go to an allowed engine? (no); show health immediately on add? (yes); Insert keeps images whose URL is in a cited section? (yes, as built).
@@ -54,7 +54,7 @@ See `CLAUDE.md` for critical constraints (never mutate `editor.view.dom` outside
 - **Desktop dev:** `npm run dev` in `packages/desktop`. Quit the installed MikeDown first (single instance).
 - **Site:** `npm run dev:site` (port 5180, base `/mikedown/`).
 - **AI engines:** oMLX `http://127.0.0.1:8000/v1` (never print the key); LM Studio on `:1234`.
-- **Production:** LymeDeploy project `mikedown-downloads`; `packages/desktop/deploy/release.sh`, `pack-for-lymedeploy.sh` (site-only next: `0.6.0-site.1`).
+- **Production:** LymeDeploy project `mikedown-downloads`; `packages/desktop/deploy/release.sh`, `pack-for-lymedeploy.sh` (site-only next: `0.6.2-site.1`).
 
 ## Key File Paths
 
