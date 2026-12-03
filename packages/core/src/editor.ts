@@ -172,7 +172,7 @@ export function buildEditorShell(container: HTMLElement, features: MikeDownFeatu
     toolbar = document.createElement('div');
     toolbar.className = 'mikedown-toolbar';
     toolbar.setAttribute('role', 'toolbar');
-    toolbar.setAttribute('aria-label', 'Formatting toolbar');
+    toolbar.setAttribute('aria-label', l10n.t('Formatting toolbar'));
     root.appendChild(toolbar);
   } else {
     root.classList.add('mikedown-no-toolbar');
@@ -183,13 +183,13 @@ export function buildEditorShell(container: HTMLElement, features: MikeDownFeatu
   if (features.sidebar) {
     sidebar = document.createElement('aside');
     sidebar.className = 'mikedown-outline-sidebar';
-    sidebar.setAttribute('aria-label', 'Document sidebar');
+    sidebar.setAttribute('aria-label', l10n.t('Document sidebar'));
     sidebar.hidden = true;
     sidebarToggle = document.createElement('button');
     sidebarToggle.type = 'button';
     sidebarToggle.className = 'mikedown-outline-toggle';
-    sidebarToggle.setAttribute('aria-label', 'Show sidebar');
-    sidebarToggle.title = 'Show sidebar';
+    sidebarToggle.setAttribute('aria-label', l10n.t('Show sidebar'));
+    sidebarToggle.title = l10n.t('Show sidebar');
     sidebarToggle.setAttribute('aria-expanded', 'false');
     root.append(sidebar, sidebarToggle);
   }
@@ -198,7 +198,7 @@ export function buildEditorShell(container: HTMLElement, features: MikeDownFeatu
   editorContainer.className = 'mikedown-editor-container';
   if (landmark) {
     editorContainer.setAttribute('role', 'main');
-    editorContainer.setAttribute('aria-label', 'Markdown editor');
+    editorContainer.setAttribute('aria-label', l10n.t('Markdown editor'));
   }
 
   const sourceContainer = document.createElement('div');
@@ -271,6 +271,11 @@ function restoreFrontmatter(frontmatter: string | null, body: string): string {
   return `---\n${frontmatter}\n---\n${body}`;
 }
 
+/** Escape text (a translated label) for use inside markup: text nodes and quoted attributes. */
+function escapeMarkup(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 /** Renders a package.json key chord ("ctrl+shift+s") as "Ctrl+Shift+S". */
 function formatHotkeyChord(chord: string): string {
   return chord
@@ -331,11 +336,11 @@ const toolbarIcons = {
 // same way.
 
 const CALLOUT_KIND_LABEL: Record<CalloutKind, string> = {
-  note: 'Note',
-  tip: 'Tip',
-  important: 'Important',
-  warning: 'Warning',
-  caution: 'Caution',
+  note: l10n.mark('Note'),
+  tip: l10n.mark('Tip'),
+  important: l10n.mark('Important'),
+  warning: l10n.mark('Warning'),
+  caution: l10n.mark('Caution'),
 };
 
 const CALLOUT_KIND_ICON_CHAR: Record<CalloutKind, string> = {
@@ -347,7 +352,7 @@ const CALLOUT_KIND_ICON_CHAR: Record<CalloutKind, string> = {
 };
 
 function calloutKindLabel(kind: CalloutKind): string {
-  return CALLOUT_KIND_LABEL[kind];
+  return l10n.lookup(CALLOUT_KIND_LABEL[kind]);
 }
 
 function calloutBadgeIcon(kind: CalloutKind): string {
@@ -420,7 +425,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
   const surfaceAttrs: Record<string, string> = {};
   if (options.id) {surfaceAttrs.id = options.id;}
   if (options.ariaLabelledBy) {surfaceAttrs['aria-labelledby'] = options.ariaLabelledBy;}
-  surfaceAttrs['aria-label'] = options.ariaLabel || (options.ariaLabelledBy ? '' : 'Document text');
+  surfaceAttrs['aria-label'] = options.ariaLabel || (options.ariaLabelledBy ? '' : l10n.t('Document text'));
   if (!surfaceAttrs['aria-label']) {delete surfaceAttrs['aria-label'];}
   const { root, editorContainer, sourceContainer } = shell;
 
@@ -767,7 +772,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const dialog = document.createElement('div');
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-label', 'Insert Link');
+    dialog.setAttribute('aria-label', l10n.t('Insert Link'));
     dialog.style.cssText = [
       'background:var(--mikedown-surface-raised,var(--mikedown-surface,#252526))',
       'border:1px solid var(--mikedown-border,rgba(128,128,128,0.35))',
@@ -781,17 +786,17 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     ].join(';');
 
     const title = document.createElement('div');
-    title.textContent = 'Insert Link';
+    title.textContent = l10n.t('Insert Link');
     title.style.cssText = 'font-weight:600;font-size:14px;color:var(--mikedown-text,#d4d4d4)';
 
     const fieldWrapper = document.createElement('div');
     const fieldLabel = document.createElement('label');
-    fieldLabel.textContent = 'URL';
+    fieldLabel.textContent = l10n.t('URL');
     fieldLabel.style.cssText = 'display:block;font-size:12px;font-weight:500;margin-bottom:4px;color:var(--mikedown-text-muted)';
 
     const urlInput = document.createElement('input');
     urlInput.type = 'text';
-    urlInput.placeholder = 'https:// or ./relative.md or #anchor';
+    urlInput.placeholder = l10n.t('https:// or ./relative.md or #anchor');
     urlInput.value = existing ?? '';
     urlInput.style.cssText = [
       'width:100%',
@@ -812,7 +817,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     btnRow.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;padding-top:4px';
 
     const cancelBtn = document.createElement('button');
-    cancelBtn.textContent = 'Cancel';
+    cancelBtn.textContent = l10n.t('Cancel');
     cancelBtn.style.cssText = [
       'padding:5px 14px',
       'background:transparent',
@@ -824,7 +829,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     ].join(';');
 
     const confirmBtn = document.createElement('button');
-    confirmBtn.textContent = existing ? 'Update' : 'Insert';
+    confirmBtn.textContent = existing ? l10n.t('Update') : l10n.t('Insert');
     confirmBtn.style.cssText = [
       'padding:5px 14px',
       'background:var(--mikedown-accent,#0e639c)',
@@ -903,7 +908,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const dialog = document.createElement('div');
     dialog.setAttribute('role', 'dialog');
     dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-label', 'Insert Image');
+    dialog.setAttribute('aria-label', l10n.t('Insert Image'));
     dialog.style.cssText = [
       'background:var(--mikedown-surface-raised,var(--mikedown-surface,#252526))',
       'border:1px solid var(--mikedown-border,rgba(128,128,128,0.35))',
@@ -917,7 +922,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     ].join(';');
 
     const title = document.createElement('div');
-    title.textContent = 'Insert Image';
+    title.textContent = l10n.t('Insert Image');
     title.style.cssText = 'font-weight:600;font-size:14px;color:var(--mikedown-text,#d4d4d4)';
 
     const makeField = (label: string, placeholder: string, value: string): { wrapper: HTMLElement; input: HTMLInputElement } => {
@@ -945,14 +950,14 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       return { wrapper, input };
     };
 
-    const srcField = makeField('Path or URL', './image.png or https://...', '');
-    const altField = makeField('Alt text', 'Describe the image (optional)', '');
+    const srcField = makeField(l10n.t('Path or URL'), l10n.t('./image.png or https://...'), '');
+    const altField = makeField(l10n.t('Alt text'), l10n.t('Describe the image (optional)'), '');
 
     const btnRow = document.createElement('div');
     btnRow.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;padding-top:4px';
 
     const cancelBtn = document.createElement('button');
-    cancelBtn.textContent = 'Cancel';
+    cancelBtn.textContent = l10n.t('Cancel');
     cancelBtn.style.cssText = [
       'padding:5px 14px',
       'background:transparent',
@@ -964,7 +969,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     ].join(';');
 
     const confirmBtn = document.createElement('button');
-    confirmBtn.textContent = 'Insert';
+    confirmBtn.textContent = l10n.t('Insert');
     confirmBtn.style.cssText = [
       'padding:5px 14px',
       'background:var(--mikedown-accent,#0e639c)',
@@ -1035,7 +1040,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     if (host.openKeybindings) {
       const intro = document.createElement('div');
       intro.className = 'settings-desc';
-      intro.textContent = 'To remap any of these, use VS Code’s own Keyboard Shortcuts UI — MikeDown can’t rewrite keybindings.json itself.';
+      intro.textContent = l10n.t('To remap any of these, use VS Code’s own Keyboard Shortcuts UI — MikeDown can’t rewrite keybindings.json itself.');
       panel.appendChild(intro);
     }
 
@@ -1044,7 +1049,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
     const thead = document.createElement('thead');
     const headRow = document.createElement('tr');
-    for (const label of ['Action', 'Shortcut']) {
+    for (const label of [l10n.t('Action'), l10n.t('Shortcut')]) {
       const th = document.createElement('th');
       th.textContent = label;
       headRow.appendChild(th);
@@ -1059,7 +1064,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     for (const hk of MIKEDOWN_HOTKEYS) {
       const row = document.createElement('tr');
       const labelCell = document.createElement('td');
-      labelCell.textContent = hk.label;
+      labelCell.textContent = l10n.lookup(hk.label);
       const keyCell = document.createElement('td');
       keyCell.textContent = `${formatHotkeyChord(hk.mac)} / ${formatHotkeyChord(hk.win)}`;
       row.append(labelCell, keyCell);
@@ -1069,13 +1074,13 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const tableHeadCell = document.createElement('th');
     tableHeadCell.colSpan = 2;
     tableHeadCell.scope = 'rowgroup';
-    tableHeadCell.textContent = 'In a table';
+    tableHeadCell.textContent = l10n.t('In a table');
     tableHead.appendChild(tableHeadCell);
     tbody.appendChild(tableHead);
     for (const hk of MIKEDOWN_TABLE_HOTKEYS) {
       const row = document.createElement('tr');
       const labelCell = document.createElement('td');
-      labelCell.textContent = hk.label;
+      labelCell.textContent = l10n.lookup(hk.label);
       const keyCell = document.createElement('td');
       keyCell.textContent = hk.mac === hk.win
         ? formatHotkeyChord(hk.mac)
@@ -1089,7 +1094,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     if (host.openKeybindings) {
       const customizeBtn = document.createElement('button');
       customizeBtn.type = 'button';
-      customizeBtn.textContent = 'Customize in VS Code…';
+      customizeBtn.textContent = l10n.t('Customize in VS Code…');
       customizeBtn.className = 'settings-btn';
       customizeBtn.addEventListener('click', () => {
         host.openKeybindings?.();
@@ -1134,7 +1139,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const modal = document.createElement('div');
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-label', 'MikeDown Settings');
+    modal.setAttribute('aria-label', l10n.t('MikeDown Settings'));
     modal.className = 'settings-modal';
 
     // Read current values from CSS custom properties
@@ -1147,7 +1152,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const title = document.createElement('div');
     title.className = 'settings-header';
     const titleText = document.createElement('h2');
-    titleText.textContent = 'Settings';
+    titleText.textContent = l10n.t('Settings');
     titleText.className = 'settings-title';
     const closeBtn = document.createElement('button');
     closeBtn.innerHTML = '&times;';
@@ -1157,7 +1162,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     title.appendChild(closeBtn);
 
     // ── Font Size
-    const fontSizeRow = makeRow('Font Size', 'Size in pixels for the editor content.', 'inline');
+    const fontSizeRow = makeRow(l10n.t('Font Size'), l10n.t('Size in pixels for the editor content.'), 'inline');
     const fontSizeInput = document.createElement('input');
     fontSizeInput.type = 'range';
     fontSizeInput.min = String(WHEEL_ZOOM_MIN);
@@ -1192,19 +1197,19 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const winMono = "Consolas, 'Cascadia Code', monospace";
 
     const fontThemes = [
-      { label: 'Editorial', heading: isMacSettings ? macSans : winSans, body: isMacSettings ? macSerif : winSerif, desc: 'Sans headings, serif body' },
-      { label: 'Magazine', heading: isMacSettings ? macSans2 : winSans2, body: isMacSettings ? macSerif2 : winSerif2, desc: 'Sans headings, serif body' },
-      { label: 'Notebook', heading: "Georgia, 'Times New Roman', serif", body: isMacSettings ? macSans : winSans2, desc: 'Serif headings, sans body' },
-      { label: 'Academic', heading: isMacSettings ? macSerif2 : winSerif2, body: isMacSettings ? macSans : winSans, desc: 'Serif headings, sans body' },
-      { label: 'Technical', heading: isMacSettings ? macSans : winSans, body: isMacSettings ? macMono : winMono, desc: 'Sans headings, mono body' },
-      { label: 'Manuscript', heading: "Georgia, 'Times New Roman', serif", body: isMacSettings ? macMono : winMono, desc: 'Serif headings, mono body' },
-      { label: 'Modern', heading: isMacSettings ? macSans : winSans, body: isMacSettings ? macSans : winSans, desc: 'Clean sans throughout' },
-      { label: 'Classic', heading: "Georgia, 'Times New Roman', serif", body: "Georgia, 'Times New Roman', serif", desc: 'Traditional serif throughout' },
-      { label: 'Literary', heading: isMacSettings ? macSerif2 : winSerif2, body: isMacSettings ? macSerif : winSerif, desc: 'Two-serif pairing' },
-      { label: 'Developer', heading: isMacSettings ? macMono : winMono, body: isMacSettings ? macMono : winMono, desc: 'Monospace everything' },
+      { label: l10n.t('Editorial'), heading: isMacSettings ? macSans : winSans, body: isMacSettings ? macSerif : winSerif, desc: l10n.t('Sans headings, serif body') },
+      { label: l10n.t('Magazine'), heading: isMacSettings ? macSans2 : winSans2, body: isMacSettings ? macSerif2 : winSerif2, desc: l10n.t('Sans headings, serif body') },
+      { label: l10n.t('Notebook'), heading: "Georgia, 'Times New Roman', serif", body: isMacSettings ? macSans : winSans2, desc: l10n.t('Serif headings, sans body') },
+      { label: l10n.t('Academic'), heading: isMacSettings ? macSerif2 : winSerif2, body: isMacSettings ? macSans : winSans, desc: l10n.t('Serif headings, sans body') },
+      { label: l10n.t('Technical'), heading: isMacSettings ? macSans : winSans, body: isMacSettings ? macMono : winMono, desc: l10n.t('Sans headings, mono body') },
+      { label: l10n.t('Manuscript'), heading: "Georgia, 'Times New Roman', serif", body: isMacSettings ? macMono : winMono, desc: l10n.t('Serif headings, mono body') },
+      { label: l10n.t('Modern'), heading: isMacSettings ? macSans : winSans, body: isMacSettings ? macSans : winSans, desc: l10n.t('Clean sans throughout') },
+      { label: l10n.t('Classic'), heading: "Georgia, 'Times New Roman', serif", body: "Georgia, 'Times New Roman', serif", desc: l10n.t('Traditional serif throughout') },
+      { label: l10n.t('Literary'), heading: isMacSettings ? macSerif2 : winSerif2, body: isMacSettings ? macSerif : winSerif, desc: l10n.t('Two-serif pairing') },
+      { label: l10n.t('Developer'), heading: isMacSettings ? macMono : winMono, body: isMacSettings ? macMono : winMono, desc: l10n.t('Monospace everything') },
     ];
 
-    const fontThemeRow = makeRow('Font Theme', 'Choose a heading + body font pairing. Click to preview live.');
+    const fontThemeRow = makeRow(l10n.t('Font Theme'), l10n.t('Choose a heading + body font pairing. Click to preview live.'));
 
     const currentBodyFont = currentFontFamily || fontThemes[0].body;
     const currentHeadingFont = computed.getPropertyValue('--mikedown-heading-font-family').trim() || fontThemes[0].heading;
@@ -1215,15 +1220,15 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
     // Find current theme
     const currentTheme = fontThemes.find(t => t.body === currentBodyFont && t.heading === currentHeadingFont);
-    const currentThemeLabel = currentTheme ? currentTheme.label : 'Custom';
+    const currentThemeLabel = currentTheme ? currentTheme.label : l10n.t('Custom');
 
     // Current indicator + revert
     const themeCurrentRow = document.createElement('div');
     themeCurrentRow.className = 'settings-theme-current';
     const themeIndicator = document.createElement('span');
-    themeIndicator.textContent = `Current: ${currentThemeLabel}`;
+    themeIndicator.textContent = l10n.t('Current: {0}', currentThemeLabel);
     const themeRevertBtn = document.createElement('button');
-    themeRevertBtn.textContent = 'Revert';
+    themeRevertBtn.textContent = l10n.t('Revert');
     themeRevertBtn.className = 'settings-btn';
     themeRevertBtn.style.display = 'none';
     themeRevertBtn.addEventListener('click', () => {
@@ -1274,12 +1279,12 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
       const headingSample = document.createElement('div');
       headingSample.setAttribute('data-role', 'heading');
-      headingSample.textContent = 'The Quick Brown Fox Jumps';
+      headingSample.textContent = l10n.t('The Quick Brown Fox Jumps');
       headingSample.className = 'settings-theme-heading';
       headingSample.style.fontFamily = theme.heading;
       const bodySample = document.createElement('div');
       bodySample.setAttribute('data-role', 'body');
-      bodySample.textContent = 'Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump! 0123456789 — "quotes" & more.';
+      bodySample.textContent = l10n.t('Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump! 0123456789 — "quotes" & more.');
       bodySample.className = 'settings-theme-body';
       bodySample.style.fontFamily = theme.body;
 
@@ -1335,14 +1340,14 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     updateThemeItems();
 
     // ── Content Width
-    const widthRow = makeRow('Content Width', 'Max width of the editor content area. Use "100%" for full width or a value like "800px".', 'inline');
+    const widthRow = makeRow(l10n.t('Content Width'), l10n.t('Max width of the editor content area. Use "100%" for full width or a value like "800px".'), 'inline');
     const widthSelect = document.createElement('select');
     widthSelect.className = 'settings-input';
     const widthOptions = [
-      { value: '100%', label: 'Full Width' },
-      { value: '900px', label: 'Wide (900px)' },
-      { value: '780px', label: 'Medium (780px)' },
-      { value: '650px', label: 'Narrow (650px)' },
+      { value: '100%', label: l10n.t('Full Width') },
+      { value: '900px', label: l10n.t('Wide (900px)') },
+      { value: '780px', label: l10n.t('Medium (780px)') },
+      { value: '650px', label: l10n.t('Narrow (650px)') },
     ];
     widthOptions.forEach(opt => {
       const option = document.createElement('option');
@@ -1358,88 +1363,88 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
     // ── Behavior tab fields
     const ctrlWheelZoomField = makeCheckboxRow(
-      'Ctrl + scroll changes font size',
-      'Hold Ctrl (Cmd on macOS) and scroll, or pinch on a trackpad, to resize editor text.',
+      l10n.t('Ctrl + scroll changes font size'),
+      l10n.t('Hold Ctrl (Cmd on macOS) and scroll, or pinch on a trackpad, to resize editor text.'),
       currentCtrlWheelZoom,
     );
     const mermaidField = makeCheckboxRow(
-      'Render Mermaid diagrams',
-      'Display ```mermaid code blocks as rendered diagrams. Click a diagram to edit its source.',
+      l10n.t('Render Mermaid diagrams'),
+      l10n.t('Display ```mermaid code blocks as rendered diagrams. Click a diagram to edit its source.'),
       currentRenderMermaidDiagrams,
     );
     const mathField = makeCheckboxRow(
-      'Render math',
-      'Display $inline$ and $$display$$ LaTeX as formulas (KaTeX). Click a formula to edit it.',
+      l10n.t('Render math'),
+      l10n.t('Display $inline$ and $$display$$ LaTeX as formulas (KaTeX). Click a formula to edit it.'),
       currentRenderMath,
     );
     const tagsField = makeCheckboxRow(
-      'Tags',
-      'Highlight inline #tags and list them in the sidebar.'
-        + (tagsAvailable ? ' Known tags are suggested as you type #.' : '')
-        + (host.openTag ? ' Cmd/Ctrl+click a tag to find other documents that use it.' : ''),
+      l10n.t('Tags'),
+      l10n.t('Highlight inline #tags and list them in the sidebar.')
+        + (tagsAvailable ? ' ' + l10n.t('Known tags are suggested as you type #.') : '')
+        + (host.openTag ? ' ' + l10n.t('Cmd/Ctrl+click a tag to find other documents that use it.') : ''),
       currentTagsEnabled,
     );
     const tocStyleField = makeSelectRow<TocStyle>(
-      'Table of contents style',
-      'What Insert > Table of Contents (and /toc) adds. Existing tables of contents keep their style.',
+      l10n.t('Table of contents style'),
+      l10n.t('What Insert > Table of Contents (and /toc) adds. Existing tables of contents keep their style.'),
       currentTocStyle,
       [
-        { value: 'list', label: 'Linked list (shows on GitHub)' },
-        { value: 'placeholder', label: '[toc] placeholder line' },
+        { value: 'list', label: l10n.t('Linked list (shows on GitHub)') },
+        { value: 'placeholder', label: l10n.t('[toc] placeholder line') },
       ],
     );
     const tablePadField = makeCheckboxRow(
-      'Align table columns',
-      'Pad every cell of a Markdown table to its column\'s width, so the pipes line up in the source. Changes the file text only; the table looks the same here.',
+      l10n.t('Align table columns'),
+      l10n.t('Pad every cell of a Markdown table to its column\'s width, so the pipes line up in the source. Changes the file text only; the table looks the same here.'),
       currentTablePadColumns,
     );
     const linkClickField = makeSelectRow<'navigateCurrentTab' | 'openNewTab' | 'showContextMenu'>(
-      'Link click behavior',
-      'What happens when you Cmd/Ctrl+click a link in the editor.',
+      l10n.t('Link click behavior'),
+      l10n.t('What happens when you Cmd/Ctrl+click a link in the editor.'),
       currentLinkClickBehavior,
       [
-        { value: 'openNewTab', label: 'Open in new tab' },
-        { value: 'navigateCurrentTab', label: 'Navigate in current tab' },
-        { value: 'showContextMenu', label: 'Show context menu' },
+        { value: 'openNewTab', label: l10n.t('Open in new tab') },
+        { value: 'navigateCurrentTab', label: l10n.t('Navigate in current tab') },
+        { value: 'showContextMenu', label: l10n.t('Show context menu') },
       ],
     );
     const headingNumberingField = makeSelectRow<HeadingNumbering>(
-      'Heading numbering',
-      'Adds a toolbar button that writes section numbers (1, 1.1, 1.1.1) into heading text and keeps them updated as you edit. The numbers are part of the markdown, so they show everywhere.',
+      l10n.t('Heading numbering'),
+      l10n.t('Adds a toolbar button that writes section numbers (1, 1.1, 1.1.1) into heading text and keeps them updated as you edit. The numbers are part of the markdown, so they show everywhere.'),
       currentHeadingNumbering,
       [
-        { value: 'off', label: 'Off' },
-        { value: 'fromH1', label: 'Number from Heading 1' },
-        { value: 'fromH2', label: 'Number from Heading 2 (Heading 1 is the title)' },
+        { value: 'off', label: l10n.t('Off') },
+        { value: 'fromH1', label: l10n.t('Number from Heading 1') },
+        { value: 'fromH2', label: l10n.t('Number from Heading 2 (Heading 1 is the title)') },
       ],
     );
 
     // ── Slash commands subsection (Behavior tab, M5) ────────────────────────────
     const slashCommandsSectionRow = makeRow(
-      'Slash commands',
-      'Type / at the start of a line (or after whitespace) to insert dates, links, tables, and more.',
+      l10n.t('Slash commands'),
+      l10n.t('Type / at the start of a line (or after whitespace) to insert dates, links, tables, and more.'),
     );
     const slashCommandsEnabledField = makeCheckboxRow(
-      'Slash command menu',
-      'Show the popup menu when typing / at the start of a line or after whitespace.',
+      l10n.t('Slash command menu'),
+      l10n.t('Show the popup menu when typing / at the start of a line or after whitespace.'),
       currentSlashCommandsEnabled,
     );
     slashCommandsEnabledField.input.id = 'mikedown-slashcommands-enabled';
     const slashCommandsDateFormatField = makeSelectRow<'iso' | 'long'>(
-      'Date format',
-      'Used by the /date and /datetime commands.',
+      l10n.t('Date format'),
+      l10n.t('Used by the /date and /datetime commands.'),
       currentSlashCommandsDateFormat,
       [
-        { value: 'iso', label: 'ISO (2026-09-26)' },
-        { value: 'long', label: 'Long (September 26, 2026)' },
+        { value: 'iso', label: l10n.t('ISO (2026-09-26)') },
+        { value: 'long', label: l10n.t('Long (September 26, 2026)') },
       ],
     );
     slashCommandsDateFormatField.select.id = 'mikedown-slashcommands-dateformat';
-    const slashCommandsTimeZoneRow = makeRow('Time zone', 'Used by the /date and /datetime commands.', 'inline');
+    const slashCommandsTimeZoneRow = makeRow(l10n.t('Time zone'), l10n.t('Used by the /date and /datetime commands.'), 'inline');
     const slashCommandsTimeZoneInput = document.createElement('input');
     slashCommandsTimeZoneInput.id = 'mikedown-slashcommands-timezone';
     slashCommandsTimeZoneInput.type = 'text';
-    slashCommandsTimeZoneInput.placeholder = 'local, UTC, or e.g. America/New_York';
+    slashCommandsTimeZoneInput.placeholder = l10n.t('local, UTC, or e.g. America/New_York');
     slashCommandsTimeZoneInput.value = currentSlashCommandsTimeZone;
     slashCommandsTimeZoneInput.className = 'settings-input settings-input--medium';
     slashCommandsTimeZoneRow.appendChild(slashCommandsTimeZoneInput);
@@ -1460,70 +1465,70 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
     // ── Markdown tab fields
     const normalizationField = makeSelectRow<'preserve' | 'normalize'>(
-      'Markdown normalization',
-      'Preserve keeps the source markdown verbatim where possible. Normalize rewrites markers to the styles below on save.',
+      l10n.t('Markdown normalization'),
+      l10n.t('Preserve keeps the source markdown verbatim where possible. Normalize rewrites markers to the styles below on save.'),
       currentMarkdownNormalization,
       [
-        { value: 'preserve', label: 'Preserve original (recommended)' },
-        { value: 'normalize', label: 'Normalize to chosen style' },
+        { value: 'preserve', label: l10n.t('Preserve original (recommended)') },
+        { value: 'normalize', label: l10n.t('Normalize to chosen style') },
       ],
     );
     const boldMarkerField = makeSelectRow<'**' | '__'>(
-      'Bold marker',
-      'Character pair used to wrap bold text when normalizing.',
+      l10n.t('Bold marker'),
+      l10n.t('Character pair used to wrap bold text when normalizing.'),
       currentNormalizationStyle.boldMarker,
       [
-        { value: '**', label: '** (double asterisks)' },
-        { value: '__', label: '__ (double underscores)' },
+        { value: '**', label: l10n.t('** (double asterisks)') },
+        { value: '__', label: l10n.t('__ (double underscores)') },
       ],
     );
     const italicMarkerField = makeSelectRow<'*' | '_'>(
-      'Italic marker',
-      'Character used to wrap italic text when normalizing.',
+      l10n.t('Italic marker'),
+      l10n.t('Character used to wrap italic text when normalizing.'),
       currentNormalizationStyle.italicMarker,
       [
-        { value: '*', label: '* (asterisk)' },
-        { value: '_', label: '_ (underscore)' },
+        { value: '*', label: l10n.t('* (asterisk)') },
+        { value: '_', label: l10n.t('_ (underscore)') },
       ],
     );
     const listMarkerField = makeSelectRow<'-' | '*' | '+'>(
-      'List bullet marker',
-      'Character used for unordered list bullets when normalizing.',
+      l10n.t('List bullet marker'),
+      l10n.t('Character used for unordered list bullets when normalizing.'),
       currentNormalizationStyle.listMarker,
       [
-        { value: '-', label: '- (hyphen)' },
-        { value: '*', label: '* (asterisk)' },
-        { value: '+', label: '+ (plus)' },
+        { value: '-', label: l10n.t('- (hyphen)') },
+        { value: '*', label: l10n.t('* (asterisk)') },
+        { value: '+', label: l10n.t('+ (plus)') },
       ],
     );
     const headingStyleField = makeSelectRow<'atx' | 'setext'>(
-      'Heading style',
-      'ATX uses # prefixes (always). Setext underlines H1/H2 with === / ---.',
+      l10n.t('Heading style'),
+      l10n.t('ATX uses # prefixes (always). Setext underlines H1/H2 with === / ---.'),
       currentNormalizationStyle.headingStyle,
       [
-        { value: 'atx', label: 'ATX (# Heading)' },
-        { value: 'setext', label: 'Setext (underlined H1/H2)' },
+        { value: 'atx', label: l10n.t('ATX (# Heading)') },
+        { value: 'setext', label: l10n.t('Setext (underlined H1/H2)') },
       ],
     );
 
     // ── Spelling tab fields
     const spellEnabledField = makeCheckboxRow(
-      'Check spelling',
-      'Underline misspelled words in the editor, using the dictionary that ships with MikeDown.',
+      l10n.t('Check spelling'),
+      l10n.t('Underline misspelled words in the editor, using the dictionary that ships with MikeDown.'),
       currentSpellCheckEnabled,
     );
     const spellLanguageField = makeSelectRow<SpellCheckLanguage>(
-      'Dictionary',
-      'Which English dictionary to check against.',
+      l10n.t('Dictionary'),
+      l10n.t('Which English dictionary to check against.'),
       currentSpellCheckLanguage,
       [
-        { value: 'en', label: 'English (United States)' },
-        { value: 'en-GB', label: 'English (United Kingdom)' },
+        { value: 'en', label: l10n.t('English (United States)') },
+        { value: 'en-GB', label: l10n.t('English (United Kingdom)') },
       ],
     );
     const spellIgnoreCodeField = makeCheckboxRow(
-      'Skip code blocks and inline code',
-      'Leave fenced code blocks, mermaid diagrams, and `inline code` unchecked. Links and [[wikilinks]] are always skipped.',
+      l10n.t('Skip code blocks and inline code'),
+      l10n.t('Leave fenced code blocks, mermaid diagrams, and `inline code` unchecked. Links and [[wikilinks]] are always skipped.'),
       currentSpellCheckIgnoreCodeBlocks,
     );
 
@@ -1545,16 +1550,16 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const CLOUD_LIST_CLASS = 'settings-words settings-words--cloud';
     const DENSE_LIST_CLASS = 'settings-words settings-words--dense';
     const spellWordsRow = makeRow(
-      'Custom dictionary',
-      'Words MikeDown should always accept. Right-clicking a squiggle and choosing “Add to Dictionary” adds to this list.',
+      l10n.t('Custom dictionary'),
+      l10n.t('Words MikeDown should always accept. Right-clicking a squiggle and choosing “Add to Dictionary” adds to this list.'),
     );
 
     const spellWordsHeader = document.createElement('div');
     spellWordsHeader.className = 'settings-words-header';
     const spellWordsFilter = document.createElement('input');
     spellWordsFilter.type = 'search';
-    spellWordsFilter.placeholder = 'Filter words…';
-    spellWordsFilter.setAttribute('aria-label', 'Filter the custom dictionary');
+    spellWordsFilter.placeholder = l10n.t('Filter words…');
+    spellWordsFilter.setAttribute('aria-label', l10n.t('Filter the custom dictionary'));
     spellWordsFilter.className = 'settings-input settings-input--small settings-input--grow';
     const spellWordsCount = document.createElement('span');
     spellWordsCount.setAttribute('aria-live', 'polite');
@@ -1583,8 +1588,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       }
       spellWordsFilter.style.display = showFilter ? '' : 'none';
       spellWordsCount.textContent = view.filter
-        ? `${view.entries.length} of ${view.total}`
-        : `${view.total} ${view.total === 1 ? 'word' : 'words'}`;
+        ? l10n.t('{0} of {1}', view.entries.length, view.total)
+        : (view.total === 1 ? l10n.t('1 word') : l10n.t('{0} words', view.total));
       spellWordsCount.style.display = view.total === 0 ? 'none' : '';
 
       // Layout keys off the *unfiltered* total so typing in the filter never
@@ -1592,8 +1597,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       const dense = view.total >= SPELL_DENSE_THRESHOLD;
       spellWordsList.className = dense ? DENSE_LIST_CLASS : CLOUD_LIST_CLASS;
       spellWordsLegend.textContent = dense
-        ? 'Greyed, italic words come from the Code Spell Checker extension (cSpell.words) and are honoured here but edited there.'
-        : 'Dashed words come from the Code Spell Checker extension (cSpell.words) and are honoured here but edited there.';
+        ? l10n.t('Greyed, italic words come from the Code Spell Checker extension (cSpell.words) and are honoured here but edited there.')
+        : l10n.t('Dashed words come from the Code Spell Checker extension (cSpell.words) and are honoured here but edited there.');
       spellWordsLegend.style.display = external.length > 0 ? '' : 'none';
 
       spellWordsList.textContent = '';
@@ -1603,8 +1608,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
         // Distinct empty states: an empty dictionary and a filter that matched
         // nothing look identical otherwise, and the second reads as data loss.
         empty.textContent = view.total === 0
-          ? 'No custom words yet.'
-          : `No words match “${view.filter}”.`;
+          ? l10n.t('No custom words yet.')
+          : l10n.t('No words match “{0}”.', view.filter);
         spellWordsList.appendChild(empty);
         return;
       }
@@ -1624,8 +1629,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
         chip.appendChild(label);
 
         if (isExternal) {
-          chip.title = `“${entry.word}” comes from the Code Spell Checker extension (cSpell.words). Remove it there.`;
-          label.setAttribute('aria-label', `${entry.word} (from Code Spell Checker, read-only)`);
+          chip.title = l10n.t('“{0}” comes from the Code Spell Checker extension (cSpell.words). Remove it there.', entry.word);
+          label.setAttribute('aria-label', l10n.t('{0} (from Code Spell Checker, read-only)', entry.word));
           // Dense rows are a grid: without a spacer the word would stretch
           // across the cell and stop aligning with the removable rows above it.
           if (dense) {chip.appendChild(document.createElement('span'));}
@@ -1634,7 +1639,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
           const remove = document.createElement('button');
           remove.type = 'button';
           remove.textContent = '×';
-          remove.setAttribute('aria-label', `Remove ${entry.word} from the custom dictionary`);
+          remove.setAttribute('aria-label', l10n.t('Remove {0} from the custom dictionary', entry.word));
           remove.className = 'settings-word-remove';
           remove.addEventListener('click', () => {
             // By value, never by index — the rendered order is sorted/filtered.
@@ -1668,12 +1673,12 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     spellWordsAddRow.className = 'settings-words-add';
     const spellWordInput = document.createElement('input');
     spellWordInput.type = 'text';
-    spellWordInput.placeholder = 'Add a word…';
-    spellWordInput.setAttribute('aria-label', 'Add a word to the custom dictionary');
+    spellWordInput.placeholder = l10n.t('Add a word…');
+    spellWordInput.setAttribute('aria-label', l10n.t('Add a word to the custom dictionary'));
     spellWordInput.className = 'settings-input settings-input--grow';
     const spellWordAddBtn = document.createElement('button');
     spellWordAddBtn.type = 'button';
-    spellWordAddBtn.textContent = 'Add';
+    spellWordAddBtn.textContent = l10n.t('Add');
     spellWordAddBtn.className = 'settings-btn';
     const addSpellWord = (): void => {
       const next = addWordToList(spellWords, spellWordInput.value);
@@ -1703,7 +1708,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const ui = aiUi;
     const aiSections: MikeDownSettingsSection[] = aiHost && ui ? [{
       tab: 'ai',
-      tabLabel: 'AI',
+      tabLabel: l10n.t('AI'),
       panelClassName: 'settings-panel--ai',
       build: (ctx) => ui.buildAiSettingsSection(ctx, {
         ...aiSessionOptions(aiHost),
@@ -1735,11 +1740,11 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     // Set once the modal is built: true when any field differs from when it opened.
     let isModalDirty: () => boolean = () => false;
     if (features.customizeToolbar) {
-      const customizeRow = makeRow('Customize Toolbar', 'Drag buttons to reorder them, remove the ones you do not use and add separators and spacers.', 'inline');
+      const customizeRow = makeRow(l10n.t('Customize Toolbar'), l10n.t('Drag buttons to reorder them, remove the ones you do not use and add separators and spacers.'), 'inline');
       const customizeToolbarBtn = document.createElement('button');
       customizeToolbarBtn.type = 'button';
       customizeToolbarBtn.className = 'settings-btn';
-      customizeToolbarBtn.textContent = 'Customize Toolbar…';
+      customizeToolbarBtn.textContent = l10n.t('Customize Toolbar…');
       // Edit mode works on the live toolbar, so the modal closes first. Unsaved
       // changes in it are discarded, after a confirm (OQ2).
       customizeToolbarBtn.addEventListener('click', () => {
@@ -1748,11 +1753,11 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       });
       customizeRow.appendChild(customizeToolbarBtn);
 
-      const resetRow = makeRow('Reset Toolbar', 'Go back to the default toolbar layout.', 'inline');
+      const resetRow = makeRow(l10n.t('Reset Toolbar'), l10n.t('Go back to the default toolbar layout.'), 'inline');
       const resetToolbarBtn = document.createElement('button');
       resetToolbarBtn.type = 'button';
       resetToolbarBtn.className = 'settings-btn';
-      resetToolbarBtn.textContent = 'Reset to Default';
+      resetToolbarBtn.textContent = l10n.t('Reset to Default');
       resetToolbarBtn.addEventListener('click', () => {
         host.saveSettings?.({ toolbarLayout: null });
         applyToolbarLayout(null);
@@ -1776,9 +1781,9 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const note = document.createElement('span');
     note.className = 'settings-footer-note';
     note.textContent = options.settingsFooterNote
-      ?? (host.saveSettings ? 'Changes apply instantly.' : 'Changes apply for this session only.');
+      ?? (host.saveSettings ? l10n.t('Changes apply instantly.') : l10n.t('Changes apply for this session only.'));
     const saveBtn = document.createElement('button');
-    saveBtn.textContent = host.saveSettings ? 'Save to Settings' : 'Apply';
+    saveBtn.textContent = host.saveSettings ? l10n.t('Save to Settings') : l10n.t('Apply');
     saveBtn.className = 'settings-btn settings-btn--primary';
     /** The settings the modal's fields hold now: what Save sends, and what the dirty check compares. */
     function collectModalSettings(): Partial<MikeDownSettings> & { normalizationStyle: NormalizationStyleSettings } {
@@ -1918,12 +1923,12 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     };
 
     const tabDefs: Array<{ id: SettingsTabId; label: string; experimental?: boolean }> = [
-      { id: 'appearance', label: 'Appearance' },
-      ...(toolbarRows.length ? [{ id: 'toolbar', label: 'Toolbar' }] : []),
-      { id: 'behavior', label: 'Behavior' },
+      { id: 'appearance', label: l10n.t('Appearance') },
+      ...(toolbarRows.length ? [{ id: 'toolbar', label: l10n.t('Toolbar') }] : []),
+      { id: 'behavior', label: l10n.t('Behavior') },
       { id: 'markdown', label: 'Markdown' },
-      ...(spellcheckAvailable ? [{ id: 'spelling', label: 'Spelling' }] : []),
-      { id: 'hotkeys', label: 'Hotkeys' },
+      ...(spellcheckAvailable ? [{ id: 'spelling', label: l10n.t('Spelling') }] : []),
+      { id: 'hotkeys', label: l10n.t('Hotkeys') },
     ];
 
     // New tabs from host sections, inserted after `afterTab` (default: last).
@@ -2050,11 +2055,11 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       const boxTitle = document.createElement('div');
       boxTitle.className = 'settings-confirm-title';
       boxTitle.id = `settings-confirm-title-${Math.random().toString(36).slice(2, 8)}`;
-      boxTitle.textContent = 'Discard unsaved changes?';
+      boxTitle.textContent = l10n.t('Discard unsaved changes?');
       const boxText = document.createElement('div');
       boxText.className = 'settings-confirm-text';
       boxText.id = `${boxTitle.id}-text`;
-      boxText.textContent = 'Customizing the toolbar closes Settings. Changes you have not saved will be lost.';
+      boxText.textContent = l10n.t('Customizing the toolbar closes Settings. Changes you have not saved will be lost.');
       box.setAttribute('aria-labelledby', boxTitle.id);
       box.setAttribute('aria-describedby', boxText.id);
       const actions = document.createElement('div');
@@ -2062,11 +2067,11 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       const keepBtn = document.createElement('button');
       keepBtn.type = 'button';
       keepBtn.className = 'settings-btn settings-btn--secondary';
-      keepBtn.textContent = 'Keep Editing';
+      keepBtn.textContent = l10n.t('Keep Editing');
       const discardBtn = document.createElement('button');
       discardBtn.type = 'button';
       discardBtn.className = 'settings-btn settings-btn--primary';
-      discardBtn.textContent = 'Discard';
+      discardBtn.textContent = l10n.t('Discard');
       actions.append(keepBtn, discardBtn);
       box.append(boxTitle, boxText, actions);
       backdrop.appendChild(box);
@@ -2968,11 +2973,11 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const selectionEntry = (needsSelection: boolean) => readOnly ? null
       : availability.state === 'hidden' ? null
         : availability.state === 'disabled' ? { enabled: false as const, hint: availability.reason }
-          : needsSelection && !selected ? { enabled: false as const, hint: 'Select text first' }
+          : needsSelection && !selected ? { enabled: false as const, hint: l10n.t('Select text first') }
             : { enabled: true as const };
     // Rewrite stays in the menu while its feature is off, so the menu is never empty.
     const rewrite = readOnly ? null
-      : availability.state === 'hidden' ? { enabled: false as const, hint: 'Off in AI settings' }
+      : availability.state === 'hidden' ? { enabled: false as const, hint: l10n.t('Off in AI settings') }
         : selectionEntry(true);
     // Summarize and Suggest titles: left out when off, disabled with the router's reason (D15).
     const docEntry = (feature: 'summary' | 'title') => {
@@ -2994,7 +2999,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const ghostReason = aiGhost?.reason();
     const continuation = ghostState.state === 'hidden' ? null
       : ghostState.state === 'disabled' ? { enabled: false as const, hint: ghostState.reason }
-        : sourceMode ? { enabled: false as const, hint: 'Not available in source view' }
+        : sourceMode ? { enabled: false as const, hint: l10n.t('Not available in source view') }
           : { enabled: true as const, ...(ghostReason ? { hint: ghostReason } : {}) };
     // The switch beside it shows wherever the menu does, even with the feature off (it is how to turn it on).
     const inlineSuggestions = readOnly ? null : { on: ui.ghostFeatureOn(currentAiSettings) };
@@ -3109,7 +3114,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
           renderHTML: (attrs: Record<string, unknown>) => {
             if (attrs.title) {return { title: attrs.title };}
             const raw = typeof attrs.src === 'string' ? attrs.src : '';
-            return resolveImageRenderSrc(raw, host) === null ? { title: `Image not found: ${raw}` } : {};
+            return resolveImageRenderSrc(raw, host) === null ? { title: l10n.t('Image not found: {0}', raw) } : {};
           },
         },
       };
@@ -3155,7 +3160,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     btn.innerHTML = dark
       ? mkSvg('<circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"/>')
       : mkSvg('<path d="M13.5 8a5.5 5.5 0 0 1-8.38 4.68A5.5 5.5 0 0 1 8 2.5c0 .5.05 1 .16 1.47A4.5 4.5 0 0 0 13.5 8z"/>');
-    (btn as HTMLElement).title = dark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    (btn as HTMLElement).title = dark ? l10n.t('Switch to Light Mode') : l10n.t('Switch to Dark Mode');
   }
 
   // Host theme changes ('auto'): hosts such as VS Code swap a theme class on
@@ -3323,29 +3328,29 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const refs: { textFormat?: HTMLButtonElement; listBlock?: HTMLButtonElement; link?: HTMLButtonElement; headingNumbers?: HTMLButtonElement; ai?: HTMLButtonElement } = {};
 
     const textFormatDef: ToolbarItemDef = {
-      id: 'textFormat', label: 'Text Format', kind: 'dropdown',
+      id: 'textFormat', label: l10n.t('Text Format'), kind: 'dropdown',
       pinned: 'first', removable: false,
       render: () => {
         // ── Text Format dropdown (Aa ▾) ─────────────────────────────────────────
-        const textFormatBtn = makeDropdownTrigger('textFormat', 'Text Format', getBlockLabel());
+        const textFormatBtn = makeDropdownTrigger('textFormat', l10n.t('Text Format'), getBlockLabel());
         // The accessible name includes the visible label ("Aa", "H1"; WCAG 2.5.3).
-        textFormatBtn.setAttribute('aria-label', `${getBlockLabel()} Text Format`);
+        textFormatBtn.setAttribute('aria-label', l10n.t('{0} Text Format', getBlockLabel()));
         wireDropdown(textFormatBtn, (anchor) => {
           showToolbarDropdown(anchor, [
-            { type: 'action', id: 'h1', label: 'Heading 1', icon: '<span style="font-weight:700;font-size:14px">H1</span>', isActive: () => editor.isActive('heading', { level: 1 }), action: () => editor.chain().focus().toggleHeading({ level: 1 }).run() },
-            { type: 'action', id: 'h2', label: 'Heading 2', icon: '<span style="font-weight:600;font-size:13px">H2</span>', isActive: () => editor.isActive('heading', { level: 2 }), action: () => editor.chain().focus().toggleHeading({ level: 2 }).run() },
-            { type: 'action', id: 'h3', label: 'Heading 3', icon: '<span style="font-weight:500;font-size:12px">H3</span>', isActive: () => editor.isActive('heading', { level: 3 }), action: () => editor.chain().focus().toggleHeading({ level: 3 }).run() },
-            { type: 'action', id: 'h4', label: 'Heading 4', icon: '<span style="font-weight:500;font-size:11px">H4</span>', isActive: () => editor.isActive('heading', { level: 4 }), action: () => editor.chain().focus().toggleHeading({ level: 4 }).run() },
-            { type: 'action', id: 'h5', label: 'Heading 5', icon: '<span style="font-weight:500;font-size:11px">H5</span>', isActive: () => editor.isActive('heading', { level: 5 }), action: () => editor.chain().focus().toggleHeading({ level: 5 }).run() },
-            { type: 'action', id: 'h6', label: 'Heading 6', icon: '<span style="font-weight:500;font-size:11px">H6</span>', isActive: () => editor.isActive('heading', { level: 6 }), action: () => editor.chain().focus().toggleHeading({ level: 6 }).run() },
-            { type: 'action', id: 'paragraph', label: 'Paragraph', action: () => editor.chain().focus().setParagraph().run(), isActive: () => !editor.isActive('heading') && !editor.isActive('codeBlock') },
+            { type: 'action', id: 'h1', label: l10n.t('Heading 1'), icon: '<span style="font-weight:700;font-size:14px">H1</span>', isActive: () => editor.isActive('heading', { level: 1 }), action: () => editor.chain().focus().toggleHeading({ level: 1 }).run() },
+            { type: 'action', id: 'h2', label: l10n.t('Heading 2'), icon: '<span style="font-weight:600;font-size:13px">H2</span>', isActive: () => editor.isActive('heading', { level: 2 }), action: () => editor.chain().focus().toggleHeading({ level: 2 }).run() },
+            { type: 'action', id: 'h3', label: l10n.t('Heading 3'), icon: '<span style="font-weight:500;font-size:12px">H3</span>', isActive: () => editor.isActive('heading', { level: 3 }), action: () => editor.chain().focus().toggleHeading({ level: 3 }).run() },
+            { type: 'action', id: 'h4', label: l10n.t('Heading 4'), icon: '<span style="font-weight:500;font-size:11px">H4</span>', isActive: () => editor.isActive('heading', { level: 4 }), action: () => editor.chain().focus().toggleHeading({ level: 4 }).run() },
+            { type: 'action', id: 'h5', label: l10n.t('Heading 5'), icon: '<span style="font-weight:500;font-size:11px">H5</span>', isActive: () => editor.isActive('heading', { level: 5 }), action: () => editor.chain().focus().toggleHeading({ level: 5 }).run() },
+            { type: 'action', id: 'h6', label: l10n.t('Heading 6'), icon: '<span style="font-weight:500;font-size:11px">H6</span>', isActive: () => editor.isActive('heading', { level: 6 }), action: () => editor.chain().focus().toggleHeading({ level: 6 }).run() },
+            { type: 'action', id: 'paragraph', label: l10n.t('Paragraph'), action: () => editor.chain().focus().setParagraph().run(), isActive: () => !editor.isActive('heading') && !editor.isActive('codeBlock') },
             { type: 'separator' },
             { type: 'mini-row', items: [
-              { id: 'bold', icon: icons.bold, title: 'Bold', isActive: () => editor.isActive('bold'), action: () => editor.chain().focus().toggleBold().run() },
-              { id: 'italic', icon: icons.italic, title: 'Italic', isActive: () => editor.isActive('italic'), action: () => editor.chain().focus().toggleItalic().run() },
-              { id: 'strike', icon: icons.strike, title: 'Strikethrough', isActive: () => editor.isActive('strike'), action: () => editor.chain().focus().toggleStrike().run() },
-              { id: 'highlight', icon: icons.highlight, title: 'Highlight', isActive: () => editor.isActive('highlight'), action: () => editor.chain().focus().toggleHighlight().run() },
-              { id: 'code', icon: icons.code, title: 'Inline Code', isActive: () => editor.isActive('code'), action: () => editor.chain().focus().toggleCode().run() },
+              { id: 'bold', icon: icons.bold, title: l10n.t('Bold'), isActive: () => editor.isActive('bold'), action: () => editor.chain().focus().toggleBold().run() },
+              { id: 'italic', icon: icons.italic, title: l10n.t('Italic'), isActive: () => editor.isActive('italic'), action: () => editor.chain().focus().toggleItalic().run() },
+              { id: 'strike', icon: icons.strike, title: l10n.t('Strikethrough'), isActive: () => editor.isActive('strike'), action: () => editor.chain().focus().toggleStrike().run() },
+              { id: 'highlight', icon: icons.highlight, title: l10n.t('Highlight'), isActive: () => editor.isActive('highlight'), action: () => editor.chain().focus().toggleHighlight().run() },
+              { id: 'code', icon: icons.code, title: l10n.t('Inline Code'), isActive: () => editor.isActive('code'), action: () => editor.chain().focus().toggleCode().run() },
             ]},
           ]);
         });
@@ -3359,30 +3364,30 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
         const labelEl = btn.querySelector('.condensed-btn-label');
         const blockLabel = getBlockLabel();
         if (labelEl && labelEl.innerHTML !== blockLabel) {labelEl.innerHTML = blockLabel;}
-        btn.setAttribute('aria-label', `${blockLabel} Text Format`);
+        btn.setAttribute('aria-label', l10n.t('{0} Text Format', blockLabel));
         btn.classList.toggle('active', isTextFormatActive());
       },
     };
 
     const listBlockDef: ToolbarItemDef = {
-      id: 'listBlock', label: 'Lists & Blocks', kind: 'dropdown',
+      id: 'listBlock', label: l10n.t('Lists & Blocks'), kind: 'dropdown',
       removable: true,
       render: () => {
         // ── List & Block dropdown (≡ ▾) ─────────────────────────────────────────
-        const listBlockBtn = makeDropdownTrigger('listBlock', 'Lists & Blocks', icons.ul);
+        const listBlockBtn = makeDropdownTrigger('listBlock', l10n.t('Lists & Blocks'), icons.ul);
         wireDropdown(listBlockBtn, (anchor) => {
           showToolbarDropdown(anchor, [
-            { type: 'action', id: 'bulletList', label: 'Bullet List', icon: icons.ul, isActive: () => editor.isActive('bulletList'), action: () => editor.chain().focus().toggleBulletList().run() },
-            { type: 'action', id: 'orderedList', label: 'Ordered List', icon: icons.ol, isActive: () => editor.isActive('orderedList'), action: () => editor.chain().focus().toggleOrderedList().run() },
-            { type: 'action', id: 'taskList', label: 'Task List', icon: icons.task, isActive: () => editor.isActive('taskList'), action: () => editor.chain().focus().toggleTaskList().run() },
+            { type: 'action', id: 'bulletList', label: l10n.t('Bullet List'), icon: icons.ul, isActive: () => editor.isActive('bulletList'), action: () => editor.chain().focus().toggleBulletList().run() },
+            { type: 'action', id: 'orderedList', label: l10n.t('Ordered List'), icon: icons.ol, isActive: () => editor.isActive('orderedList'), action: () => editor.chain().focus().toggleOrderedList().run() },
+            { type: 'action', id: 'taskList', label: l10n.t('Task List'), icon: icons.task, isActive: () => editor.isActive('taskList'), action: () => editor.chain().focus().toggleTaskList().run() },
             { type: 'separator' },
-            { type: 'action', id: 'blockquote', label: 'Blockquote', icon: icons.quote, isActive: () => editor.isActive('blockquote'), action: () => editor.chain().focus().toggleBlockquote().run() },
-            { type: 'action', id: 'codeBlock', label: 'Code Block', icon: icons.codeBlock, isActive: () => editor.isActive('codeBlock'), action: () => editor.chain().focus().toggleCodeBlock().run() },
+            { type: 'action', id: 'blockquote', label: l10n.t('Blockquote'), icon: icons.quote, isActive: () => editor.isActive('blockquote'), action: () => editor.chain().focus().toggleBlockquote().run() },
+            { type: 'action', id: 'codeBlock', label: l10n.t('Code Block'), icon: icons.codeBlock, isActive: () => editor.isActive('codeBlock'), action: () => editor.chain().focus().toggleCodeBlock().run() },
             { type: 'separator' },
             // Five GitHub-style callouts — one click each, kind picked via the
             // mini-row of badge-style buttons so the user doesn't have to remember
             // the marker syntax.
-            { type: 'action', id: 'callout', label: 'Callout', icon: icons.callout, isActive: () => editor.isActive('callout'), action: () => editor.chain().focus().toggleCallout('note').run() },
+            { type: 'action', id: 'callout', label: l10n.t('Callout'), icon: icons.callout, isActive: () => editor.isActive('callout'), action: () => editor.chain().focus().toggleCallout('note').run() },
             { type: 'mini-row', items: CALLOUT_KINDS.map((kind) => ({
               id: `callout-${kind}`,
               icon: calloutBadgeIcon(kind),
@@ -3401,11 +3406,11 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     };
 
     const linkDef: ToolbarItemDef = {
-      id: 'link', label: 'Insert Link', kind: 'button',
+      id: 'link', label: l10n.t('Insert Link'), kind: 'button',
       removable: true,
       render: () => {
         // ── Link (direct action) ────────────────────────────────────────────────
-        const linkBtn = makeBtn('link', 'Insert Link (Cmd+K)', icons.link);
+        const linkBtn = makeBtn('link', l10n.t('Insert Link (Cmd+K)'), icons.link);
         linkBtn.addEventListener('click', () => showLinkDialog(editor));
         refs.link = linkBtn;
         return linkBtn;
@@ -3416,17 +3421,17 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     };
 
     const insertDef: ToolbarItemDef = {
-      id: 'insert', label: 'Insert', kind: 'dropdown',
+      id: 'insert', label: l10n.t('Insert'), kind: 'dropdown',
       removable: true,
       render: () => {
         // ── Insert dropdown (Image, Table, HR) ──────────────────────────────────
-        const insertBtn = makeDropdownTrigger('insert', 'Insert', icons.image);
+        const insertBtn = makeDropdownTrigger('insert', l10n.t('Insert'), icons.image);
         wireDropdown(insertBtn, (anchor) => {
           showToolbarDropdown(anchor, [
-            { type: 'action', id: 'image', label: 'Image', icon: icons.image, action: () => showImageInsertDialog(editor) },
-            { type: 'action', id: 'table', label: 'Table', icon: icons.table, isActive: () => editor.isActive('table'), action: () => showTableGridPicker(editor, anchor) },
-            { type: 'action', id: 'hr', label: 'Horizontal Rule', icon: icons.hr, action: () => editor.chain().focus().setHorizontalRule().run() },
-            { type: 'action', id: 'toc', label: 'Table of Contents', icon: icons.toc, action: () => editor.chain().focus().insertTableOfContents().run() },
+            { type: 'action', id: 'image', label: l10n.t('Image'), icon: icons.image, action: () => showImageInsertDialog(editor) },
+            { type: 'action', id: 'table', label: l10n.t('Table'), icon: icons.table, isActive: () => editor.isActive('table'), action: () => showTableGridPicker(editor, anchor) },
+            { type: 'action', id: 'hr', label: l10n.t('Horizontal Rule'), icon: icons.hr, action: () => editor.chain().focus().setHorizontalRule().run() },
+            { type: 'action', id: 'toc', label: l10n.t('Table of Contents'), icon: icons.toc, action: () => editor.chain().focus().insertTableOfContents().run() },
           ]);
         });
         return insertBtn;
@@ -3434,10 +3439,10 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     };
 
     const emojiDef: ToolbarItemDef = {
-      id: 'emoji', label: 'Insert Emoji', kind: 'button',
+      id: 'emoji', label: l10n.t('Insert Emoji'), kind: 'button',
       removable: true,
       render: () => {
-        const emojiBtn = makeBtn('emoji', 'Insert Emoji (Cmd+;)', icons.emoji);
+        const emojiBtn = makeBtn('emoji', l10n.t('Insert Emoji (Cmd+;)'), icons.emoji);
         emojiBtn.addEventListener('mousedown', (e) => e.preventDefault());
         const openEmoji = (anchor: HTMLElement) => {
           if (isEmojiPickerOpen()) { hideEmojiPicker(); return; }
@@ -3451,10 +3456,10 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
     // ── Number headings (only while mikedown.headingNumbering is on) ─────────
     const headingNumbersDef: ToolbarItemDef = {
-      id: 'headingNumbers', label: 'Number Headings', kind: 'button', removable: true,
+      id: 'headingNumbers', label: l10n.t('Number Headings'), kind: 'button', removable: true,
       available: () => currentHeadingNumbering !== 'off',
       render: () => {
-        const headingNumbersBtn = makeBtn('headingNumbers', 'Number Headings', icons.headingNumbers);
+        const headingNumbersBtn = makeBtn('headingNumbers', l10n.t('Number Headings'), icons.headingNumbers);
         headingNumbersBtn.addEventListener('mousedown', (e) => e.preventDefault());
         headingNumbersBtn.addEventListener('click', () => toggleHeadingNumbers());
         refs.headingNumbers = headingNumbersBtn;
@@ -3467,11 +3472,11 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
     // ── AI (hosts with AI support; see refreshAiToolbarButton) ──────────────
     const aiDef: ToolbarItemDef = {
-      id: 'ai', label: 'AI Actions', kind: 'button', removable: true,
+      id: 'ai', label: l10n.t('AI Actions'), kind: 'button', removable: true,
       // Never there for a host without AI support; ai.showToolbarButton hides it.
       available: () => !!aiHost && aiToolbarButtonMode(!!aiHost, currentAiSettings) !== 'hidden',
       render: () => {
-        const aiBtn = makeBtn('ai', 'AI Actions', icons.ai);
+        const aiBtn = makeBtn('ai', l10n.t('AI Actions'), icons.ai);
         // Keep the editor's selection: Rewrite selection acts on it.
         aiBtn.addEventListener('mousedown', (e) => e.preventDefault());
         overflowOpeners.set(aiBtn, (anchor) => openAiToolbar(anchor));
@@ -3485,31 +3490,31 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     };
 
     const undoDef: ToolbarItemDef = {
-      id: 'undo', label: 'Undo', kind: 'button',
+      id: 'undo', label: l10n.t('Undo'), kind: 'button',
       removable: true,
       render: () => {
-        const undoBtn = makeBtn('undo', 'Undo (Cmd+Z)', icons.undo);
+        const undoBtn = makeBtn('undo', l10n.t('Undo (Cmd+Z)'), icons.undo);
         undoBtn.addEventListener('click', () => doUndo(editor));
         return undoBtn;
       },
     };
 
     const redoDef: ToolbarItemDef = {
-      id: 'redo', label: 'Redo', kind: 'button',
+      id: 'redo', label: l10n.t('Redo'), kind: 'button',
       removable: true,
       render: () => {
-        const redoBtn = makeBtn('redo', 'Redo (Cmd+Shift+Z)', icons.redo);
+        const redoBtn = makeBtn('redo', l10n.t('Redo (Cmd+Shift+Z)'), icons.redo);
         redoBtn.addEventListener('click', () => doRedo(editor));
         return redoBtn;
       },
     };
 
     const sourceToggleDef: ToolbarItemDef = {
-      id: 'sourceToggle', label: 'Toggle Source Mode', kind: 'button',
+      id: 'sourceToggle', label: l10n.t('Toggle Source Mode'), kind: 'button',
       removable: true,
       available: () => features.sourceMode,
       render: () => {
-        const sourceBtn = makeBtn('sourceToggle', 'Toggle Source Mode (Cmd+/)', icons.source);
+        const sourceBtn = makeBtn('sourceToggle', l10n.t('Toggle Source Mode (Cmd+/)'), icons.source);
         // The core toggles locally (the old host round-trip was a pure echo).
         sourceBtn.addEventListener('click', () => toggleSourceMode());
         return sourceBtn;
@@ -3517,19 +3522,19 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     };
 
     const shareDef: ToolbarItemDef = {
-      id: 'share', label: 'Share', kind: 'dropdown',
+      id: 'share', label: l10n.t('Share'), kind: 'dropdown',
       removable: true,
       available: () => !!(host.viewInBrowser || host.printDocument),
       render: () => {
         // ── Share dropdown (View in Browser, Print / Export as PDF) ─────────────
-        const shareBtn = makeDropdownTrigger('share', 'Share', icons.share);
+        const shareBtn = makeDropdownTrigger('share', l10n.t('Share'), icons.share);
         wireDropdown(shareBtn, (anchor) => {
           // Only the outputs the host can handle.
           showToolbarDropdown(anchor, [
-            ...(host.viewInBrowser ? [{ type: 'action' as const, id: 'viewInBrowser', label: 'View in Browser', icon: icons.browser, action: () => {
+            ...(host.viewInBrowser ? [{ type: 'action' as const, id: 'viewInBrowser', label: l10n.t('View in Browser'), icon: icons.browser, action: () => {
               host.viewInBrowser?.(getHtml());
             }}] : []),
-            ...(host.printDocument ? [{ type: 'action' as const, id: 'print', label: 'Print / Export as PDF', icon: icons.print, action: () => {
+            ...(host.printDocument ? [{ type: 'action' as const, id: 'print', label: l10n.t('Print / Export as PDF'), icon: icons.print, action: () => {
               host.printDocument?.(getHtml());
             }}] : []),
           ]);
@@ -3539,7 +3544,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     };
 
     const selectAllDef: ToolbarItemDef = {
-      id: 'selectAll', label: 'Select All', kind: 'button',
+      id: 'selectAll', label: l10n.t('Select All'), kind: 'button',
       removable: true,
       render: () => {
         // Select All toolbar button — calls the same TextSelection helper the
@@ -3548,7 +3553,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
         // failure is in keystroke routing (VS Code eating the event, or PM's
         // Mod-a keymap still running behind our back), not in the select-all
         // command itself.
-        const selectAllBtn = makeBtn('selectAll', 'Select All', icons.selectAll);
+        const selectAllBtn = makeBtn('selectAll', l10n.t('Select All'), icons.selectAll);
         // Stop mousedown from stealing focus out of the editor — otherwise the
         // click lands on the button, the editor blurs, and focus handling gets
         // messy afterwards.
@@ -3563,43 +3568,43 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     // ── Zoom control (− size +) — same controller as Ctrl/Cmd + wheel ───────
     // One item: a wrapper holding the three buttons, so it moves and overflows as one.
     const zoomDef: ToolbarItemDef = {
-      id: 'zoom', label: 'Zoom', kind: 'group', removable: true,
+      id: 'zoom', label: l10n.t('Zoom'), kind: 'group', removable: true,
       render: () => {
-        const zoomOutBtn = makeBtn('zoomOut', 'Zoom Out', icons.zoomOut);
+        const zoomOutBtn = makeBtn('zoomOut', l10n.t('Zoom Out'), icons.zoomOut);
         zoomOutBtn.addEventListener('mousedown', (e) => e.preventDefault());
         zoomOutBtn.addEventListener('click', () => fontZoom.stepBy(-1));
-        const zoomResetBtn = makeBtn('zoomReset', 'Reset Zoom', '');
+        const zoomResetBtn = makeBtn('zoomReset', l10n.t('Reset Zoom'), '');
         zoomResetBtn.classList.add('toolbar-zoom-size');
         zoomResetBtn.addEventListener('mousedown', (e) => e.preventDefault());
         zoomResetBtn.addEventListener('click', () => fontZoom.reset());
-        const zoomInBtn = makeBtn('zoomIn', 'Zoom In', icons.zoomIn);
+        const zoomInBtn = makeBtn('zoomIn', l10n.t('Zoom In'), icons.zoomIn);
         zoomInBtn.addEventListener('mousedown', (e) => e.preventDefault());
         zoomInBtn.addEventListener('click', () => fontZoom.stepBy(1));
         const group = document.createElement('div');
         group.className = 'toolbar-group';
         group.dataset.action = 'zoom';
         group.setAttribute('role', 'group');
-        group.setAttribute('aria-label', 'Zoom');
+        group.setAttribute('aria-label', l10n.t('Zoom'));
         group.append(zoomOutBtn, zoomResetBtn, zoomInBtn);
         return group;
       },
     };
 
     const themeToggleDef: ToolbarItemDef = {
-      id: 'themeToggle', label: 'Toggle Light/Dark Mode', kind: 'button',
+      id: 'themeToggle', label: l10n.t('Toggle Light/Dark Mode'), kind: 'button',
       removable: true,
       render: () => {
-        const themeBtn = makeBtn('themeToggle', 'Toggle Light/Dark Mode', icons.sun);
+        const themeBtn = makeBtn('themeToggle', l10n.t('Toggle Light/Dark Mode'), icons.sun);
         themeBtn.addEventListener('click', () => toggleTheme());
         return themeBtn;
       },
     };
 
     const settingsDef: ToolbarItemDef = {
-      id: 'settings', label: 'Settings', kind: 'button',
+      id: 'settings', label: l10n.t('Settings'), kind: 'button',
       removable: false,
       render: () => {
-        const settingsBtn = makeBtn('settings', 'Settings', icons.gear);
+        const settingsBtn = makeBtn('settings', l10n.t('Settings'), icons.gear);
         settingsBtn.addEventListener('click', () => showSettingsModal());
         return settingsBtn;
       },
@@ -3630,68 +3635,68 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       const fontThemes: Array<{ label: string; heading: string; body: string; desc: string }> = [
         // ── Mixed: sans headings + serif body
         {
-          label: 'Editorial',
+          label: l10n.t('Editorial'),
           heading: isMac ? macSans : winSans,
           body: isMac ? macSerif : winSerif,
-          desc: 'Sans headings, serif body',
+          desc: l10n.t('Sans headings, serif body'),
         },
         {
-          label: 'Magazine',
+          label: l10n.t('Magazine'),
           heading: isMac ? macSans2 : winSans2,
           body: isMac ? macSerif2 : winSerif2,
-          desc: 'Sans headings, serif body',
+          desc: l10n.t('Sans headings, serif body'),
         },
         // ── Mixed: serif headings + sans body
         {
-          label: 'Notebook',
+          label: l10n.t('Notebook'),
           heading: "Georgia, 'Times New Roman', serif",
           body: isMac ? macSans : winSans2,
-          desc: 'Serif headings, sans body',
+          desc: l10n.t('Serif headings, sans body'),
         },
         {
-          label: 'Academic',
+          label: l10n.t('Academic'),
           heading: isMac ? macSerif2 : winSerif2,
           body: isMac ? macSans : winSans,
-          desc: 'Serif headings, sans body',
+          desc: l10n.t('Serif headings, sans body'),
         },
         // ── Mixed: sans headings + mono body
         {
-          label: 'Technical',
+          label: l10n.t('Technical'),
           heading: isMac ? macSans : winSans,
           body: isMac ? macMono : winMono,
-          desc: 'Sans headings, mono body',
+          desc: l10n.t('Sans headings, mono body'),
         },
         // ── Mixed: serif headings + mono body
         {
-          label: 'Manuscript',
+          label: l10n.t('Manuscript'),
           heading: "Georgia, 'Times New Roman', serif",
           body: isMac ? macMono : winMono,
-          desc: 'Serif headings, mono body',
+          desc: l10n.t('Serif headings, mono body'),
         },
         // ── Uniform: all same family
         {
-          label: 'Modern',
+          label: l10n.t('Modern'),
           heading: isMac ? macSans : winSans,
           body: isMac ? macSans : winSans,
-          desc: 'Clean sans throughout',
+          desc: l10n.t('Clean sans throughout'),
         },
         {
-          label: 'Classic',
+          label: l10n.t('Classic'),
           heading: "Georgia, 'Times New Roman', serif",
           body: "Georgia, 'Times New Roman', serif",
-          desc: 'Traditional serif throughout',
+          desc: l10n.t('Traditional serif throughout'),
         },
         {
-          label: 'Literary',
+          label: l10n.t('Literary'),
           heading: isMac ? macSerif2 : winSerif2,
           body: isMac ? macSerif : winSerif,
-          desc: 'Two-serif pairing',
+          desc: l10n.t('Two-serif pairing'),
         },
         {
-          label: 'Developer',
+          label: l10n.t('Developer'),
           heading: isMac ? macMono : winMono,
           body: isMac ? macMono : winMono,
-          desc: 'Monospace everything',
+          desc: l10n.t('Monospace everything'),
         },
       ];
 
@@ -3725,10 +3730,10 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
         // Preview: heading sample + body sample
         const preview = document.createElement('div');
         const headingSample = document.createElement('div');
-        headingSample.textContent = 'Heading Preview';
+        headingSample.textContent = l10n.t('Heading Preview');
         headingSample.style.cssText = `font-family:${theme.heading};font-size:15px;font-weight:600;color:inherit`;
         const bodySample = document.createElement('div');
-        bodySample.textContent = 'Body text looks like this in the editor.';
+        bodySample.textContent = l10n.t('Body text looks like this in the editor.');
         bodySample.style.cssText = `font-family:${theme.body};font-size:13px;opacity:0.8;color:inherit`;
         preview.appendChild(headingSample);
         preview.appendChild(bodySample);
@@ -3767,9 +3772,9 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
     // Optional item: not in the default layout, offered in the Customize tray.
     const fontPickerDef: ToolbarItemDef = {
-      id: 'fontPicker', label: 'Font Theme', kind: 'button', removable: true,
+      id: 'fontPicker', label: l10n.t('Font Theme'), kind: 'button', removable: true,
       render: () => {
-        const fontBtn = makeBtn('fontPicker', 'Font Theme', fontIcon);
+        const fontBtn = makeBtn('fontPicker', l10n.t('Font Theme'), fontIcon);
         overflowOpeners.set(fontBtn, openFontPicker);
         fontBtn.addEventListener('click', () => openFontPicker(fontBtn));
         return fontBtn;
@@ -3778,9 +3783,9 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
     // ── More (⋯): holds whatever doesn't fit (layoutToolbarOverflow) ────────
     const moreDef: ToolbarItemDef = {
-      id: 'more', label: 'More', kind: 'button', pinned: 'last', removable: false,
+      id: 'more', label: l10n.t('More'), kind: 'button', pinned: 'last', removable: false,
       render: () => {
-        const moreBtn = makeBtn('more', 'More', icons.more);
+        const moreBtn = makeBtn('more', l10n.t('More'), icons.more);
         moreBtn.classList.add('toolbar-more');
         moreBtn.setAttribute('aria-haspopup', 'menu');
         moreBtn.hidden = true;
@@ -3820,7 +3825,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
             entries.push({
               type: 'action',
               id: 'more-customizeToolbar',
-              label: 'Customize Toolbar…',
+              label: l10n.t('Customize Toolbar…'),
               icon: '<span aria-hidden="true"></span>',
               action: () => enterToolbarEditMode(moreBtn),
             });
@@ -3863,7 +3868,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
         if (toolbarEdit.isToolbarEditing) {return;}
         hideToolbarDropdown();
         showContextMenu(editor, e.clientX, e.clientY, [
-          { label: 'Customize Toolbar…', action: () => enterToolbarEditMode(toolbar) },
+          { label: l10n.t('Customize Toolbar…'), action: () => enterToolbarEditMode(toolbar) },
         ]);
       });
     }
@@ -3891,11 +3896,11 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     if (resetBtn) {
       const sizeChanged = resetBtn.textContent !== String(size);
       resetBtn.textContent = String(size);
-      resetBtn.dataset.menuLabel = `Reset Font Size (${size}px)`;
-      const tip = `Font size ${size}px (click to reset to ${DEFAULT_FONT_SIZE}px)`;
+      resetBtn.dataset.menuLabel = l10n.t('Reset Font Size ({0}px)', size);
+      const tip = l10n.t('Font size {0}px (click to reset to {1}px)', size, DEFAULT_FONT_SIZE);
       resetBtn.dataset.tip = tip;
       // The accessible name starts with the visible number (WCAG 2.5.3).
-      resetBtn.setAttribute('aria-label', `${size} px font size (click to reset to ${DEFAULT_FONT_SIZE}px)`);
+      resetBtn.setAttribute('aria-label', l10n.t('{0} px font size (click to reset to {1}px)', size, DEFAULT_FONT_SIZE));
       // A wider readout (9 → 24) can push the row past the edge.
       if (sizeChanged && resetBtn.isConnected) {layoutToolbarOverflow(toolbar);}
     }
@@ -3953,24 +3958,26 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const bar = document.createElement('div');
     bar.className = 'mikedown-find-replace-bar';
     bar.style.display = 'none';
+    // Translated text goes into the markup below: escape it for attributes and text.
+    const a = escapeMarkup;
     bar.innerHTML = `
       <div class="fr-row">
-        <input data-fr="fr-find-input" type="text" placeholder="Find…" autocomplete="off" spellcheck="false" />
-        <button data-fr="fr-prev-btn" title="Previous (Shift+Enter)">↑</button>
-        <button data-fr="fr-next-btn" title="Next (Enter)">↓</button>
+        <input data-fr="fr-find-input" type="text" placeholder="${a(l10n.t('Find…'))}" autocomplete="off" spellcheck="false" />
+        <button data-fr="fr-prev-btn" title="${a(l10n.t('Previous (Shift+Enter)'))}">↑</button>
+        <button data-fr="fr-next-btn" title="${a(l10n.t('Next (Enter)'))}">↓</button>
         <span data-fr="fr-match-count" class="fr-count"></span>
         <div class="fr-options">
-          <label title="Match Case" aria-label="Match Case"><input type="checkbox" data-fr="fr-case" /><span title="Match Case">Aa</span></label>
-          <label title="Whole Word" aria-label="Whole Word"><input type="checkbox" data-fr="fr-word" /><span title="Whole Word">|W|</span></label>
-          <label title="Use Regex" aria-label="Use Regex"><input type="checkbox" data-fr="fr-regex" /><span title="Use Regex">.*</span></label>
+          <label title="${a(l10n.t('Match Case'))}" aria-label="${a(l10n.t('Match Case'))}"><input type="checkbox" data-fr="fr-case" /><span title="${a(l10n.t('Match Case'))}">Aa</span></label>
+          <label title="${a(l10n.t('Whole Word'))}" aria-label="${a(l10n.t('Whole Word'))}"><input type="checkbox" data-fr="fr-word" /><span title="${a(l10n.t('Whole Word'))}">|W|</span></label>
+          <label title="${a(l10n.t('Use Regex'))}" aria-label="${a(l10n.t('Use Regex'))}"><input type="checkbox" data-fr="fr-regex" /><span title="${a(l10n.t('Use Regex'))}">.*</span></label>
         </div>
-        <button data-fr="fr-replace-toggle" title="Toggle replace">≡</button>
-        <button data-fr="fr-close-btn" title="Close (Escape)">✕</button>
+        <button data-fr="fr-replace-toggle" title="${a(l10n.t('Toggle replace'))}">≡</button>
+        <button data-fr="fr-close-btn" title="${a(l10n.t('Close (Escape)'))}">✕</button>
       </div>
       <div class="fr-row" data-fr="fr-replace-row" style="display:none">
-        <input data-fr="fr-replace-input" type="text" placeholder="Replace…" autocomplete="off" spellcheck="false" />
-        <button data-fr="fr-replace-btn" class="fr-replace-btn">Replace</button>
-        <button data-fr="fr-replace-all-btn" class="fr-replace-all-btn">Replace All</button>
+        <input data-fr="fr-replace-input" type="text" placeholder="${a(l10n.t('Replace…'))}" autocomplete="off" spellcheck="false" />
+        <button data-fr="fr-replace-btn" class="fr-replace-btn">${a(l10n.t('Replace'))}</button>
+        <button data-fr="fr-replace-all-btn" class="fr-replace-all-btn">${a(l10n.t('Replace All'))}</button>
       </div>
     `;
     root.appendChild(bar);
@@ -3993,7 +4000,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       const matches = sourceMode && cmView
         ? cmUpdateSearch(cmView, opts)
         : updateSearch(editor, opts);
-      matchCount.textContent = matches.length > 0 ? `${matches.length} match${matches.length === 1 ? '' : 'es'}` : 'No matches';
+      matchCount.textContent = matches.length > 0 ? (matches.length === 1 ? l10n.t('1 match') : l10n.t('{0} matches', matches.length)) : l10n.t('No matches');
     }
 
     function doNext() { if (sourceMode && cmView) {cmFindNext(cmView);} else {findNext(editor);} }
@@ -4035,7 +4042,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       const n = sourceMode && cmView
         ? cmReplaceAll(cmView, replaceInput.value)
         : replaceAllMatches(editor, replaceInput.value);
-      matchCount.textContent = `Replaced ${n}`;
+      matchCount.textContent = l10n.t('Replaced {0}', n);
       doSearch();
     });
 
@@ -4297,7 +4304,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       // dispatching a no-op transaction (tr.setMeta('slashPlaceholder', true))
       // rather than touching editor.view.dom directly.
       Placeholder.configure({
-        placeholder: () => options.placeholder ?? (features.slashCommands && currentSlashCommandsEnabled ? 'Type / for commands…' : 'Start writing…'),
+        placeholder: () => options.placeholder ?? (features.slashCommands && currentSlashCommandsEnabled ? l10n.t('Type / for commands…') : l10n.t('Start writing…')),
       }),
 
       // ── Markdown serialiser / input rules (M2b / M2c) ─────────────────────────
@@ -4704,12 +4711,15 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
    * and what the request sends, like the one after a request does.
    */
   function aiPendingBadgeTitle(ui: AiUi, by: AiServedBy, label: string, about?: { feature?: string; sends?: AiSendsScope }): string {
-    if (by.isLocal) {return `Sending to ${label}.`;}
+    if (by.isLocal) {return l10n.t('Sending to {0}.', label);}
     const engine = currentAiSettings.engines.find((e) => e.id === by.engineId);
     // "GitHub Copilot" for a Copilot engine (no address), whose label already starts with it.
     const host = engine ? ui.aiConsentHost(engine) : null;
-    const where = !host || label.startsWith(host) ? '' : engine && ui.isHostEngineKind(engine.kind) ? ` through ${host}` : ` at ${host}`;
-    return `Sending to ${label}${where}. Sends ${ui.whatIsSent(about?.feature, about?.sends)}.`;
+    const sends = ui.whatIsSent(about?.feature, about?.sends);
+    if (!host || label.startsWith(host)) {return l10n.t('Sending to {0}. Sends {1}.', label, sends);}
+    return engine && ui.isHostEngineKind(engine.kind)
+      ? l10n.t('Sending to {0} through {1}. Sends {2}.', label, host, sends)
+      : l10n.t('Sending to {0} at {1}. Sends {2}.', label, host, sends);
   }
 
   /** The whole body (frontmatter left out and untouched) as a rewrite target. */
@@ -4871,9 +4881,9 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     if (!editor.isEditable) {return { state: 'hidden' };}
     const a = aiDocAvailability('frontmatter');
     if (a.state !== 'enabled') {return a;}
-    if (sourceMode) {return { state: 'disabled', reason: 'Switch to rich text to apply suggestions' };}
+    if (sourceMode) {return { state: 'disabled', reason: l10n.t('Switch to rich text to apply suggestions') };}
     if (!isSimpleFrontmatter(frontmatterContent ?? '')) {
-      return { state: 'disabled', reason: 'These properties use YAML the sidebar cannot edit. Edit them in the frontmatter block.' };
+      return { state: 'disabled', reason: l10n.t('These properties use YAML the sidebar cannot edit. Edit them in the frontmatter block.') };
     }
     return { state: 'enabled' };
   }
@@ -4936,7 +4946,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     let badge = '';
     let repairing = false;
     let streamed = '';
-    const showRunning = (): void => sidebar.applyPropertySuggestions(null, 'running', repairing ? 'Fixing the answer format…' : badge);
+    const showRunning = (): void => sidebar.applyPropertySuggestions(null, 'running', repairing ? l10n.t('Fixing the answer format…') : badge);
     const request = (msgs: AiMessage[]): Promise<AiRunOutcome> => ui.runAiCompletion(aiRunContext(ui, ai), {
       feature: 'frontmatter',
       messages: msgs,
@@ -5363,7 +5373,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       if (target.tagName === 'IMG') {
         const img = target as HTMLImageElement;
         img.classList.add('broken-image');
-        img.title = `Image not found: ${img.getAttribute('src') ?? ''}`;
+        img.title = l10n.t('Image not found: {0}', img.getAttribute('src') ?? '');
       }
     }, true);
   }
@@ -5373,13 +5383,13 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
   const imagePopover = document.createElement('div');
   imagePopover.className = 'mikedown-image-edit-popover';
   imagePopover.innerHTML = `
-  <label>Alt text</label>
-  <input data-img="alt" type="text" placeholder="Describe the image">
-  <label>Path or URL</label>
-  <input data-img="src" type="text" placeholder="./image.png or https://...">
+  <label>${escapeMarkup(l10n.t('Alt text'))}</label>
+  <input data-img="alt" type="text" placeholder="${escapeMarkup(l10n.t('Describe the image'))}">
+  <label>${escapeMarkup(l10n.t('Path or URL'))}</label>
+  <input data-img="src" type="text" placeholder="${escapeMarkup(l10n.t('./image.png or https://...'))}">
   <div class="popover-actions">
-    <button class="secondary" data-img="cancel">Cancel</button>
-    <button data-img="ok">Update</button>
+    <button class="secondary" data-img="cancel">${escapeMarkup(l10n.t('Cancel'))}</button>
+    <button data-img="ok">${escapeMarkup(l10n.t('Update'))}</button>
   </div>
   `;
   root.appendChild(imagePopover);
@@ -5482,13 +5492,13 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const rawSrc = img.getAttribute('src') ?? '';
     const unsupported = isUnsupportedForCanvasResize(rawSrc);
     if (unsupported) {
-      showTransientToast(`Cannot resize ${unsupported} images in place.`, true);
+      showTransientToast(l10n.t('Cannot resize {0} images in place.', unsupported), true);
       return;
     }
     const naturalW = img.naturalWidth;
     const naturalH = img.naturalHeight;
     if (!naturalW || !naturalH) {
-      showTransientToast('Image has not finished loading yet.', true);
+      showTransientToast(l10n.t('Image has not finished loading yet.'), true);
       return;
     }
     const targetW = Math.max(1, Math.round(naturalW * (percent / 100)));
@@ -5498,13 +5508,13 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     canvas.height = targetH;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      showTransientToast('Canvas unavailable.', true);
+      showTransientToast(l10n.t('Canvas unavailable.'), true);
       return;
     }
     try {
       ctx.drawImage(img, 0, 0, targetW, targetH);
     } catch (err) {
-      showTransientToast(`Render failed: ${(err as Error).message}`, true);
+      showTransientToast(l10n.t('Render failed: {0}', (err as Error).message), true);
       return;
     }
     const mime = inferOutputMime(rawSrc);
@@ -5513,7 +5523,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       canvas.toBlob(b => resolve(b), mime, quality);
     });
     if (!blob) {
-      showTransientToast('Failed to encode resized image.', true);
+      showTransientToast(l10n.t('Failed to encode resized image.'), true);
       return;
     }
     if (!host.resizeImage) {return;}
@@ -5522,7 +5532,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     try {
       result = await host.resizeImage({ currentSrc: rawSrc, mime, bytes, percent });
     } catch (err) {
-      showTransientToast(`Resize failed: ${(err as Error)?.message || 'unknown error'}`, true);
+      showTransientToast(l10n.t('Resize failed: {0}', (err as Error)?.message || l10n.t('unknown error')), true);
       return;
     }
     // Replace the in-editor image's src (via PM transaction, never direct DOM
@@ -5536,8 +5546,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     } catch { /* node may have been removed */ }
     showTransientToast(
       result.overwritten
-        ? `Resized to ${percent}% — original overwritten.`
-        : `Resized to ${percent}% — saved as a new file.`
+        ? l10n.t('Resized to {0}% — original overwritten.', percent)
+        : l10n.t('Resized to {0}% — saved as a new file.', percent)
     );
   }
 
@@ -6176,19 +6186,19 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       const entry = wikilinkResolutionCache.get(wt.toLowerCase());
       if (linkEl.classList.contains('mikedown-wikilink-ambiguous')) {
         const n = entry?.count ?? 0;
-        linkTooltip.textContent = `${n} notes named “${wt}” — linked to the nearest. Rename to disambiguate.`;
+        linkTooltip.textContent = l10n.t('{0} notes named “{1}” — linked to the nearest. Rename to disambiguate.', n, wt);
       } else if (linkEl.classList.contains('mikedown-unresolved')) {
         linkTooltip.textContent = currentWikilinkCreateOnClick
-          ? `${mod}+Click to create “${wt}.md”`
-          : `No file named “${wt}” in the workspace`;
+          ? l10n.t('{0}+Click to create “{1}.md”', mod, wt)
+          : l10n.t('No file named “{0}” in the workspace', wt);
       } else {
-        linkTooltip.textContent = `${mod}+Click to open`;
+        linkTooltip.textContent = l10n.t('{0}+Click to open', mod);
       }
     } else if (linkEl.classList.contains('mikedown-broken-link')) {
       // M6c — Show broken link tooltip if this link is marked as broken.
-      linkTooltip.textContent = linkEl.title || `Broken link: ${href}`;
+      linkTooltip.textContent = linkEl.title || l10n.t('Broken link: {0}', href);
     } else {
-      linkTooltip.textContent = `${mod}+Click to open`;
+      linkTooltip.textContent = l10n.t('{0}+Click to open', mod);
     }
     linkTooltip.style.display = 'block';
     const r = linkEl.getBoundingClientRect();
@@ -6239,8 +6249,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       copyBtn = document.createElement('button');
       copyBtn.className = 'mikedown-code-copy-btn';
       copyBtn.type = 'button';
-      copyBtn.title = 'Copy code';
-      copyBtn.setAttribute('aria-label', 'Copy code');
+      copyBtn.title = l10n.t('Copy code');
+      copyBtn.setAttribute('aria-label', l10n.t('Copy code'));
       copyBtn.innerHTML = copyIconSvg;
       copyBtn.addEventListener('mouseenter', () => {
         if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
@@ -6276,8 +6286,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       langBtn = document.createElement('button');
       langBtn.className = 'mikedown-code-language-btn';
       langBtn.type = 'button';
-      langBtn.title = 'Change language';
-      langBtn.setAttribute('aria-label', 'Change code block language');
+      langBtn.title = l10n.t('Change language');
+      langBtn.setAttribute('aria-label', l10n.t('Change code block language'));
       langBtn.addEventListener('mouseenter', () => {
         if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
       });
@@ -6404,7 +6414,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
     const header = document.createElement('div');
     header.className = 'frontmatter-header';
-    header.innerHTML = `<span class="frontmatter-icon">▶</span> <span class="frontmatter-label">Frontmatter</span>`;
+    header.innerHTML = `<span class="frontmatter-icon">▶</span> <span class="frontmatter-label">${escapeMarkup(l10n.t('Frontmatter'))}</span>`;
     header.addEventListener('click', () => {
       frontmatterExpanded = !frontmatterExpanded;
       renderFrontmatterBlock();
@@ -7011,7 +7021,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       const href = el.getAttribute('href') || '';
       if (brokenSet.has(href)) {
         el.classList.add('mikedown-broken-link');
-        (el as HTMLElement).title = `Broken link: ${href}`;
+        (el as HTMLElement).title = l10n.t('Broken link: {0}', href);
       }
     });
   }
@@ -7593,7 +7603,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
         const src = img.getAttribute('src') ?? '';
         if (src === targetUri || src.startsWith(targetUri + '?')) {
           img.classList.add('broken-image');
-          img.title = `Image not found on disk: ${detail ?? src}`;
+          img.title = l10n.t('Image not found on disk: {0}', detail ?? src);
         }
       });
     } else {
