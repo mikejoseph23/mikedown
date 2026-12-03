@@ -50,45 +50,120 @@
     "fr": {
       "name": "French",
       "state": {
-        "contributions": "none",
-        "extension": "none",
-        "editor": "none"
+        "contributions": "in progress",
+        "extension": "in progress",
+        "editor": "in progress"
       }
     },
     "de": {
       "name": "German",
       "state": {
-        "contributions": "none",
-        "extension": "none",
-        "editor": "none"
+        "contributions": "in progress",
+        "extension": "in progress",
+        "editor": "in progress"
       }
     },
     "es": {
       "name": "Spanish",
       "state": {
-        "contributions": "none",
-        "extension": "none",
-        "editor": "none"
+        "contributions": "in progress",
+        "extension": "in progress",
+        "editor": "in progress"
       }
     },
     "ja": {
       "name": "Japanese",
       "state": {
-        "contributions": "none",
-        "extension": "none",
-        "editor": "none"
+        "contributions": "in progress",
+        "extension": "in progress",
+        "editor": "in progress"
       }
     },
     "zh-Hans": {
       "name": "Chinese (Simplified)",
       "state": {
-        "contributions": "none",
-        "extension": "none",
-        "editor": "none"
+        "contributions": "in progress",
+        "extension": "in progress",
+        "editor": "in progress"
       }
     }
   },
   "review_dir": "localization/review",
   "state_dir": "localization/state",
-  "pseudo_locale": "qps-ploc"
+  "pseudo_locale": "qps-ploc",
+  "typography": {
+    "_readme": "Each language's list replaces the skill's own. Same rules as the skill's, except the straight-quote rule: it skips text in backticks and strings that hold a JSON example ({ \"key\": ... }), which must stay copyable.",
+    "fr": [
+      {
+        "pattern": " [;:!?]",
+        "message": "plain space before ; : ! ? (use U+202F)"
+      },
+      {
+        "pattern": "[\\w%@][;!?]|[\\w%@]:(\\s|$)",
+        "message": "no space before ; : ! ? (use U+202F)"
+      },
+      {
+        "pattern": "^(?![\\s\\S]*\\{\\s*\")(?:[^`\"]|`[^`]*`)*\"\\w",
+        "message": "straight double quote, use « »"
+      }
+    ],
+    "de": [
+      {
+        "pattern": "\\s[;:!?]",
+        "message": "space before ; : ! ? (German sets none)"
+      },
+      {
+        "pattern": "^(?![\\s\\S]*\\{\\s*\")(?:[^`\"]|`[^`]*`)*\"",
+        "message": "straight double quote, use „ “"
+      },
+      {
+        "pattern": "\\d [%€]",
+        "message": "plain space between number and % or €, use U+00A0"
+      },
+      {
+        "pattern": "—",
+        "message": "em dash, use a spaced en dash ( – )"
+      }
+    ],
+    "ja": [
+      {
+        "pattern": "[\\u3040-\\u30ff\\u3400-\\u9fff][,;!?]|[\\u3040-\\u30ff\\u3400-\\u9fff]:(\\s|$)",
+        "message": "half-width punctuation after Japanese, use 、 ！ ？ ："
+      },
+      {
+        "pattern": "^(?![\\s\\S]*\\{\\s*\")(?:[^`\"]|`[^`]*`)*\"",
+        "message": "straight double quote, use 「 」"
+      },
+      {
+        "pattern": "[\\u3040-\\u30ff\\u3400-\\u9fff]\\.(\\s|$)",
+        "message": "half-width period after Japanese, use 。"
+      },
+      {
+        "pattern": "“|”",
+        "message": "curly double quotes, use 「 」 (Japanese UI style)"
+      },
+      {
+        "pattern": "[\\uff61-\\uff9f]",
+        "message": "half-width katakana, use full-width"
+      }
+    ],
+    "zh-Hans": [
+      {
+        "pattern": "[\\u3400-\\u9fff][,;!?]|[\\u3400-\\u9fff]:(\\s|$)",
+        "message": "half-width punctuation after Chinese, use ， ； ！ ？ ："
+      },
+      {
+        "pattern": "^(?![\\s\\S]*\\{\\s*\")(?:[^`\"]|`[^`]*`)*\"",
+        "message": "straight double quote, use “ ”"
+      },
+      {
+        "pattern": "[\\u3400-\\u9fff]\\.(\\s|$)",
+        "message": "half-width period after Chinese, use 。"
+      },
+      {
+        "pattern": "「|」",
+        "message": "corner brackets, use “ ” (Apple zh-Hans style)"
+      }
+    ]
+  }
 }
