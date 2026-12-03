@@ -76,6 +76,7 @@ import type { AiSettingsSessionOptions } from './ai-settings-session';
 import { ICONS, button, cloudAccessBox, el, experimentalBadge, experimentalDisclaimer, keepFocus, kindGlyphHtml, localityPills, nextId, note, statusBadge, switchInput } from './ai-settings-dom';
 import { AI_WIZARD_STEPS, createSetupWizard, subscriptionNote, wizardStepNumber, type AiWizardStep, type SetupWizard } from './ai-setup-wizard';
 import type { MikeDownSettingsSectionContext } from './types';
+import * as l10n from './shared/l10n';
 
 export type AiEnginesPageSection = 'engines' | 'routing' | 'wizard' | 'bases';
 
@@ -150,18 +151,18 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
   const titleId = nextId('ai-page-title');
 
   const header = el('div', 'ai-page-header');
-  const backBtn = button('ai-page-back', 'Back', { html: ICONS.back, fk: 'page:back' });
+  const backBtn = button('ai-page-back', l10n.t('Back'), { html: ICONS.back, fk: 'page:back' });
   backBtn.addEventListener('click', () => back());
-  const title = el('h2', 'ai-page-title', 'AI Engines');
+  const title = el('h2', 'ai-page-title', l10n.t('AI Engines'));
   title.id = titleId;
-  const doneBtn = button('settings-btn settings-btn--primary ai-page-done', 'Done', { fk: 'page:done' });
+  const doneBtn = button('settings-btn settings-btn--primary ai-page-done', l10n.t('Done'), { fk: 'page:done' });
   doneBtn.addEventListener('click', () => done());
   // The wizard's way out at any step: AI stays off (Back asks first when something changed).
-  const skipBtn = button('settings-btn ai-page-done ai-page-skip', 'Skip', { fk: 'page:skip', title: 'Leave setup; AI stays off' });
+  const skipBtn = button('settings-btn ai-page-done ai-page-skip', l10n.t('Skip'), { fk: 'page:skip', title: l10n.t('Leave setup; AI stays off') });
   skipBtn.addEventListener('click', () => leave());
   skipBtn.hidden = true;
   const titleLine = el('div', 'ai-page-title-line');
-  const titleNote = opts.turnOnWhenDone ? el('span', 'ai-page-title-note', 'AI turns on when you choose Done') : null;
+  const titleNote = opts.turnOnWhenDone ? el('span', 'ai-page-title-note', l10n.t('AI turns on when you choose Done')) : null;
   const stepper = el('span', 'ai-wizard-steps');
   stepper.hidden = true;
   titleLine.append(title, experimentalBadge(), stepper);
@@ -171,7 +172,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
 
   const body = el('div', 'ai-page-body');
   const nav = el('nav', 'ai-page-nav');
-  nav.setAttribute('aria-label', 'Engines and tasks');
+  nav.setAttribute('aria-label', l10n.t('Engines and tasks'));
   const detail = el('section', 'ai-page-detail');
   const detailId = nextId('ai-page-detail');
   detail.id = detailId;
@@ -241,8 +242,8 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     if (engine) {
       const name = engineDisplayName(engine);
       announce(error
-        ? `The key for ${name} could not be ${value !== null ? 'stored' : 'cleared'}.`
-        : value !== null ? `API key stored for ${name}.` : `API key cleared for ${name}.`);
+        ? (value !== null ? l10n.t('The key for {0} could not be stored.', name) : l10n.t('The key for {0} could not be cleared.', name))
+        : value !== null ? l10n.t('API key stored for {0}.', name) : l10n.t('API key cleared for {0}.', name));
       refreshHead(id);
     }
     return error;
@@ -292,7 +293,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
 
   const navList = el('div', 'ai-nav-list');
   navList.setAttribute('role', 'list');
-  navList.setAttribute('aria-label', 'Engines');
+  navList.setAttribute('aria-label', l10n.t('Engines'));
   const navEngines = el('div', 'ai-nav-group');
   const routingEntry = el('div', 'ai-nav-group ai-nav-group--tools');
   nav.append(navEngines, routingEntry);
@@ -309,12 +310,12 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     if (wizard) {return;}
     keepFocus(nav, () => {
       navEngines.replaceChildren();
-      const heading = el('div', 'ai-nav-heading', 'Engines');
+      const heading = el('div', 'ai-nav-heading', l10n.t('Engines'));
       heading.setAttribute('aria-hidden', 'true');
       navEngines.append(heading);
       navList.replaceChildren();
       if (session.draft.engines.length === 0) {
-        navEngines.append(el('div', 'ai-nav-empty', 'No engines yet'));
+        navEngines.append(el('div', 'ai-nav-empty', l10n.t('No engines yet')));
       } else {
         for (const engine of session.draft.engines) {navList.append(buildNavItem(engine));}
         navEngines.append(navList);
@@ -339,7 +340,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     item.classList.toggle('is-disabled', !engine.enabled);
 
     const btn = navButton(`nav:eng:${engine.id}`, selected);
-    btn.setAttribute('aria-label', `${name}, ${engineKindLabel(engine.kind)}`);
+    btn.setAttribute('aria-label', l10n.t('{0}, {1}', name, engineKindLabel(engine.kind)));
     btn.title = name;
     btn.innerHTML = kindGlyphHtml(engine.kind);
     const text = el('span', 'ai-nav-text');
@@ -349,17 +350,17 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     if (isDefault) {
       const star = el('span', 'ai-nav-star');
       star.innerHTML = ICONS.starOn;
-      star.title = 'Default engine';
+      star.title = l10n.t('Default engine');
       line.append(star);
     }
     // The pill sits on the second line so the name keeps its room.
     const subLine = el('span', 'ai-nav-sub-line');
-    subLine.append(...localityPills(engine, session.draft).slice(0, 1), el('span', 'ai-nav-sub', shortUrl(engine.baseUrl) || 'no address'));
+    subLine.append(...localityPills(engine, session.draft).slice(0, 1), el('span', 'ai-nav-sub', shortUrl(engine.baseUrl) || l10n.t('no address')));
     text.append(line, subLine);
     btn.append(text, statusBadge(session.statuses.get(engine.id), form.busy(engine.id), { compact: true }));
     btn.addEventListener('click', () => select({ kind: 'engine', id: engine.id }));
 
-    const enabled = switchInput(engine.enabled, `Enable ${name}`, `nav:eng:${engine.id}:enabled`);
+    const enabled = switchInput(engine.enabled, l10n.t('Enable {0}', name), `nav:eng:${engine.id}:enabled`);
     enabled.addEventListener('change', () => {
       session.updateEngine(engine.id, { enabled: enabled.checked });
       applyRefresh(engine.id, { list: true, form: true, routing: true });
@@ -377,7 +378,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
 
   function routingSubline(): string {
     const d = session.draft.routing.default;
-    return d ? routeLabel(session.draft, d) : 'No default model';
+    return d ? routeLabel(session.draft, d) : l10n.t('No default model');
   }
 
   function buildRoutingEntry(): HTMLElement {
@@ -386,7 +387,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     const icon = el('span', 'ai-nav-icon');
     icon.innerHTML = ICONS.routing;
     const text = el('span', 'ai-nav-text');
-    text.append(el('span', 'ai-nav-name', 'Tasks'), el('span', 'ai-nav-sub', routingSubline()));
+    text.append(el('span', 'ai-nav-name', l10n.t('Tasks')), el('span', 'ai-nav-sub', routingSubline()));
     btn.append(icon, text);
     btn.addEventListener('click', () => select({ kind: 'routing' }));
     return btn;
@@ -399,7 +400,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
 
   function basesSubline(): string {
     const count = docsSection?.count() ?? session.draft.docBases.length;
-    return count === 0 ? 'None yet' : `${count} ${count === 1 ? 'base' : 'bases'}`;
+    return count === 0 ? l10n.t('None yet') : count === 1 ? l10n.t('1 base') : l10n.t('{0} bases', count);
   }
 
   function buildBasesEntry(): HTMLElement {
@@ -408,7 +409,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     const icon = el('span', 'ai-nav-icon');
     icon.innerHTML = ICONS.book;
     const text = el('span', 'ai-nav-text');
-    text.append(el('span', 'ai-nav-name', 'Documentation bases'), el('span', 'ai-nav-sub', basesSubline()));
+    text.append(el('span', 'ai-nav-name', l10n.t('Documentation bases')), el('span', 'ai-nav-sub', basesSubline()));
     btn.append(icon, text);
     btn.addEventListener('click', () => select({ kind: 'bases' }));
     return btn;
@@ -424,7 +425,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     btn.classList.add('ai-nav-btn--add');
     const icon = el('span', 'ai-nav-icon');
     icon.innerHTML = ICONS.plus;
-    btn.append(icon, el('span', 'ai-nav-name', 'Add engine'));
+    btn.append(icon, el('span', 'ai-nav-name', l10n.t('Add engine')));
     btn.addEventListener('click', () => select({ kind: 'add' }));
     return btn;
   }
@@ -517,7 +518,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
         const icon = el('span', 'ai-detail-icon');
         icon.innerHTML = ICONS.routing;
         const main = el('div', 'ai-detail-main');
-        main.append(detailTitle('Tasks'), el('div', 'ai-detail-sub', 'Which model does what. Tasks on Default use the default model.'));
+        main.append(detailTitle(l10n.t('Tasks')), el('div', 'ai-detail-sub', l10n.t('Which model does what. Tasks on Default use the default model.')));
         detailHead.append(icon, main);
         return;
       }
@@ -525,7 +526,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
         const icon = el('span', 'ai-detail-icon');
         icon.innerHTML = ICONS.book;
         const main = el('div', 'ai-detail-main');
-        main.append(detailTitle('Documentation bases'), el('div', 'ai-detail-sub', 'Folders of markdown the AI can answer from. A change to a base saves right away; nothing on disk is ever changed.'));
+        main.append(detailTitle(l10n.t('Documentation bases')), el('div', 'ai-detail-sub', l10n.t('Folders of markdown the AI can answer from. A change to a base saves right away; nothing on disk is ever changed.')));
         detailHead.append(icon, main);
         return;
       }
@@ -535,8 +536,10 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
         const main = el('div', 'ai-detail-main');
         const empty = session.draft.engines.length === 0;
         main.append(
-          detailTitle(empty ? 'No engines yet' : 'Add an engine'),
-          el('div', 'ai-detail-sub', `Two ways to connect: paste a cloud API key, or run models on your own machine.${session.draft.enabled ? '' : ' Nothing is sent until AI is on.'}`),
+          detailTitle(empty ? l10n.t('No engines yet') : l10n.t('Add an engine')),
+          el('div', 'ai-detail-sub', session.draft.enabled
+            ? l10n.t('Two ways to connect: paste a cloud API key, or run models on your own machine.')
+            : l10n.t('Two ways to connect: paste a cloud API key, or run models on your own machine. Nothing is sent until AI is on.')),
         );
         detailHead.append(icon, main);
         return;
@@ -558,8 +561,8 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     titleLine.append(detailTitle(name), ...localityPills(engine, session.draft, { blocked: false }));
     const models = engine.models.filter((m) => !m.missing).length;
     const picked = engine.models.filter((m) => !m.missing && m.enabled).length;
-    const subParts = [engineKindLabel(engine.kind), shortUrl(engine.baseUrl) || 'no address'];
-    if (engine.models.length > 0) {subParts.push(picked === models ? `${models} ${models === 1 ? 'model' : 'models'}` : `${picked} of ${models} models`);}
+    const subParts = [engineKindLabel(engine.kind), shortUrl(engine.baseUrl) || l10n.t('no address')];
+    if (engine.models.length > 0) {subParts.push(picked === models ? countText(models) : l10n.t('{0} of {1} models', picked, models));}
     main.append(titleLine, el('div', 'ai-detail-sub', subParts.join(' · ')));
 
     // The default engine shows a label, not a switch (Q3): the default moves by choosing another engine.
@@ -568,22 +571,22 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     if (isDefault) {
       star = el('span', 'ai-default-badge');
       star.innerHTML = ICONS.starOn;
-      star.append(el('span', 'ai-btn-text', 'Default'));
-      star.title = `Default: ${routeLabel(session.draft, session.draft.routing.default as AiRoute)}. To change it, choose Use by default on another engine, or pick the default model under Tasks.`;
-      star.setAttribute('aria-label', `${name} is the default engine`);
+      star.append(el('span', 'ai-btn-text', l10n.t('Default')));
+      star.title = l10n.t('Default: {0}. To change it, choose Use by default on another engine, or pick the default model under Tasks.', routeLabel(session.draft, session.draft.routing.default as AiRoute));
+      star.setAttribute('aria-label', l10n.t('{0} is the default engine', name));
       star.dataset.fk = `eng:${engine.id}:star`;
       // Focus can land here after "Use by default" turns into the label.
       star.tabIndex = -1;
     } else {
-      star = button('settings-btn ai-default-btn', 'Use by default', {
+      star = button('settings-btn ai-default-btn', l10n.t('Use by default'), {
         html: ICONS.starOff,
-        title: 'Use this engine by default',
+        title: l10n.t('Use this engine by default'),
         fk: `eng:${engine.id}:star`,
       });
       star.addEventListener('click', () => makeDefault(engine.id));
     }
 
-    const del = button('ai-icon-btn ai-delete-btn', '', { html: ICONS.trash, ariaLabel: `Delete ${name}`, title: 'Delete engine', fk: `eng:${engine.id}:delete` });
+    const del = button('ai-icon-btn ai-delete-btn', '', { html: ICONS.trash, ariaLabel: l10n.t('Delete {0}', name), title: l10n.t('Delete engine'), fk: `eng:${engine.id}:delete` });
     del.addEventListener('click', () => {
       confirmDeleteId = engine.id;
       renderDetailHead();
@@ -617,11 +620,11 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
   /** A cloud engine while Allow cloud is off: say so, with the switch one click away (F4). */
   function buildCloudOffNote(engine: AiEngineConfig): HTMLElement {
     const box = el('div', 'ai-cloud-off');
-    box.append(note('info', `Cloud engines are off, so nothing is sent to ${engineDisplayName(engine)} yet.`));
-    const on = button('settings-btn ai-cloud-off-btn', 'Turn on cloud engines', { fk: `eng:${engine.id}:allow-cloud` });
+    box.append(note('info', l10n.t('Cloud engines are off, so nothing is sent to {0} yet.', engineDisplayName(engine))));
+    const on = button('settings-btn ai-cloud-off-btn', l10n.t('Turn on cloud engines'), { fk: `eng:${engine.id}:allow-cloud` });
     on.addEventListener('click', () => {
       setAllowCloud(true);
-      headNotes.set(engine.id, { level: 'info', text: 'Cloud engines are on. Choose Done to save.' });
+      headNotes.set(engine.id, { level: 'info', text: l10n.t('Cloud engines are on. Choose Done to save.') });
       renderDetailHead();
       focusKey(`eng:${engine.id}:star`);
     });
@@ -637,7 +640,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     const formEngine = wizard ? wizard.engineId() : selectedEngineId();
     if (formEngine) {rerenderForm(formEngine);}
     scheduleRouting();
-    announce(on ? 'Cloud engines turned on. Choose Done to save.' : 'Cloud engines turned off. Choose Done to save.');
+    announce(on ? l10n.t('Cloud engines turned on. Choose Done to save.') : l10n.t('Cloud engines turned off. Choose Done to save.'));
   }
 
   function rerenderForm(engineId: string): void {
@@ -659,10 +662,12 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     const box = el('div', 'ai-confirm');
     box.setAttribute('role', 'group');
     const name = engineDisplayName(engine);
-    box.setAttribute('aria-label', `Delete ${name}?`);
-    const msg = el('span', 'ai-confirm-text', `Delete ${name}? Routes to it are cleared${ai.setSecret ? ' and its stored API key is removed' : ''} when you choose Done.`);
-    const yes = button('settings-btn ai-btn--danger', 'Delete', { fk: `eng:${engine.id}:confirm-delete` });
-    const no = button('settings-btn', 'Cancel', { fk: `eng:${engine.id}:confirm-cancel` });
+    box.setAttribute('aria-label', l10n.t('Delete {0}?', name));
+    const msg = el('span', 'ai-confirm-text', ai.setSecret
+      ? l10n.t('Delete {0}? Routes to it are cleared and its stored API key is removed when you choose Done.', name)
+      : l10n.t('Delete {0}? Routes to it are cleared when you choose Done.', name));
+    const yes = button('settings-btn ai-btn--danger', l10n.t('Delete'), { fk: `eng:${engine.id}:confirm-delete` });
+    const no = button('settings-btn', l10n.t('Cancel'), { fk: `eng:${engine.id}:confirm-cancel` });
     yes.addEventListener('click', () => deleteEngine(engine.id));
     no.addEventListener('click', () => {
       confirmDeleteId = null;
@@ -716,10 +721,15 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
   }
 
   function detectionSummary(cards: LocalServerCard[] | null): string {
-    if (!cards) {return 'Could not look for local AI servers.';}
+    if (!cards) {return l10n.t('Could not look for local AI servers.');}
     const running = cards.filter((c) => c.running);
-    if (running.length === 0) {return AI_DETECT_NONE;}
-    return `Running on this computer: ${running.map((c) => `${presetName(c.presetId)}${c.models !== undefined ? `, ${countText(c.models)}` : ''}${c.alreadyAdded ? ', added' : ''}`).join('; ')}.`;
+    if (running.length === 0) {return l10n.lookup(AI_DETECT_NONE);}
+    const item = (c: LocalServerCard): string => {
+      const name = presetName(c.presetId);
+      if (c.models === undefined) {return c.alreadyAdded ? l10n.t('{0}, added', name) : name;}
+      return c.alreadyAdded ? l10n.t('{0}, {1}, added', name, countText(c.models)) : l10n.t('{0}, {1}', name, countText(c.models));
+    };
+    return l10n.t('Running on this computer: {0}.', running.map(item).join('; '));
   }
 
   function presetName(id: string): string {
@@ -727,7 +737,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
   }
 
   function countText(models: number): string {
-    return `${models} ${models === 1 ? 'model' : 'models'}`;
+    return models === 1 ? l10n.t('1 model') : l10n.t('{0} models', models);
   }
 
   /** VS Code offers a Copilot model: null before the page asked (or on a host that cannot say). */
@@ -824,7 +834,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
   }
 
   function buildCard(preset: AiEnginePreset, found?: LocalServerCard): HTMLButtonElement {
-    const card = button('ai-card', '', { fk: `card:${preset.id}`, ariaLabel: `Add ${preset.name}` });
+    const card = button('ai-card', '', { fk: `card:${preset.id}`, ariaLabel: l10n.t('Add {0}', preset.name) });
     card.innerHTML = kindGlyphHtml(preset.kind);
     const text = el('span', 'ai-card-text');
     text.append(el('span', 'ai-card-name', preset.name), el('span', 'ai-card-caption', preset.caption));
@@ -835,15 +845,19 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     const added = cloudEngine ? cloudEngine.id : found?.alreadyAdded && found.engineId && getEngine(found.engineId) ? found.engineId : null;
     if (cloudEngine) {
       card.dataset.state = 'added';
-      text.append(el('span', 'ai-card-state', 'Added'));
-      card.setAttribute('aria-label', `${preset.name}, added. Open it`);
-      card.title = `${preset.name} is already set up. Open it.`;
+      text.append(el('span', 'ai-card-state', l10n.t('Added')));
+      card.setAttribute('aria-label', l10n.t('{0}, added. Open it', preset.name));
+      card.title = l10n.t('{0} is already set up. Open it.', preset.name);
     } else if (found) {
       const state = added ? 'added' : found.running ? 'running' : 'stopped';
       card.dataset.state = state;
-      const label = state === 'added' ? 'Added'
-        : state === 'running' ? `Running${found.models !== undefined ? ` · ${countText(found.models)}` : ''}`
-          : 'Not running';
+      const models = found.models;
+      const label = state === 'added' ? l10n.t('Added')
+        : state === 'running' ? (models === undefined ? l10n.t('Running') : models === 1 ? l10n.t('Running · 1 model') : l10n.t('Running · {0} models', models))
+          : l10n.t('Not running');
+      const addLabel = state === 'running'
+        ? (models === undefined ? l10n.t('Add {0}, running', preset.name) : models === 1 ? l10n.t('Add {0}, running, 1 model', preset.name) : l10n.t('Add {0}, running, {1} models', preset.name, models))
+        : l10n.t('Add {0}, not running', preset.name);
       const line = el('span', 'ai-card-state');
       if (state === 'running') {
         const dot = el('span', 'ai-card-dot');
@@ -852,8 +866,8 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
       }
       line.append(el('span', '', label));
       text.append(line);
-      card.setAttribute('aria-label', added ? `${preset.name}, added. Open it` : `Add ${preset.name}, ${label.replace(' · ', ', ').toLowerCase()}`);
-      if (added) {card.title = `${preset.name} is already set up. Open it.`;}
+      card.setAttribute('aria-label', added ? l10n.t('{0}, added. Open it', preset.name) : addLabel);
+      if (added) {card.title = l10n.t('{0} is already set up. Open it.', preset.name);}
     }
     card.addEventListener('click', () => {
       if (added && getEngine(added)) {select({ kind: 'engine', id: added });} else {addEngine(preset);}
@@ -864,9 +878,9 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
   /** "Looking for local AI servers…" or what was found, then "Look again". */
   function buildDetectLine(): HTMLElement {
     const line = el('div', 'ai-cards-detect');
-    const status = el('span', 'ai-cards-detect-text', detecting ? AI_DETECT_LOOKING
-      : probes && !probes.some((p) => p.ok) ? AI_DETECT_NONE : '');
-    const again = button('ai-link-btn ai-cards-again', 'Look again', { fk: 'cards:look-again' });
+    const status = el('span', 'ai-cards-detect-text', detecting ? l10n.lookup(AI_DETECT_LOOKING)
+      : probes && !probes.some((p) => p.ok) ? l10n.lookup(AI_DETECT_NONE) : '');
+    const again = button('ai-link-btn ai-cards-again', l10n.t('Look again'), { fk: 'cards:look-again' });
     // aria-disabled, not disabled: focus stays on it while it looks.
     if (detecting) {again.setAttribute('aria-disabled', 'true');}
     again.addEventListener('click', () => { if (!detecting) {lookForLocalServers();} });
@@ -896,9 +910,9 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     session.addEngine(engine);
     select({ kind: 'engine', id: engine.id }, { isNew: true });
     scheduleRouting();
-    announce(preset.family === 'cloud' ? `Added ${engine.name}. Paste your API key.`
-      : preset.family === 'host' ? `Added ${engine.name}. Fetching its models.`
-        : `Added ${engine.name}. Check the address; models are fetched from it.`);
+    announce(preset.family === 'cloud' ? l10n.t('Added {0}. Paste your API key.', engine.name)
+      : preset.family === 'host' ? l10n.t('Added {0}. Fetching its models.', engine.name)
+        : l10n.t('Added {0}. Check the address; models are fetched from it.', engine.name));
   }
 
   function deleteEngine(id: string): void {
@@ -914,7 +928,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     renderNav();
     renderDetail();
     if (next) {form.opened(next.id);}
-    announce(`Deleted ${engineDisplayName(engine)}. Choose Done to apply.`);
+    announce(l10n.t('Deleted {0}. Choose Done to apply.', engineDisplayName(engine)));
     focusKey(next ? `nav:eng:${next.id}` : 'nav:add');
   }
 
@@ -927,13 +941,13 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     if (draft.routing.default?.engineId === engineId) {return;}
     const route = defaultRouteForEngine(draft, session.statusList(), engineId);
     if (!route) {
-      headNotes.set(engineId, { level: 'info', text: 'No model here can be the default yet. Pick or add a chat model first.' });
-      announce(`${name} has no chat model to make the default yet.`);
+      headNotes.set(engineId, { level: 'info', text: l10n.t('No model here can be the default yet. Pick or add a chat model first.') });
+      announce(l10n.t('{0} has no chat model to make the default yet.', name));
       renderDetailHead();
       return;
     }
     session.draft = { ...draft, routing: { ...draft.routing, default: route } };
-    announce(`Default model: ${routeLabel(session.draft, route)}.`);
+    announce(l10n.t('Default model: {0}.', routeLabel(session.draft, route)));
     headNotes.delete(engineId);
     renderNav();
     renderDetailHead();
@@ -1021,7 +1035,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     } else {
       rerenderForm(engineId);
     }
-    announce(`Pick at least one model for ${engineDisplayName(engine)} before you choose Done.`);
+    announce(l10n.t('Pick at least one model for {0} before you choose Done.', engineDisplayName(engine)));
     const target = Array.from(root.querySelectorAll<HTMLElement>('[data-fk]'))
       .find((n) => n.dataset.fk === `eng:${engineId}:pick` || n.dataset.fk === `eng:${engineId}:models`);
     target?.focus({ preventScroll: false });
@@ -1036,15 +1050,15 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     const textId = nextId('ai-discard-text');
     box.setAttribute('aria-labelledby', headId);
     box.setAttribute('aria-describedby', textId);
-    const head = el('div', 'ai-page-confirm-title', 'Discard changes?');
+    const head = el('div', 'ai-page-confirm-title', l10n.t('Discard changes?'));
     head.id = headId;
     const text = el('div', 'ai-page-confirm-text', docsSection
-      ? 'Your changes to engines, tasks and base options have not been saved. Engines added here and their keys are removed. Bases you saved stay saved.'
-      : 'Your changes to engines and tasks have not been saved. Engines added here and their keys are removed.');
+      ? l10n.t('Your changes to engines, tasks and base options have not been saved. Engines added here and their keys are removed. Bases you saved stay saved.')
+      : l10n.t('Your changes to engines and tasks have not been saved. Engines added here and their keys are removed.'));
     text.id = textId;
-    const keep = button('settings-btn', 'Keep editing', { fk: 'page:keep' });
+    const keep = button('settings-btn', l10n.t('Keep editing'), { fk: 'page:keep' });
     keep.addEventListener('click', () => hideDiscard());
-    const discard = button('settings-btn ai-btn--danger', 'Discard', { fk: 'page:discard' });
+    const discard = button('settings-btn ai-btn--danger', l10n.t('Discard'), { fk: 'page:discard' });
     discard.addEventListener('click', () => cancel());
     const actions = el('div', 'ai-page-confirm-actions');
     actions.append(keep, discard);
@@ -1079,7 +1093,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
   function applyLayout(): void {
     root.classList.toggle('is-narrow', narrow);
     root.dataset.view = narrow ? view : 'both';
-    backBtn.setAttribute('aria-label', narrow && view === 'detail' ? 'Back to the list' : 'Back');
+    backBtn.setAttribute('aria-label', narrow && view === 'detail' ? l10n.t('Back to the list') : l10n.t('Back'));
   }
 
   function measure(width: number): void {
@@ -1148,20 +1162,20 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
   /** The header line for a step: "Set up AI", the step dots, Skip (Done is the last step's own button). */
   function wizardHeader(step: AiWizardStep): void {
     const n = wizardStepNumber(step);
-    title.textContent = 'Set up AI';
+    title.textContent = l10n.t('Set up AI');
     stepper.hidden = false;
     stepper.replaceChildren();
     stepper.setAttribute('role', 'img');
-    stepper.setAttribute('aria-label', `Step ${n} of ${AI_WIZARD_STEPS}`);
+    stepper.setAttribute('aria-label', l10n.t('Step {0} of {1}', n, AI_WIZARD_STEPS));
     for (let i = 1; i <= AI_WIZARD_STEPS; i++) {
       const dot = el('span', `ai-wizard-dot${i === n ? ' is-current' : i < n ? ' is-done' : ''}`);
       stepper.append(dot);
     }
-    stepper.append(el('span', 'ai-wizard-steps-text', `${n} of ${AI_WIZARD_STEPS}`));
+    stepper.append(el('span', 'ai-wizard-steps-text', l10n.t('{0} of {1}', n, AI_WIZARD_STEPS)));
     if (titleNote) {titleNote.hidden = true;}
     doneBtn.hidden = true;
     skipBtn.hidden = step === 'done';
-    backBtn.setAttribute('aria-label', n === 1 ? 'Back' : 'Back to the previous step');
+    backBtn.setAttribute('aria-label', n === 1 ? l10n.t('Back') : l10n.t('Back to the previous step'));
   }
 
   /** "Change settings in AI Engines": the full page on the wizard's engine, same session. */
@@ -1173,7 +1187,7 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     root.classList.remove('ai-page--wizard');
     disclaimer.hidden = false;
     body.hidden = false;
-    title.textContent = 'AI Engines';
+    title.textContent = l10n.t('AI Engines');
     stepper.hidden = true;
     if (titleNote) {titleNote.hidden = false;}
     doneBtn.hidden = false;

@@ -11,6 +11,7 @@
 import { AI_CLOUD_PRIVACY, AI_HOST_PRIVACY, aiConsentStepNote } from './ai';
 import type { AiEngineConfig, AiEngineStatus, AiProviderPolicy, AiSettings } from './ai';
 import { engineLocalityInfo } from './ai-settings-model';
+import * as l10n from './shared/l10n';
 
 // ── Icons (inline, currentColor) ────────────────────────────────────────────
 
@@ -59,19 +60,28 @@ export function kindGlyphHtml(kind: string, extra = ''): string {
 
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
-/** Shown on the AI tab, the AI Engines page and the toolbar's first-run panel. */
+/** Shown on the AI tab, the AI Engines page and the toolbar's first-run panel (English; render `experimentalDisclaimerText()`). */
 export const AI_EXPERIMENTAL_DISCLAIMER =
   'AI features are experimental and may change or be removed. AI output can be wrong, so review it before you keep it. ' +
   `With a cloud engine, ${lowerFirst(AI_CLOUD_PRIVACY.leaves)} ${AI_CLOUD_PRIVACY.local}`;
 
+/** `AI_EXPERIMENTAL_DISCLAIMER` in the UI language. */
+export function experimentalDisclaimerText(): string {
+  return l10n.t(
+    'AI features are experimental and may change or be removed. AI output can be wrong, so review it before you keep it. ' +
+    'With a cloud engine, {0} {1}',
+    lowerFirst(AI_CLOUD_PRIVACY.leaves), AI_CLOUD_PRIVACY.local,
+  );
+}
+
 /** The "Experimental" pill beside an AI title. */
 export function experimentalBadge(): HTMLSpanElement {
-  return el('span', 'ai-experimental-badge', 'Experimental');
+  return el('span', 'ai-experimental-badge', l10n.t('Experimental'));
 }
 
 /** The disclaimer as a quiet paragraph. */
 export function experimentalDisclaimer(className = ''): HTMLParagraphElement {
-  return el('p', `ai-disclaimer${className ? ` ${className}` : ''}`, AI_EXPERIMENTAL_DISCLAIMER);
+  return el('p', `ai-disclaimer${className ? ` ${className}` : ''}`, experimentalDisclaimerText());
 }
 
 // ── Privacy card ────────────────────────────────────────────────────────────
@@ -163,14 +173,14 @@ export function privacyCard(
     const details = el('details', className);
     details.open = !!opts.open;
     const summary = el('summary', 'ai-privacy-summary');
-    summary.append(glyph, el('span', '', typeof opts.collapsed === 'string' ? opts.collapsed : 'What is sent'));
+    summary.append(glyph, el('span', '', typeof opts.collapsed === 'string' ? opts.collapsed : l10n.t('What is sent')));
     details.append(summary, body);
     if (opts.onToggle) {details.addEventListener('toggle', () => opts.onToggle!(details.open));}
     return details;
   }
   const card = el('div', className);
   const head = el('div', 'ai-privacy-head');
-  head.append(glyph, el('span', '', opts.hostEngine ? 'GitHub Copilot and your text' : 'Cloud engines and your text'));
+  head.append(glyph, el('span', '', opts.hostEngine ? l10n.t('GitHub Copilot and your text') : l10n.t('Cloud engines and your text')));
   card.append(head, body);
   return card;
 }
@@ -200,11 +210,11 @@ export interface CloudAccessOptions {
 export function cloudAccessBox(o: CloudAccessOptions): HTMLElement {
   const box = el('div', 'ai-cloud-access');
   const row = el('div', 'ai-cloud-access-row');
-  const toggle = switchInput(o.allowed, 'Allow cloud engines', o.fk);
+  const toggle = switchInput(o.allowed, l10n.t('Allow cloud engines'), o.fk);
   toggle.id = nextId('ai-allow-cloud');
-  const label = el('label', 'ai-cloud-access-label', 'Allow cloud engines');
+  const label = el('label', 'ai-cloud-access-label', l10n.t('Allow cloud engines'));
   label.htmlFor = toggle.id;
-  const line = el('span', 'ai-cloud-access-line', 'Text you ask about is sent to the provider over the internet.');
+  const line = el('span', 'ai-cloud-access-line', l10n.t('Text you ask about is sent to the provider over the internet.'));
   line.id = nextId('ai-allow-cloud-line');
   toggle.setAttribute('aria-describedby', line.id);
   toggle.addEventListener('change', () => o.onChange(toggle.checked));
@@ -212,7 +222,7 @@ export function cloudAccessBox(o: CloudAccessOptions): HTMLElement {
   text.append(label, line);
   row.append(toggle, text);
   box.append(row, privacyCard(o.presets, {
-    collapsed: 'What this means',
+    collapsed: l10n.t('What this means'),
     open: o.open,
     onToggle: (open) => o.onToggle?.(open),
     openLink: o.openLink,
@@ -230,9 +240,9 @@ export function privacyLine(onLearnMore: () => void): HTMLParagraphElement {
   const line = el('p', 'ai-privacy-line');
   const glyph = el('span', 'ai-privacy-glyph');
   glyph.innerHTML = ICONS.cloud;
-  const more = button('ai-link-btn', 'Learn more', { fk: 'ai-privacy:learn-more' });
+  const more = button('ai-link-btn', l10n.t('Learn more'), { fk: 'ai-privacy:learn-more' });
   more.addEventListener('click', () => onLearnMore());
-  line.append(glyph, el('span', '', `A cloud engine sends text to the provider. ${AI_CLOUD_PRIVACY.local} `), more);
+  line.append(glyph, el('span', '', `${l10n.t('A cloud engine sends text to the provider. {0}', AI_CLOUD_PRIVACY.local)} `), more);
   return line;
 }
 
@@ -320,28 +330,30 @@ export function statusBadge(status: AiEngineStatus | undefined, busy: 'test' | '
   let title: string;
   if (busy) {
     state = 'busy';
-    label = busy === 'test' ? 'Testing…' : 'Fetching…';
-    title = busy === 'test' ? 'Testing the connection…' : 'Fetching models…';
+    label = busy === 'test' ? l10n.t('Testing…') : l10n.t('Fetching…');
+    title = busy === 'test' ? l10n.t('Testing the connection…') : l10n.t('Fetching models…');
   } else if (!status || status.ok === null) {
     // Neither a test nor a model fetch has reached the engine yet; either one sets the status (F8).
     state = 'unknown';
-    label = 'Not tested';
-    title = 'Not reached yet. Open the engine and fetch its models, or choose Test connection.';
+    label = l10n.t('Not tested');
+    title = l10n.t('Not reached yet. Open the engine and fetch its models, or choose Test connection.');
   } else if (status.ok) {
     state = 'ok';
-    label = status.latencyMs !== undefined ? `${Math.round(status.latencyMs)} ms` : 'OK';
-    title = `Connected${status.latencyMs !== undefined ? ` in ${Math.round(status.latencyMs)} ms` : ''} on the last test or model fetch.`;
+    label = status.latencyMs !== undefined ? l10n.t('{0} ms', Math.round(status.latencyMs)) : l10n.t('OK');
+    title = status.latencyMs !== undefined
+      ? l10n.t('Connected in {0} ms on the last test or model fetch.', Math.round(status.latencyMs))
+      : l10n.t('Connected on the last test or model fetch.');
   } else {
     state = 'error';
-    label = 'Failed';
-    title = status.error ? `Last test failed: ${status.error}` : 'The last test failed.';
+    label = l10n.t('Failed');
+    title = status.error ? l10n.t('Last test failed: {0}', status.error) : l10n.t('The last test failed.');
   }
   badge.dataset.state = state;
   badge.title = title;
   text.textContent = label;
   badge.append(dot, text);
   // The visible text is terse; screen readers get the tooltip.
-  badge.setAttribute('aria-label', `Status: ${title}`);
+  badge.setAttribute('aria-label', l10n.t('Status: {0}', title));
   badge.setAttribute('role', 'img');
   return badge;
 }
@@ -355,15 +367,15 @@ export function localityPills(engine: AiEngineConfig, settings: AiSettings, opts
   const info = engineLocalityInfo(engine, settings.localNetworks);
   const pill = el('span', `ai-pill ai-pill--${info.locality}`);
   pill.innerHTML = info.locality === 'local' ? ICONS.local : ICONS.cloud;
-  pill.append(el('span', '', info.locality === 'local' ? 'local' : 'cloud'));
+  pill.append(el('span', '', info.locality === 'local' ? l10n.t('local') : l10n.t('cloud')));
   if (info.mismatch) {
     pill.classList.add('ai-pill--mismatch');
-    pill.title = info.locality === 'cloud' ? 'Pinned to cloud, but the address looks local.' : 'Pinned to local, but the address looks like a cloud server.';
+    pill.title = info.locality === 'cloud' ? l10n.t('Pinned to cloud, but the address looks local.') : l10n.t('Pinned to local, but the address looks like a cloud server.');
   }
   const pills = [pill];
   if (info.locality === 'cloud' && !settings.allowCloud && opts.blocked !== false) {
-    const blocked = el('span', 'ai-pill ai-pill--blocked', 'blocked by Allow cloud');
-    blocked.title = 'Turn on Allow cloud engines to route tasks here.';
+    const blocked = el('span', 'ai-pill ai-pill--blocked', l10n.t('blocked by Allow cloud'));
+    blocked.title = l10n.t('Turn on Allow cloud engines to route tasks here.');
     pills.push(blocked);
   }
   return pills;

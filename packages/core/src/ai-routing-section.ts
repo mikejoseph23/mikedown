@@ -25,6 +25,7 @@ import {
 import type { RouteRequirements } from './ai-settings-model';
 import { el, keepFocus, note } from './ai-settings-dom';
 import type { MikeDownSettingsSectionContext } from './types';
+import * as l10n from './shared/l10n';
 
 export interface RoutingDeps {
   getDraft(): AiSettings;
@@ -40,10 +41,10 @@ export interface RoutingSection {
 }
 
 export const FALLBACK_LABELS: Record<AiFallbackMode, string> = {
-  none: 'Nothing (the feature is unavailable)',
-  default: 'Use the default model',
-  anyLocal: 'Default, then any local model',
-  any: 'Default, any local, then cloud',
+  none: l10n.mark('Nothing (the feature is unavailable)'),
+  default: l10n.mark('Use the default model'),
+  anyLocal: l10n.mark('Default, then any local model'),
+  any: l10n.mark('Default, any local, then cloud'),
 };
 
 export function createRoutingSection(ctx: MikeDownSettingsSectionContext, deps: RoutingDeps): RoutingSection {
@@ -55,13 +56,13 @@ export function createRoutingSection(ctx: MikeDownSettingsSectionContext, deps: 
     select.dataset.fk = o.fk;
     select.setAttribute('aria-label', o.ariaLabel);
     const pairs = routePairs(draft, deps.statusList(), req);
-    const first = el('option', '', o.defaultText ?? (pairs.some((p) => p.selectable) ? 'Choose a model…' : draft.engines.length === 0 ? 'Add an engine first' : 'No model can serve this'));
+    const first = el('option', '', o.defaultText ?? (pairs.some((p) => p.selectable) ? l10n.t('Choose a model…') : draft.engines.length === 0 ? l10n.t('Add an engine first') : l10n.t('No model can serve this')));
     first.value = '';
     select.append(first);
 
     const currentKey = routeKey(current);
     if (current && !pairs.some((p) => routeKey(p) === currentKey)) {
-      const gone = el('option', '', `${routeLabel(draft, current)} (not found)`);
+      const gone = el('option', '', l10n.t('{0} (not found)', routeLabel(draft, current)));
       gone.value = currentKey;
       select.append(gone);
     }
@@ -73,7 +74,7 @@ export function createRoutingSection(ctx: MikeDownSettingsSectionContext, deps: 
     }
     for (const list of byEngine.values()) {
       const group = el('optgroup');
-      group.label = `${list[0].engineName} (${list[0].isLocal ? 'local' : 'cloud'})`;
+      group.label = list[0].isLocal ? l10n.t('{0} (local)', list[0].engineName) : l10n.t('{0} (cloud)', list[0].engineName);
       for (const p of list) {
         // The engine repeats in the text because a closed select shows only the option.
         const o2 = el('option', '', `${p.engineName} · ${p.modelName}${p.note ? ` (${p.note})` : ''}`);
@@ -94,8 +95,8 @@ export function createRoutingSection(ctx: MikeDownSettingsSectionContext, deps: 
       const draft = deps.getDraft();
 
       // Default route and fallback.
-      const defRow = ctx.makeRow('Default model', 'Serves every task without its own route. Needs chat.', 'inline');
-      const defSelect = buildRouteSelect(draft.routing.default, DEFAULT_ROUTE_REQUIREMENTS, { fk: 'route:default', ariaLabel: 'Default model' });
+      const defRow = ctx.makeRow(l10n.t('Default model'), l10n.t('Serves every task without its own route. Needs chat.'), 'inline');
+      const defSelect = buildRouteSelect(draft.routing.default, DEFAULT_ROUTE_REQUIREMENTS, { fk: 'route:default', ariaLabel: l10n.t('Default model') });
       defSelect.addEventListener('change', () => {
         const d = deps.getDraft();
         deps.setDraft({ ...d, routing: { ...d.routing, default: parseRouteKey(defSelect.value) } }, { defaultChanged: true });
@@ -106,10 +107,10 @@ export function createRoutingSection(ctx: MikeDownSettingsSectionContext, deps: 
       if (draft.routing.default && defNote) {defRow.append(note(defNote.level, defNote.text, 'ai-row-note'));}
 
       const fbField = ctx.makeSelectRow<AiFallbackMode>(
-        'When a route is unavailable',
-        'What to try when a task’s model is off, unreachable or lacks what the task needs. Fallback never moves a local route to a cloud engine unless you pick the last option.',
+        l10n.t('When a route is unavailable'),
+        l10n.t('What to try when a task’s model is off, unreachable or lacks what the task needs. Fallback never moves a local route to a cloud engine unless you pick the last option.'),
         draft.routing.fallback,
-        AI_FALLBACK_MODES.map((m) => ({ value: m, label: FALLBACK_LABELS[m] })),
+        AI_FALLBACK_MODES.map((m) => ({ value: m, label: l10n.lookup(FALLBACK_LABELS[m]) })),
       );
       fbField.select.dataset.fk = 'route:fallback';
       fbField.select.addEventListener('change', () => {
@@ -120,17 +121,17 @@ export function createRoutingSection(ctx: MikeDownSettingsSectionContext, deps: 
       const top = ctx.makeGroup(defRow, fbField.row);
 
       // One row per task, plus tasks a newer version saved.
-      const defaultText = draft.routing.default ? `Default: ${routeLabel(draft, draft.routing.default)}` : 'Default (none set)';
+      const defaultText = draft.routing.default ? l10n.t('Default: {0}', routeLabel(draft, draft.routing.default)) : l10n.t('Default (none set)');
       const taskRows: HTMLElement[] = [];
       const taskRow = (taskId: string, label: string, description: string, req: RouteRequirements, hostOnly: boolean) => {
         const row = ctx.makeRow(label, description, 'inline');
         row.classList.add('ai-task-row');
         if (hostOnly) {
-          row.append(el('span', 'ai-muted', 'Handled by the app'));
+          row.append(el('span', 'ai-muted', l10n.t('Handled by the app')));
           taskRows.push(row);
           return;
         }
-        const select = buildRouteSelect(draft.routing.tasks[taskId], req, { fk: `route:task:${taskId}`, ariaLabel: `Model for ${label}`, defaultText });
+        const select = buildRouteSelect(draft.routing.tasks[taskId], req, { fk: `route:task:${taskId}`, ariaLabel: l10n.t('Model for {0}', label), defaultText });
         select.addEventListener('change', () => {
           const d = deps.getDraft();
           const tasks = { ...d.routing.tasks };
@@ -149,9 +150,9 @@ export function createRoutingSection(ctx: MikeDownSettingsSectionContext, deps: 
         taskRow(task.id, task.label, task.description, taskRequirements(task.id), task.hostMethod === 'transcribe');
       }
       for (const taskId of unknownRoutedTasks(draft)) {
-        taskRow(taskId, taskId, 'Saved by a newer version of MikeDown. Kept as is.', { requires: {} }, false);
+        taskRow(taskId, taskId, l10n.t('Saved by a newer version of MikeDown. Kept as is.'), { requires: {} }, false);
       }
-      const tasksHead = el('div', 'ai-subhead', 'Model per task');
+      const tasksHead = el('div', 'ai-subhead', l10n.t('Model per task'));
       body.append(top, tasksHead, ctx.makeGroup(...taskRows));
     });
   }

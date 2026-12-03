@@ -22,11 +22,12 @@ import { AI_ENGINE_PRESETS, AI_LOCAL_DETECT_TIMEOUT_MS, localDetectCandidates, r
 import type { AiEngineConfig, AiHardwareInfo, AiLocalServerProbe, AiRoute, AiSettings, AiSettingsPatch, AiSetupRecommendation, MikeDownAiHost } from './ai';
 import { applyDiscoveryForFamily, defaultRouteForEngine, engineFromPreset, rankLocalCandidates, withEngine, type LocalServerCard } from './ai-settings-model';
 import { createAiSettingsSession, type AiSettingsSessionOptions } from './ai-settings-session';
+import * as l10n from './shared/l10n';
 
 /** The status line while detection runs (first-run panel, cards). */
-export const AI_DETECT_LOOKING = 'Looking for local AI servers…';
+export const AI_DETECT_LOOKING = l10n.mark('Looking for local AI servers…');
 /** What both say when no local server answered. */
-export const AI_DETECT_NONE = 'No local AI server found. Start LM Studio, Ollama or oMLX, then choose Look again.';
+export const AI_DETECT_NONE = l10n.mark('No local AI server found. Start LM Studio, Ollama or oMLX, then choose Look again.');
 
 /** Slack over the host's per-address cap for the round trip (postMessage, Tauri IPC). */
 const DETECT_ROUND_TRIP_MS = 1500;
@@ -84,9 +85,9 @@ export interface LocalSetupResult {
  */
 export async function setUpLocalEngine(options: AiSettingsSessionOptions, presetId: string): Promise<LocalSetupResult> {
   const preset = AI_ENGINE_PRESETS.find((p) => p.id === presetId && p.family === 'local');
-  if (!preset) {throw new Error('That local server is not one MikeDown knows.');}
+  if (!preset) {throw new Error(l10n.t('That local server is not one MikeDown knows.'));}
   const { ai } = options;
-  if (!ai.discoverModels) {throw new Error('This app cannot fetch models.');}
+  if (!ai.discoverModels) {throw new Error(l10n.t('This app cannot fetch models.'));}
   const session = createAiSettingsSession(options);
   const engine = engineFromPreset(preset, session.draft.engines.map((e) => e.id));
   session.addEngine(engine);
@@ -100,9 +101,13 @@ export async function setUpLocalEngine(options: AiSettingsSessionOptions, preset
   try {
     status = await ai.discoverModels(engine.id);
   } catch (err) {
-    return fail(`Could not fetch the models from ${preset.name}: ${toAiError(err).message}`);
+    return fail(l10n.t('Could not fetch the models from {0}: {1}', preset.name, toAiError(err).message));
   }
-  if (status.ok === false) {return fail(`Could not fetch the models from ${preset.name}${status.error ? `: ${status.error}` : '.'}`);}
+  if (status.ok === false) {
+    return fail(status.error
+      ? l10n.t('Could not fetch the models from {0}: {1}', preset.name, status.error)
+      : l10n.t('Could not fetch the models from {0}.', preset.name));
+  }
   session.statuses.set(engine.id, status);
   options.onStatuses(session.statusList());
   session.draft = withEngine(session.draft, applyDiscoveryForFamily(engine, status, 'local'));
@@ -112,8 +117,8 @@ export async function setUpLocalEngine(options: AiSettingsSessionOptions, preset
     // Chat models, but none loaded: no guess, the user picks one in Set up.
     const canChat = session.getEngine(engine.id)?.models.some((m) => !m.missing && m.capabilities.chat);
     return fail(canChat
-      ? `${preset.name} has no model loaded. Load one there, or choose Set up to pick one.`
-      : `${preset.name} has no chat model loaded or downloaded yet.`);
+      ? l10n.t('{0} has no model loaded. Load one there, or choose Set up to pick one.', preset.name)
+      : l10n.t('{0} has no chat model loaded or downloaded yet.', preset.name));
   }
   session.draft = { ...session.draft, routing: { ...session.draft.routing, default: route } };
 

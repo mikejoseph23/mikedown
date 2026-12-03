@@ -13,6 +13,7 @@
 
 import { getAiAudience, type AiAudience } from './ai/prompts/rewrite';
 import { nearestThinkingLevel, type AiThinkingLevel } from './ai/thinking';
+import * as l10n from './shared/l10n';
 
 const LANGUAGES_KEY = 'mikedown.ai.recentLanguages';
 const AUDIENCE_KEY = 'mikedown.ai.audience';
@@ -25,9 +26,11 @@ export const MAX_RECENT_LANGUAGES = 3;
 const LANGUAGE_MAX_CHARS = 60;
 
 /** The fixed translate list, in menu order (D17). */
+// Tagged for translation of the menu rows only: the English name is what is
+// remembered and what the prompt asks for, so translate at display (`l10n.lookup`).
 export const AI_TRANSLATE_LANGUAGES: readonly string[] = [
-  'English', 'Spanish', 'French', 'German', 'Portuguese', 'Italian',
-  'Dutch', 'Japanese', 'Chinese (Simplified)', 'Korean', 'Arabic', 'Hindi',
+  l10n.mark('English'), l10n.mark('Spanish'), l10n.mark('French'), l10n.mark('German'), l10n.mark('Portuguese'), l10n.mark('Italian'),
+  l10n.mark('Dutch'), l10n.mark('Japanese'), l10n.mark('Chinese (Simplified)'), l10n.mark('Korean'), l10n.mark('Arabic'), l10n.mark('Hindi'),
 ];
 
 const sameLanguage = (a: string, b: string): boolean => a.toLocaleLowerCase() === b.toLocaleLowerCase();

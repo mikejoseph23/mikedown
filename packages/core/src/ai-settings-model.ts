@@ -56,6 +56,7 @@ import type {
   AiThinkingLevel,
 } from './ai';
 import type { AiHostTier } from './ai-lite';
+import * as l10n from './shared/l10n';
 
 // ── Host tier ───────────────────────────────────────────────────────────────
 
@@ -65,37 +66,37 @@ export { aiHostTier, type AiHostTier } from './ai-lite';
 // ── Labels ──────────────────────────────────────────────────────────────────
 
 export const AI_ENGINE_KIND_LABELS: Readonly<Record<AiEngineKind, string>> = {
-  'openai-compatible': 'OpenAI-compatible',
+  'openai-compatible': l10n.mark('OpenAI-compatible'),
   lmstudio: 'LM Studio',
   ollama: 'Ollama',
   anthropic: 'Anthropic',
   openai: 'OpenAI',
-  'vscode-lm': 'GitHub Copilot (VS Code)',
+  'vscode-lm': l10n.mark('GitHub Copilot (VS Code)'),
 };
 
 export function engineKindLabel(kind: string): string {
-  return isKnownEngineKind(kind) ? AI_ENGINE_KIND_LABELS[kind] : `Unknown (${kind})`;
+  return isKnownEngineKind(kind) ? l10n.lookup(AI_ENGINE_KIND_LABELS[kind]) : l10n.t('Unknown ({0})', kind);
 }
 
 /** Chips in the models table, in display order. `stream` is assumed and not shown. */
 export const AI_CAPABILITY_CHIPS: ReadonlyArray<{ flag: AiCapabilityFlag; label: string; title: string }> = [
-  { flag: 'chat', label: 'chat', title: 'Chat and instruct completions' },
-  { flag: 'vision', label: 'vision', title: 'Image inputs' },
-  { flag: 'json', label: 'json', title: 'JSON mode or reliable structured output' },
-  { flag: 'tools', label: 'tools', title: 'Function calling' },
-  { flag: 'fim', label: 'fim', title: 'Fill-in-the-middle (inline suggestions)' },
-  { flag: 'embed', label: 'embed', title: 'Embeddings' },
+  { flag: 'chat', label: 'chat', title: l10n.mark('Chat and instruct completions') },
+  { flag: 'vision', label: 'vision', title: l10n.mark('Image inputs') },
+  { flag: 'json', label: 'json', title: l10n.mark('JSON mode or reliable structured output') },
+  { flag: 'tools', label: 'tools', title: l10n.mark('Function calling') },
+  { flag: 'fim', label: 'fim', title: l10n.mark('Fill-in-the-middle (inline suggestions)') },
+  { flag: 'embed', label: 'embed', title: l10n.mark('Embeddings') },
 ];
 
 const CAPABILITY_WORDS: Record<keyof AiModelCapabilities, string> = {
-  chat: 'chat',
-  stream: 'streaming',
-  vision: 'vision',
-  json: 'JSON output',
-  tools: 'tools',
-  fim: 'fill-in-the-middle',
-  embed: 'embeddings',
-  contextTokens: 'a large enough context window',
+  chat: l10n.mark('chat'),
+  stream: l10n.mark('streaming'),
+  vision: l10n.mark('vision'),
+  json: l10n.mark('JSON output'),
+  tools: l10n.mark('tools'),
+  fim: l10n.mark('fill-in-the-middle'),
+  embed: l10n.mark('embeddings'),
+  contextTokens: l10n.mark('a large enough context window'),
 };
 
 export function engineDisplayName(engine: Pick<AiEngineConfig, 'id' | 'name'>): string {
@@ -217,18 +218,18 @@ export function parseContextTokens(text: string): { ok: true; value: number | nu
   const t = text.trim().replace(/[_,\s]/g, '');
   if (!t) {return { ok: true, value: null };}
   const m = /^(\d+(?:\.\d+)?)([kKmM]?)$/.exec(t);
-  if (!m) {return { ok: false, error: 'Enter a number of tokens, such as 32768 or 32k.' };}
+  if (!m) {return { ok: false, error: l10n.t('Enter a number of tokens, such as 32768 or 32k.') };}
   const scale = m[2] === '' ? 1 : m[2].toLowerCase() === 'k' ? 1024 : 1024 * 1024;
   const value = Math.round(Number(m[1]) * scale);
-  if (!Number.isFinite(value) || value <= 0) {return { ok: false, error: 'Enter a number of tokens, such as 32768 or 32k.' };}
+  if (!Number.isFinite(value) || value <= 0) {return { ok: false, error: l10n.t('Enter a number of tokens, such as 32768 or 32k.') };}
   return { ok: true, value };
 }
 
 /** Add a model by hand. It stays put when a later discovery does not list it. */
 export function addManualModel(engine: AiEngineConfig, rawId: string): { ok: true; engine: AiEngineConfig; model: AiModelConfig } | { ok: false; error: string } {
   const id = rawId.trim();
-  if (!id) {return { ok: false, error: 'Enter the model id the server knows it by.' };}
-  if (engine.models.some((m) => m.id === id)) {return { ok: false, error: `${id} is already in the list.` };}
+  if (!id) {return { ok: false, error: l10n.t('Enter the model id the server knows it by.') };}
+  if (engine.models.some((m) => m.id === id)) {return { ok: false, error: l10n.t('{0} is already in the list.', id) };}
   const model: AiModelConfig = {
     id,
     enabled: true,
@@ -260,7 +261,7 @@ export function parseLocalNetworksText(text: string): { ok: true; value: string[
     if (!valid) {bad.push(entry);}
   }
   if (bad.length > 0) {
-    return { ok: false, error: `Not a network or host name: ${bad.join(', ')}. Use an IPv4 range like 10.0.98.0/24 or a suffix like .ts.net.` };
+    return { ok: false, error: l10n.t('Not a network or host name: {0}. Use an IPv4 range like 10.0.98.0/24 or a suffix like .ts.net.', bad.join(', ')) };
   }
   return { ok: true, value: entries };
 }
@@ -277,10 +278,10 @@ export function parseRequestOverrides(text: string): { ok: true; value: Record<s
     parsed = JSON.parse(t);
   } catch (err) {
     const detail = err instanceof Error ? err.message.replace(/^JSON\.parse:\s*/, '') : '';
-    return { ok: false, error: detail ? `Not valid JSON: ${detail}` : 'Not valid JSON.' };
+    return { ok: false, error: detail ? l10n.t('Not valid JSON: {0}', detail) : l10n.t('Not valid JSON.') };
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    return { ok: false, error: 'Must be a JSON object, such as { "reasoning_effort": "low" }.' };
+    return { ok: false, error: l10n.t('Must be a JSON object, such as { "reasoning_effort": "low" }.') };
   }
   return { ok: true, value: parsed as Record<string, unknown> };
 }
@@ -362,13 +363,13 @@ export interface EngineIssue {
 /** A base URL the host can fetch: http(s) with a host. Empty string when fine, else the problem. */
 export function baseUrlProblem(baseUrl: string): string {
   const t = baseUrl.trim();
-  if (!t) {return 'Enter the server address, such as http://127.0.0.1:8000/v1.';}
-  if (!/^https?:\/\//i.test(t)) {return 'Start the address with http:// or https://.';}
+  if (!t) {return l10n.t('Enter the server address, such as http://127.0.0.1:8000/v1.');}
+  if (!/^https?:\/\//i.test(t)) {return l10n.t('Start the address with http:// or https://.');}
   try {
     const u = new URL(t);
-    if (!u.hostname) {return 'The address has no host name.';}
+    if (!u.hostname) {return l10n.t('The address has no host name.');}
   } catch {
-    return 'This is not a valid address.';
+    return l10n.t('This is not a valid address.');
   }
   return '';
 }
@@ -380,7 +381,7 @@ export function baseUrlProblem(baseUrl: string): string {
 export function engineIssues(engine: AiEngineConfig, settings: AiSettings, hasKey: boolean): EngineIssue[] {
   const issues: EngineIssue[] = [];
   if (!isKnownEngineKind(engine.kind)) {
-    issues.push({ level: 'warning', code: 'unsupportedKind', text: `This version does not support the engine kind "${String(engine.kind)}". It is kept, but never used.` });
+    issues.push({ level: 'warning', code: 'unsupportedKind', text: l10n.t('This version does not support the engine kind "{0}". It is kept, but never used.', String(engine.kind)) });
   }
   // A host kind (`vscode-lm`) has no address and no key.
   const hostKind = isHostEngineKind(engine.kind);
@@ -388,19 +389,19 @@ export function engineIssues(engine: AiEngineConfig, settings: AiSettings, hasKe
   if (urlProblem) {issues.push({ level: 'warning', code: 'badUrl', text: urlProblem });}
   const info = engineLocalityInfo(engine, settings.localNetworks);
   if (!hostKind && info.locality === 'cloud' && !hasKey && !engine.apiKeyEnv?.trim() && !engine.apiKeyFile?.path.trim()) {
-    issues.push({ level: 'warning', code: 'noKey', text: 'No API key. Store one, or name the environment variable or key file that holds it.' });
+    issues.push({ level: 'warning', code: 'noKey', text: l10n.t('No API key. Store one, or name the environment variable or key file that holds it.') });
   }
   if (info.mismatch) {
     issues.push({
       level: 'warning',
       code: 'localityMismatch',
       text: info.locality === 'cloud'
-        ? 'Pinned to cloud, but the address looks local.'
-        : 'Pinned to local, but the address looks like a cloud server. Text sent to it leaves this network.',
+        ? l10n.t('Pinned to cloud, but the address looks local.')
+        : l10n.t('Pinned to local, but the address looks like a cloud server. Text sent to it leaves this network.'),
     });
   }
   if (info.locality === 'cloud' && !settings.allowCloud) {
-    issues.push({ level: 'info', code: 'cloudBlocked', text: 'Blocked by Allow cloud.' });
+    issues.push({ level: 'info', code: 'cloudBlocked', text: l10n.t('Blocked by Allow cloud.') });
   }
   return issues;
 }
@@ -433,7 +434,7 @@ export function taskRequirements(taskId: string): RouteRequirements {
 }
 
 function lackingText(lacking: Array<keyof AiModelCapabilities>): string {
-  return `lacks ${lacking.map((c) => CAPABILITY_WORDS[c] ?? c).join(', ')}`;
+  return l10n.t('lacks {0}', lacking.map((c) => (CAPABILITY_WORDS[c] ? l10n.lookup(CAPABILITY_WORDS[c]) : c)).join(', '));
 }
 
 /**
@@ -459,15 +460,15 @@ export function routePairs(settings: AiSettings, statuses: readonly AiEngineStat
         selectable: false,
       };
       const lacking = missingCapabilities(model.capabilities, req.requires, req.requiresAny);
-      if (!isKnownEngineKind(engine.kind)) {option.note = 'engine kind not supported';}
-      else if (!engine.enabled) {option.note = 'engine is off';}
-      else if (!model.enabled) {option.note = 'model is off';}
-      else if (model.missing || status?.models.find((m) => m.id === model.id)?.missing) {option.note = 'no longer listed';}
+      if (!isKnownEngineKind(engine.kind)) {option.note = l10n.t('engine kind not supported');}
+      else if (!engine.enabled) {option.note = l10n.t('engine is off');}
+      else if (!model.enabled) {option.note = l10n.t('model is off');}
+      else if (model.missing || status?.models.find((m) => m.id === model.id)?.missing) {option.note = l10n.t('no longer listed');}
       else if (lacking.length > 0) {option.note = lackingText(lacking);}
       else {
         option.selectable = true;
-        if (!isLocal && !settings.allowCloud) {option.note = 'blocked by Allow cloud';}
-        else if (status?.ok === false) {option.note = 'failed its last test';}
+        if (!isLocal && !settings.allowCloud) {option.note = l10n.t('blocked by Allow cloud');}
+        else if (status?.ok === false) {option.note = l10n.t('failed its last test');}
       }
       out.push(option);
     }
@@ -521,12 +522,12 @@ export function taskRouteNote(settings: AiSettings, statuses: readonly AiEngineS
   const r = previewTaskRoute(settings, statuses, task);
   if ('unusable' in r) {
     // A task nobody routed is only informational (most setups have no embeddings model, say).
-    if (!own) {return { level: 'info', text: `No model can serve this yet. ${r.reason}` };}
-    const tail = settings.routing.fallback === 'none' ? 'Fallback is off, so this task will not run.' : 'No fallback can serve it either.';
+    if (!own) {return { level: 'info', text: l10n.t('No model can serve this yet. {0}', r.reason) };}
+    const tail = settings.routing.fallback === 'none' ? l10n.t('Fallback is off, so this task will not run.') : l10n.t('No fallback can serve it either.');
     return { level: 'warning', text: `${r.reason} ${tail}` };
   }
   if (r.viaFallback) {
-    return { level: own ? 'warning' : 'info', text: `${r.reason ?? 'The route is unavailable.'} Falls back to ${routeLabel(settings, r)}.` };
+    return { level: own ? 'warning' : 'info', text: l10n.t('{0} Falls back to {1}.', r.reason ?? l10n.t('The route is unavailable.'), routeLabel(settings, r)) };
   }
   return null;
 }
@@ -656,8 +657,8 @@ function cloudSentNote(settings: AiSettings, served: AiServedRequest): string {
   const engine = served.engineId ? settings.engines.find((e) => e.id === served.engineId) : undefined;
   const host = engine ? aiConsentHost(engine) : null;
   const what = served.feature || served.sends ? whatIsSent(served.feature, served.sends) : '';
-  if (host) {return what ? ` It sent text to ${host}: ${what}.` : ` It sent text to ${host}.`;}
-  return what ? ` It sent ${what}.` : '';
+  if (host) {return ` ${what ? l10n.t('It sent text to {0}: {1}.', host, what) : l10n.t('It sent text to {0}.', host)}`;}
+  return what ? ` ${l10n.t('It sent {0}.', what)}` : '';
 }
 
 function servedLabels(settings: AiSettings, served: AiServedBy): { engine: string; model: string; warn: boolean } {
@@ -680,8 +681,8 @@ function servedLabels(settings: AiSettings, served: AiServedBy): { engine: strin
  * is chosen, the AI tab otherwise.
  */
 /** The chip tooltip's last sentence: what a click opens (U7). */
-export const AI_CHIP_CLICK_SETTINGS = 'Click for AI settings.';
-export const AI_CHIP_CLICK_CHOOSE = 'Click to choose a model.';
+export const AI_CHIP_CLICK_SETTINGS = l10n.mark('Click for AI settings.');
+export const AI_CHIP_CLICK_CHOOSE = l10n.mark('Click to choose a model.');
 
 /** The task the chip previews when nothing has been sent yet. */
 function indicatorTask(): string {
@@ -705,31 +706,39 @@ export function aiIndicatorState(input: AiIndicatorInput): AiIndicatorState | nu
   const { settings, statuses, tier, served, viaFallback } = input;
   if (!settings.enabled) {
     if (settings.engines.length === 0) {return null;}
-    return { text: 'AI: off', tone: 'off', title: `AI features are turned off. ${AI_CHIP_CLICK_SETTINGS}`, fallback: false, warn: false };
+    return { text: l10n.t('AI: off'), tone: 'off', title: `${l10n.t('AI features are turned off.')} ${l10n.lookup(AI_CHIP_CLICK_SETTINGS)}`, fallback: false, warn: false };
   }
   if (served) {
     const where = served.isLocal ? 'local' : 'cloud';
     const l = servedLabels(settings, served);
-    const parts = [`AI: ${where}`, l.engine, l.model].filter(Boolean);
-    const text = parts.join(' · ') + (viaFallback ? ' (fallback)' : '');
-    const title = `Last request served by ${l.engine} · ${l.model}, ${served.isLocal ? 'on this network' : 'a cloud engine'}${viaFallback ? ', through the fallback route' : ''}.${cloudSentNote(settings, served)}${l.warn ? ' Its pinned locality disagrees with its address.' : ''} ${AI_CHIP_CLICK_SETTINGS}`;
+    const parts = [served.isLocal ? l10n.t('AI: local') : l10n.t('AI: cloud'), l.engine, l.model].filter(Boolean);
+    const text = parts.join(' · ') + (viaFallback ? ` ${l10n.t('(fallback)')}` : '');
+    const servedBy = served.isLocal
+      ? (viaFallback
+        ? l10n.t('Last request served by {0} · {1}, on this network, through the fallback route.', l.engine, l.model)
+        : l10n.t('Last request served by {0} · {1}, on this network.', l.engine, l.model))
+      : (viaFallback
+        ? l10n.t('Last request served by {0} · {1}, a cloud engine, through the fallback route.', l.engine, l.model)
+        : l10n.t('Last request served by {0} · {1}, a cloud engine.', l.engine, l.model));
+    const mismatch = l.warn ? ` ${l10n.t('Its pinned locality disagrees with its address.')}` : '';
+    const title = `${servedBy}${cloudSentNote(settings, served)}${mismatch} ${l10n.lookup(AI_CHIP_CLICK_SETTINGS)}`;
     return { text, tone: where, title, fallback: viaFallback, warn: l.warn };
   }
   if (tier === 1) {
-    return { text: 'AI: on', tone: 'on', title: `AI features are on. ${AI_CHIP_CLICK_SETTINGS}`, fallback: false, warn: false };
+    return { text: l10n.t('AI: on'), tone: 'on', title: `${l10n.t('AI features are on.')} ${l10n.lookup(AI_CHIP_CLICK_SETTINGS)}`, fallback: false, warn: false };
   }
   const r = previewTaskRoute(settings, statuses, indicatorTask());
   if ('unusable' in r) {
-    return { text: 'AI: no model chosen', tone: 'none', title: `${r.reason} ${AI_CHIP_CLICK_CHOOSE}`, fallback: false, warn: false };
+    return { text: l10n.t('AI: no model chosen'), tone: 'none', title: `${r.reason} ${l10n.lookup(AI_CHIP_CLICK_CHOOSE)}`, fallback: false, warn: false };
   }
   const engine = settings.engines.find((e) => e.id === r.engineId);
   const where = r.isLocal ? 'local' : 'cloud';
   const label = routeLabel(settings, r);
   const warn = engine ? localityMismatch(engine, settings.localNetworks) : false;
   return {
-    text: `AI: ${where} · ${label}${r.viaFallback ? ' (fallback)' : ''}`,
+    text: `${r.isLocal ? l10n.t('AI: local') : l10n.t('AI: cloud')} · ${label}${r.viaFallback ? ` ${l10n.t('(fallback)')}` : ''}`,
     tone: where,
-    title: `Requests go to ${label}${r.isLocal ? '' : ', a cloud engine'}. Nothing has been sent yet. ${AI_CHIP_CLICK_SETTINGS}`,
+    title: `${r.isLocal ? l10n.t('Requests go to {0}.', label) : l10n.t('Requests go to {0}, a cloud engine.', label)} ${l10n.t('Nothing has been sent yet.')} ${l10n.lookup(AI_CHIP_CLICK_SETTINGS)}`,
     fallback: r.viaFallback,
     warn,
   };
@@ -778,7 +787,7 @@ export function enginePreset(engine: AiEngineConfig, localNetworks: readonly str
     name: engineDisplayName(engine),
     family,
     needsKey: family === 'cloud',
-    keyHint: family === 'cloud' ? 'The API key from the provider’s console.' : 'Leave blank if the server has no auth.',
+    keyHint: family === 'cloud' ? l10n.t('The API key from the provider’s console.') : l10n.t('Leave blank if the server has no auth.'),
     popular: [],
   };
 }
@@ -878,8 +887,8 @@ export function modelPickerOptions(engine: AiEngineConfig, status: AiEngineStatu
 export function modelCountLine(engine: AiEngineConfig): string {
   const listed = engine.models.filter((m) => !m.missing);
   const picked = listed.filter((m) => m.enabled).length;
-  if (listed.length === 0) {return 'No models yet';}
-  return `${listed.length} ${listed.length === 1 ? 'model' : 'models'}, ${picked} picked`;
+  if (listed.length === 0) {return l10n.t('No models yet');}
+  return listed.length === 1 ? l10n.t('1 model, {0} picked', picked) : l10n.t('{0} models, {1} picked', listed.length, picked);
 }
 
 /**
@@ -1211,23 +1220,25 @@ export function discoveryProblem(input: {
 }): DiscoveryProblem | null {
   if (input.ok) {
     return input.listed === 0
-      ? { kind: 'empty', text: 'Server is up but no models are loaded.', retry: true }
+      ? { kind: 'empty', text: l10n.t('Server is up but no models are loaded.'), retry: true }
       : null;
   }
   const code = discoveryErrorCode(input.code, input.message);
   // VS Code's Copilot models: no key or address to point at; the host's message says what to do.
   if (input.family === 'host') {
-    return { kind: code === 'auth' ? 'auth' : 'other', text: input.message || `Could not list ${input.presetName}’s models.`, retry: true };
+    return { kind: code === 'auth' ? 'auth' : 'other', text: input.message || l10n.t('Could not list {0}’s models.', input.presetName), retry: true };
   }
   if (code === 'auth') {
-    return { kind: 'auth', text: `Key rejected by ${shortUrl(input.baseUrl)}.`, focus: 'key', retry: true };
+    return { kind: 'auth', text: l10n.t('Key rejected by {0}.', shortUrl(input.baseUrl)), focus: 'key', retry: true };
   }
   if (code === 'unreachable' && input.family === 'local') {
-    const name = input.presetName.startsWith('Custom') ? 'the server' : input.presetName;
-    return { kind: 'unreachable', text: `Nothing answered at ${input.baseUrl.trim()}. Is ${name} running?`, retry: true };
+    const text = input.presetName.startsWith('Custom')
+      ? l10n.t('Nothing answered at {0}. Is the server running?', input.baseUrl.trim())
+      : l10n.t('Nothing answered at {0}. Is {1} running?', input.baseUrl.trim(), input.presetName);
+    return { kind: 'unreachable', text, retry: true };
   }
   if (code === 'unreachable') {
-    return { kind: 'unreachable', text: `Could not reach ${shortUrl(input.baseUrl)}.`, retry: true };
+    return { kind: 'unreachable', text: l10n.t('Could not reach {0}.', shortUrl(input.baseUrl)), retry: true };
   }
-  return { kind: 'other', text: input.message ? `Could not fetch models: ${input.message}` : 'Could not fetch models.', retry: true };
+  return { kind: 'other', text: input.message ? l10n.t('Could not fetch models: {0}', input.message) : l10n.t('Could not fetch models.'), retry: true };
 }

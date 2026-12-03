@@ -31,6 +31,7 @@ import type { AiSettingsSessionOptions } from './ai-settings-session';
 import type { AiEnginesPageSection } from './ai-engines-page';
 import { ICONS, button, el, experimentalBadge, experimentalDisclaimer, keepFocus, kindGlyphHtml, localityPills, nextId, note, privacyCard, privacyLine, statusBadge, switchInput } from './ai-settings-dom';
 import type { MikeDownSettingsSectionBuild, MikeDownSettingsSectionContext } from './types';
+import * as l10n from './shared/l10n';
 
 /** The tab asks its host to open the AI Engines page over the modal. */
 export interface AiEnginesPageRequest {
@@ -77,15 +78,15 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
 
   const intro = el('div', 'ai-experimental-intro');
   const introHead = el('div', 'ai-experimental-head');
-  introHead.append(el('span', 'ai-experimental-title', 'AI features'), experimentalBadge());
+  introHead.append(el('span', 'ai-experimental-title', l10n.t('AI features')), experimentalBadge());
   intro.append(introHead, experimentalDisclaimer());
   rows.push(intro);
 
   const masterField = ctx.makeCheckboxRow(
-    'Enable AI features',
+    l10n.t('Enable AI features'),
     tier === 2
-      ? 'Writing help from engines you choose. While this is off, nothing is sent anywhere.'
-      : 'Writing help from the AI service this app provides. While this is off, nothing is sent anywhere.',
+      ? l10n.t('Writing help from engines you choose. While this is off, nothing is sent anywhere.')
+      : l10n.t('Writing help from the AI service this app provides. While this is off, nothing is sent anywhere.'),
     session.draft.enabled,
   );
   masterField.row.classList.add('ai-master');
@@ -95,8 +96,8 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
   });
 
   const toolbarField = ctx.makeCheckboxRow(
-    'Show AI button on the toolbar',
-    'Opens the AI actions. While AI is off, it offers to turn AI on and set it up.',
+    l10n.t('Show AI button on the toolbar'),
+    l10n.t('Opens the AI actions. While AI is off, it offers to turn AI on and set it up.'),
     session.draft.showToolbarButton,
   );
   toolbarField.input.dataset.fk = 'ai-toolbar-button';
@@ -105,14 +106,14 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
   });
 
   const activityField = ctx.makeCheckboxRow(
-    'AI Activity',
-    'Shows exactly what each AI request sent and received. Kept in memory for this window only; turning it off clears it.',
+    l10n.t('AI Activity'),
+    l10n.t('Shows exactly what each AI request sent and received. Kept in memory for this window only; turning it off clears it.'),
     session.draft.activityPanel,
   );
   activityField.row.classList.add('ai-activity-setting');
   activityField.input.dataset.fk = 'ai-activity-panel';
   // "Open" follows the switch at once, before Save. The panel says so if it is not recording yet.
-  const activityOpen = button('ai-link-btn ai-activity-open', 'Open', { fk: 'ai-activity:open', ariaLabel: 'Open AI Activity' });
+  const activityOpen = button('ai-link-btn ai-activity-open', l10n.t('Open'), { fk: 'ai-activity:open', ariaLabel: l10n.t('Open AI Activity') });
   activityOpen.hidden = !session.draft.activityPanel;
   activityOpen.addEventListener('click', () => opts.openActivityPanel?.());
   if (opts.openActivityPanel) {activityField.row.insertBefore(activityOpen, activityField.input);}
@@ -122,8 +123,8 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
   });
 
   const cloudField = ctx.makeCheckboxRow(
-    'Allow cloud engines',
-    'Lets tasks use engines outside this network, such as Anthropic or OpenAI. Local engines never need it.',
+    l10n.t('Allow cloud engines'),
+    l10n.t('Lets tasks use engines outside this network, such as Anthropic or OpenAI. Local engines never need it.'),
     session.draft.allowCloud,
   );
   cloudField.input.dataset.fk = 'ai-allow-cloud';
@@ -142,7 +143,7 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
   // ── Cloud consents (only when the host stores answers it can list) ────────
   const listConsents = session.ai.listConsents?.bind(session.ai);
   const forgetConsent = session.ai.forgetConsent?.bind(session.ai);
-  const consentsRow = ctx.makeRow('Cloud consents', 'Cloud engines you have allowed or refused here. Forget an answer to be asked again.');
+  const consentsRow = ctx.makeRow(l10n.t('Cloud consents'), l10n.t('Cloud engines you have allowed or refused here. Forget an answer to be asked again.'));
   consentsRow.classList.add('ai-section');
   const consentsBody = el('div', 'ai-consents');
   consentsRow.append(consentsBody);
@@ -161,17 +162,17 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
         return;
       }
       const list = el('ul', 'ai-consents-list');
-      list.setAttribute('aria-label', 'Cloud consents');
+      list.setAttribute('aria-label', l10n.t('Cloud consents'));
       for (const record of records) {
         const name = engineNameFor(record.engineId);
         const item = el('li', 'ai-consent');
-        const forget = button('settings-btn settings-btn--secondary ai-consent-forget', 'Forget', { ariaLabel: `Forget the answer for ${name}`, fk: `consent-forget:${record.engineId}` });
+        const forget = button('settings-btn settings-btn--secondary ai-consent-forget', l10n.t('Forget'), { ariaLabel: l10n.t('Forget the answer for {0}', name), fk: `consent-forget:${record.engineId}` });
         forget.addEventListener('click', () => {
           forget.disabled = true;
           void forgetConsent?.(record.engineId).then(
             () => {
               opts.onConsentForgotten?.(record.engineId);
-              announce(`Forgot the answer for ${name}.`);
+              announce(l10n.t('Forgot the answer for {0}.', name));
               return refreshConsents();
             },
             (err: unknown) => refreshConsents(toAiError(err).message),
@@ -194,7 +195,7 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
   }
 
   // ── Engines (summary) ─────────────────────────────────────────────────────
-  const enginesRow = ctx.makeRow('Engines', 'Servers that run the models. Local engines keep your text on this network.');
+  const enginesRow = ctx.makeRow(l10n.t('Engines'), l10n.t('Servers that run the models. Local engines keep your text on this network.'));
   enginesRow.classList.add('ai-section');
   const enginesBody = el('div', 'ai-engines-body');
   enginesRow.append(enginesBody);
@@ -210,15 +211,15 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
         cloudField.input.checked = session.draft.allowCloud;
         masterField.input.checked = session.draft.enabled;
         renderEngines();
-        if (Object.keys(patch).length > 0) {announce('Engines and tasks saved.');}
+        if (Object.keys(patch).length > 0) {announce(l10n.t('Engines and tasks saved.'));}
       },
     });
   }
 
   // ── Documentation bases (the page has the list) ───────────────────────────
-  const basesRow = ctx.makeRow('Documentation bases', 'Folders of markdown the AI can answer from.', 'inline');
+  const basesRow = ctx.makeRow(l10n.t('Documentation bases'), l10n.t('Folders of markdown the AI can answer from.'), 'inline');
   basesRow.classList.add('ai-section');
-  const basesOpen = button('settings-btn settings-btn--secondary', 'Manage bases…', { fk: 'manage-bases' });
+  const basesOpen = button('settings-btn settings-btn--secondary', l10n.t('Manage bases…'), { fk: 'manage-bases' });
   basesOpen.addEventListener('click', () => openPage({ section: 'bases' }));
   basesRow.append(basesOpen);
 
@@ -229,18 +230,20 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
       if (draft.engines.length === 0) {
         const empty = el('div', 'ai-summary-empty');
         empty.append(
-          el('div', 'ai-empty-title', 'No engines yet'),
-          el('div', 'ai-empty-text', `Two ways to connect: paste a cloud API key, or run models on your own machine.${draft.enabled ? '' : ' Nothing is sent until AI is on.'}`),
+          el('div', 'ai-empty-title', l10n.t('No engines yet')),
+          el('div', 'ai-empty-text', draft.enabled
+            ? l10n.t('Two ways to connect: paste a cloud API key, or run models on your own machine.')
+            : l10n.t('Two ways to connect: paste a cloud API key, or run models on your own machine. Nothing is sent until AI is on.')),
         );
         enginesBody.append(empty);
       } else {
         const list = el('div', 'ai-engines ai-engines--compact');
         list.setAttribute('role', 'list');
-        list.setAttribute('aria-label', 'Engines');
+        list.setAttribute('aria-label', l10n.t('Engines'));
         for (const engine of draft.engines) {list.append(buildEngineItem(engine));}
         enginesBody.append(list, buildRouteLine());
       }
-      const manage = button('settings-btn settings-btn--secondary ai-manage-btn', draft.engines.length === 0 ? 'Add engine…' : 'Manage engines…', { fk: 'manage-engines' });
+      const manage = button('settings-btn settings-btn--secondary ai-manage-btn', draft.engines.length === 0 ? l10n.t('Add engine…') : l10n.t('Manage engines…'), { fk: 'manage-engines' });
       manage.addEventListener('click', () => openPage());
       const actions = el('div', 'ai-summary-actions');
       actions.append(manage);
@@ -259,14 +262,14 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
     const glyph = el('span', 'ai-engine-glyph');
     glyph.innerHTML = kindGlyphHtml(engine.kind, 'ai-glyph--sm');
     // The name opens the page on this engine, like a list of services.
-    const open = button('ai-engine-main ai-engine-open', '', { ariaLabel: `${name}: open in AI Engines`, fk: `eng:${engine.id}:open` });
+    const open = button('ai-engine-main ai-engine-open', '', { ariaLabel: l10n.t('{0}: open in AI Engines', name), fk: `eng:${engine.id}:open` });
     const titleLine = el('span', 'ai-engine-title');
     titleLine.append(el('span', 'ai-engine-name', name), ...localityPills(engine, session.draft));
     open.title = engineKindLabel(engine.kind);
     open.append(titleLine);
     open.addEventListener('click', () => openPage({ engineId: engine.id }));
 
-    const enabled = switchInput(engine.enabled, `Enable ${name}`, `eng:${engine.id}:enabled-row`);
+    const enabled = switchInput(engine.enabled, l10n.t('Enable {0}', name), `eng:${engine.id}:enabled-row`);
     enabled.addEventListener('change', () => {
       session.updateEngine(engine.id, { enabled: enabled.checked });
       renderEngines();
@@ -284,17 +287,17 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
     const draft = session.draft;
     const line = el('div', 'ai-route-line');
     const labelId = nextId('ai-route-line');
-    const label = el('span', 'ai-route-line-label', 'Default model');
+    const label = el('span', 'ai-route-line-label', l10n.t('Default model'));
     label.id = labelId;
-    const value = el('span', 'ai-route-line-value', draft.routing.default ? routeLabel(draft, draft.routing.default) : 'None set');
+    const value = el('span', 'ai-route-line-value', draft.routing.default ? routeLabel(draft, draft.routing.default) : l10n.t('None set'));
     value.classList.toggle('is-none', !draft.routing.default);
-    const change = button('ai-link-btn', 'Change…', { fk: 'route:change', ariaLabel: 'Change the default model' });
+    const change = button('ai-link-btn', l10n.t('Change…'), { fk: 'route:change', ariaLabel: l10n.t('Change the default model') });
     change.setAttribute('aria-describedby', labelId);
     change.addEventListener('click', () => openPage({ section: 'routing' }));
     line.append(label, value, change);
     const n = draft.routing.default
       ? taskRouteNote({ ...draft, routing: { ...draft.routing, tasks: {} } }, session.statusList(), 'chat')
-      : { level: 'info' as const, text: 'Tasks have nowhere to go until a default model is set.' };
+      : { level: 'info' as const, text: l10n.t('Tasks have nowhere to go until a default model is set.') };
     if (n) {line.append(note(n.level, n.text, 'ai-row-note'));}
     return line;
   }
@@ -303,7 +306,7 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
   // One switch per feature. On tier 2 the task each feature routes through
   // is under "Advanced: task per feature" (U8): most people never change it.
 
-  const featuresRow = ctx.makeRow('Features', 'Turn each feature on or off. A feature that is off disappears from the menus, and its commands and shortcuts say so instead of running.');
+  const featuresRow = ctx.makeRow(l10n.t('Features'), l10n.t('Turn each feature on or off. A feature that is off disappears from the menus, and its commands and shortcuts say so instead of running.'));
   featuresRow.classList.add('ai-section');
   const featureRows: HTMLElement[] = [];
   const taskRows: HTMLElement[] = [];
@@ -320,7 +323,7 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
     const controls = el('div', 'ai-feature-controls');
     let options: HTMLElement | null = null;
     if (planned) {
-      controls.append(el('span', 'ai-pill ai-pill--soon', 'Coming later'));
+      controls.append(el('span', 'ai-pill ai-pill--soon', l10n.t('Coming later')));
       row.setAttribute('aria-disabled', 'true');
     } else {
       if (tier === 2) {taskRows.push(buildTaskRow(def));}
@@ -350,8 +353,8 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
     lbl.id = labelId;
     const select = el('select', 'settings-input settings-input--small');
     select.dataset.fk = `feature:${def.id}:task`;
-    select.setAttribute('aria-label', `Task route for ${def.label}`);
-    const dflt = el('option', '', `Default task (${defaultTask?.label ?? def.defaultTask})`);
+    select.setAttribute('aria-label', l10n.t('Task route for {0}', def.label));
+    const dflt = el('option', '', l10n.t('Default task ({0})', defaultTask?.label ?? def.defaultTask));
     dflt.value = '';
     select.append(dflt);
     for (const task of AI_TASKS) {
@@ -417,14 +420,14 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
       row.append(input);
       return row;
     };
-    const delay = numberRow('Delay (ms)', 'How long you pause before a suggestion is requested.', 'delayMs', saved.delayMs, { min: GHOST_DELAY_MS_MIN, max: GHOST_DELAY_MS_MAX, step: 50, dflt: GHOST_DELAY_MS_DEFAULT });
-    const tokens = numberRow('Max tokens', 'The longest suggestion a model may write.', 'maxTokens', saved.maxTokens, { min: GHOST_MAX_TOKENS_MIN, max: GHOST_MAX_TOKENS_MAX, step: 1, dflt: GHOST_MAX_TOKENS_DEFAULT });
+    const delay = numberRow(l10n.t('Delay (ms)'), l10n.t('How long you pause before a suggestion is requested.'), 'delayMs', saved.delayMs, { min: GHOST_DELAY_MS_MIN, max: GHOST_DELAY_MS_MAX, step: 50, dflt: GHOST_DELAY_MS_DEFAULT });
+    const tokens = numberRow(l10n.t('Max tokens'), l10n.t('The longest suggestion a model may write.'), 'maxTokens', saved.maxTokens, { min: GHOST_MAX_TOKENS_MIN, max: GHOST_MAX_TOKENS_MAX, step: 1, dflt: GHOST_MAX_TOKENS_DEFAULT });
 
-    const triggerRow = ctx.makeRow('Trigger', 'Automatic suggests as you pause. Manual shortcut suggests only when you press the shortcut.', 'inline');
+    const triggerRow = ctx.makeRow(l10n.t('Trigger'), l10n.t('Automatic suggests as you pause. Manual shortcut suggests only when you press the shortcut.'), 'inline');
     const trigger = el('select', 'settings-input settings-input--small');
     trigger.dataset.fk = 'feature:ghostText:trigger';
-    trigger.setAttribute('aria-label', 'Trigger');
-    for (const [value, label] of [['auto', 'Automatic'], ['manual', 'Manual shortcut']] as const) {
+    trigger.setAttribute('aria-label', l10n.t('Trigger'));
+    for (const [value, label] of [['auto', l10n.t('Automatic')], ['manual', l10n.t('Manual shortcut')]] as const) {
       const o = el('option', '', label);
       o.value = value;
       trigger.append(o);
@@ -436,7 +439,7 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
     triggerRow.append(trigger);
 
     const panelId = nextId('ai-ghost-options');
-    const toggle = button('ai-disclosure ai-ghost-options-toggle', 'Options', { html: ICONS.chevron, fk: 'feature:ghostText:options', ariaLabel: 'Inline suggestions options' });
+    const toggle = button('ai-disclosure ai-ghost-options-toggle', l10n.t('Options'), { html: ICONS.chevron, fk: 'feature:ghostText:options', ariaLabel: l10n.t('Inline suggestions options') });
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-controls', panelId);
     const panel = el('div', 'ai-advanced ai-ghost-options');
@@ -456,8 +459,8 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
       if (line) {line.hidden = !enabled.checked || !!localOnly?.checked;}
     };
     if (tier === 2) {
-      const localRow = ctx.makeRow('Local engines only', 'Never sends suggestions to a cloud engine, even when one is set for this task.', 'inline');
-      localOnly = switchInput(saved.localOnly, 'Local engines only', 'feature:ghostText:localOnly');
+      const localRow = ctx.makeRow(l10n.t('Local engines only'), l10n.t('Never sends suggestions to a cloud engine, even when one is set for this task.'), 'inline');
+      localOnly = switchInput(saved.localOnly, l10n.t('Local engines only'), 'feature:ghostText:localOnly');
       const onlyLocal = localOnly;
       onlyLocal.addEventListener('change', () => {
         patch((entry) => { entry.localOnly = onlyLocal.checked; });
@@ -482,13 +485,13 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
   /** "Advanced: task per feature", closed until opened; a feature can use another task's model. */
   function buildTaskDisclosure(taskRowsIn: HTMLElement[]): HTMLElement[] {
     const panelId = nextId('ai-feature-tasks');
-    const toggle = button('ai-disclosure ai-feature-tasks-toggle', 'Advanced: task per feature', { html: ICONS.chevron, fk: 'features:advanced' });
+    const toggle = button('ai-disclosure ai-feature-tasks-toggle', l10n.t('Advanced: task per feature'), { html: ICONS.chevron, fk: 'features:advanced' });
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-controls', panelId);
     const panel = el('div', 'ai-advanced ai-feature-tasks');
     panel.id = panelId;
     panel.hidden = true;
-    panel.append(el('div', 'settings-desc', 'Each feature uses its own task’s model (see Tasks on the AI Engines page). Pick another task to borrow its model.'), ctx.makeGroup(...taskRowsIn));
+    panel.append(el('div', 'settings-desc', l10n.t('Each feature uses its own task’s model (see Tasks on the AI Engines page). Pick another task to borrow its model.')), ctx.makeGroup(...taskRowsIn));
     toggle.addEventListener('click', () => {
       panel.hidden = !panel.hidden;
       toggle.setAttribute('aria-expanded', String(!panel.hidden));
@@ -501,11 +504,11 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
   // count as local, so an engine there needs no Allow cloud. The host saves
   // it to user settings only; a repo cannot widen it.
 
-  const localNetsRow = ctx.makeRow('Local networks', 'Networks and host names that count as local, so an engine there never needs Allow cloud.');
+  const localNetsRow = ctx.makeRow(l10n.t('Local networks'), l10n.t('Networks and host names that count as local, so an engine there never needs Allow cloud.'));
   localNetsRow.classList.add('ai-section');
   {
     const panelId = nextId('ai-local-networks');
-    const toggle = button('ai-disclosure ai-local-networks-toggle', 'Advanced: local networks', { html: ICONS.chevron, fk: 'local-networks:advanced' });
+    const toggle = button('ai-disclosure ai-local-networks-toggle', l10n.t('Advanced: local networks'), { html: ICONS.chevron, fk: 'local-networks:advanced' });
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-controls', panelId);
     const panel = el('div', 'ai-advanced ai-local-networks');
@@ -518,7 +521,7 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
     area.dataset.fk = 'ai-local-networks';
     area.placeholder = '10.0.98.0/24\n.ts.net';
     area.value = session.draft.localNetworks.join('\n');
-    area.setAttribute('aria-label', 'Local networks, one per line');
+    area.setAttribute('aria-label', l10n.t('Local networks, one per line'));
     const err = el('div', 'ai-field-error');
     err.id = nextId('ai-local-networks-error');
     err.setAttribute('aria-live', 'polite');
@@ -540,7 +543,7 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
       if (area.getAttribute('aria-invalid') !== 'true') {area.value = session.draft.localNetworks.join('\n');}
     });
     panel.append(
-      el('div', 'settings-desc', 'One per line. An IPv4 range such as 10.0.98.0/24 (a WireGuard network, say) or a host-name suffix such as .ts.net. Loopback, link-local, .local, .lan and .home.arpa always count. Leave it blank for the defaults (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16). Saved to your user settings only, never to a folder.'),
+      el('div', 'settings-desc', l10n.t('One per line. An IPv4 range such as 10.0.98.0/24 (a WireGuard network, say) or a host-name suffix such as .ts.net. Loopback, link-local, .local, .lan and .home.arpa always count. Leave it blank for the defaults (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16). Saved to your user settings only, never to a folder.')),
       area,
       err,
     );

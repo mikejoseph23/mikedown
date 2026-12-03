@@ -49,6 +49,7 @@ import { AI_DETECT_LOOKING, AI_DETECT_NONE, canScanForSetup, lastSetupScan, plai
 import type { AiSettingsSession } from './ai-settings-session';
 import { ICONS, button, el, hostLink, keepFocus, kindGlyphHtml, nextId, note, privacyCard } from './ai-settings-dom';
 import type { MikeDownSettingsSectionContext } from './types';
+import * as l10n from './shared/l10n';
 
 export type AiWizardStep = 'path' | 'cloud' | 'local' | 'copilot' | 'done';
 
@@ -63,9 +64,9 @@ export function wizardStepNumber(step: AiWizardStep): number {
  * Above a cloud key field: subscriptions are not API access. Generic on
  * purpose; the links carry the provider's current facts.
  */
-export const AI_SUBSCRIPTION_NOTE =
+export const AI_SUBSCRIPTION_NOTE = l10n.mark(
   'Consumer subscriptions such as ChatGPT Plus or Claude Pro do not include API access. ' +
-  'An API key is billed separately by the provider, per use.';
+  'An API key is billed separately by the provider, per use.');
 
 /** The subscription vs API key note with the preset's key and pricing links. */
 export function subscriptionNote(
@@ -75,14 +76,14 @@ export function subscriptionNote(
   policy?: Pick<AiProviderPolicy, 'url' | 'note'>,
 ): HTMLElement {
   const box = el('div', 'ai-wizard-subscription');
-  box.append(el('p', 'ai-wizard-subscription-text', AI_SUBSCRIPTION_NOTE));
+  box.append(el('p', 'ai-wizard-subscription-text', l10n.lookup(AI_SUBSCRIPTION_NOTE)));
   const links: [string, string][] = [];
-  if (preset.keyUrl) {links.push([`${preset.name} API keys`, preset.keyUrl]);}
-  if (preset.pricingUrl) {links.push(['Pricing', preset.pricingUrl]);}
-  if (policy?.url) {links.push(['Privacy', policy.url]);}
+  if (preset.keyUrl) {links.push([l10n.t('{0} API keys', preset.name), preset.keyUrl]);}
+  if (preset.pricingUrl) {links.push([l10n.t('Pricing'), preset.pricingUrl]);}
+  if (policy?.url) {links.push([l10n.t('Privacy'), policy.url]);}
   if (links.length > 0) {
     const line = el('p', 'ai-wizard-subscription-links');
-    line.append('Get a key: ');
+    line.append(`${l10n.t('Get a key:')} `);
     links.forEach(([label, url], i) => {
       if (i > 0) {line.append(el('span', 'ai-wizard-sep', ' · '));}
       line.append(hostLink(label, url, openLink, 'ai-wizard-link'));
@@ -160,7 +161,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     const controller = new AbortController();
     scanAbort = controller;
     scanning = true;
-    if (step === 'local') {deps.announce(AI_DETECT_LOOKING);}
+    if (step === 'local') {deps.announce(l10n.lookup(AI_DETECT_LOOKING));}
     redrawScanned();
     void scanForSetup(ai, controller.signal).then((fresh) => {
       if (disposed || controller.signal.aborted) {return;}
@@ -183,16 +184,24 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
 
   function detectionSummary(): string {
     const cards = localCards();
-    if (!cards) {return 'Could not look for local AI servers.';}
+    if (!cards) {return l10n.t('Could not look for local AI servers.');}
     const running = cards.filter((c) => c.running);
-    return running.length === 0 ? AI_DETECT_NONE : `Running on this computer: ${running.map((c) => presetName(c.presetId)).join(', ')}.`;
+    return running.length === 0 ? l10n.lookup(AI_DETECT_NONE) : l10n.t('Running on this computer: {0}.', running.map((c) => presetName(c.presetId)).join(', '));
   }
 
   // ── Engines ───────────────────────────────────────────────────────────────
 
   const presetById = (id: string) => AI_ENGINE_PRESETS.find((p) => p.id === id);
   const presetName = (id: string) => presetById(id)?.name ?? id;
-  const machine = () => (scan?.hardware?.platform === 'darwin' ? 'Mac' : 'computer');
+  /** "LM Studio is running on this Mac · 3 models". */
+  const runningOnMachine = (name: string, models: number | undefined): string => {
+    if (scan?.hardware?.platform === 'darwin') {
+      if (models === undefined) {return l10n.t('{0} is running on this Mac', name);}
+      return models === 1 ? l10n.t('{0} is running on this Mac · 1 model', name) : l10n.t('{0} is running on this Mac · {1} models', name, models);
+    }
+    if (models === undefined) {return l10n.t('{0} is running on this computer', name);}
+    return models === 1 ? l10n.t('{0} is running on this computer · 1 model', name) : l10n.t('{0} is running on this computer · {1} models', name, models);
+  };
 
   /** The engine for a preset: one already set up from it, else a new one. */
   function engineFor(preset: AiEnginePreset): { id: string; isNew: boolean } {
@@ -267,7 +276,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     }
     connecting = preset.id;
     render();
-    deps.announce(`Setting up ${preset.name}…`);
+    deps.announce(l10n.t('Setting up {0}…', preset.name));
     try {
       await session.ensureSaved(id);
       const status = await ai.discoverModels(id);
@@ -276,7 +285,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
         session.statuses.set(id, status);
         deps.onStatuses();
       }
-      if (!status || status.ok === false) {throw new Error(status?.error || `Could not fetch the models from ${preset.name}.`);}
+      if (!status || status.ok === false) {throw new Error(status?.error || l10n.t('Could not fetch the models from {0}.', preset.name));}
       const engine = session.getEngine(id);
       if (!engine) {return;}
       session.draft = withEngine(session.draft, applyDiscoveryForFamily(engine, status, preset.family));
@@ -289,11 +298,11 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
         connecting = null;
         go(fallback);
         form.opened(id);
-        deps.announce(`${preset.name}: pick a model to start with.`);
+        deps.announce(l10n.t('{0}: pick a model to start with.', preset.name));
         return;
       }
       if (!modelId) {
-        throw new Error(preset.family === 'host' ? 'Copilot lists no chat model for this account yet.' : `${preset.name} has no chat model loaded or downloaded yet.`);
+        throw new Error(preset.family === 'host' ? l10n.t('Copilot lists no chat model for this account yet.') : l10n.t('{0} has no chat model loaded or downloaded yet.', preset.name));
       }
       makeDefault(id, modelId);
       connecting = null;
@@ -301,7 +310,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     } catch (err) {
       if (disposed) {return;}
       connecting = null;
-      connectError = err instanceof Error && err.message ? err.message : `${preset.name} could not be set up.`;
+      connectError = err instanceof Error && err.message ? err.message : l10n.t('{0} could not be set up.', preset.name);
       deps.announce(connectError);
       go(fallback);
       form.opened(id);
@@ -322,7 +331,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     const first = form.opened(id, { isNew: isNew && preset.family === 'cloud' });
     // A new cloud engine lands on its key; anything else keeps focus on the card.
     if (isNew && preset.family === 'cloud' && first) {deps.focusKey(first);}
-    deps.announce(preset.family === 'cloud' ? `${preset.name}: paste your API key.` : `${preset.name}: fetching its models.`);
+    deps.announce(preset.family === 'cloud' ? l10n.t('{0}: paste your API key.', preset.name) : l10n.t('{0}: fetching its models.', preset.name));
   }
 
   function continueToDone(): void {
@@ -404,11 +413,11 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
   // Step 1 ─────────────────────────────────────────────────────────────────
 
   function buildPath(): HTMLElement[] {
-    const out: HTMLElement[] = [heading('How should MikeDown reach a model?', 'You can change it later in AI Engines.')];
+    const out: HTMLElement[] = [heading(l10n.t('How should MikeDown reach a model?'), l10n.t('You can change it later in AI Engines.'))];
     if (!scan) {
       const wait = el('div', 'ai-wizard-scanning');
       wait.setAttribute('role', 'status');
-      wait.append(el('span', 'ai-spinner'), el('span', '', 'Checking this machine…'));
+      wait.append(el('span', 'ai-spinner'), el('span', '', l10n.t('Checking this machine…')));
       out.push(wait);
       return out;
     }
@@ -422,8 +431,8 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
       options.append(option({
         fk: `wiz:use:${running.id}`,
         glyph: kindGlyphHtml(running.kind),
-        name: `${running.name} is running on this ${machine()}${models !== undefined ? ` · ${models} ${models === 1 ? 'model' : 'models'}` : ''}`,
-        caption: connecting === running.id ? `Setting up ${running.name}…` : 'Use it. Text stays on this machine.',
+        name: runningOnMachine(running.name, models),
+        caption: connecting === running.id ? l10n.t('Setting up {0}…', running.name) : l10n.t('Use it. Text stays on this machine.'),
         lead: true,
         state: connecting === running.id ? 'busy' : 'running',
         onClick: () => { void connect(running); },
@@ -433,10 +442,10 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
       options.append(option({
         fk: 'wiz:use:copilot',
         glyph: kindGlyphHtml(copilot.kind),
-        name: 'Use GitHub Copilot, no key needed',
+        name: l10n.t('Use GitHub Copilot, no key needed'),
         caption: connecting === copilot.id
-          ? 'Fetching Copilot’s models…'
-          : `Through your Copilot plan in VS Code. ${AI_HOST_PRIVACY.permission}`,
+          ? l10n.t('Fetching Copilot’s models…')
+          : l10n.t('Through your Copilot plan in VS Code. {0}', AI_HOST_PRIVACY.permission),
         lead: rec.path === 'vscodeLm',
         ...(connecting === copilot.id ? { state: 'busy' as const } : {}),
         onClick: () => { void connect(copilot); },
@@ -447,8 +456,8 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
       options.append(option({
         fk: 'wiz:cloud',
         glyph: cloudGlyph(),
-        name: 'Connect a cloud provider',
-        caption: 'Paste an API key from Anthropic, OpenAI or another provider.',
+        name: l10n.t('Connect a cloud provider'),
+        caption: l10n.t('Paste an API key from Anthropic, OpenAI or another provider.'),
         onClick: () => go('cloud'),
       }));
       out.push(options);
@@ -457,7 +466,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     }
     out.push(buildAdvanced());
     if (scanning) {
-      const line = el('div', 'ai-wizard-quiet', 'Checking this machine again…');
+      const line = el('div', 'ai-wizard-quiet', l10n.t('Checking this machine again…'));
       line.setAttribute('role', 'status');
       out.push(line);
     }
@@ -472,19 +481,19 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
       const h = el('div', 'ai-cards-heading');
       h.id = headingId;
       h.innerHTML = ICONS.cloud;
-      h.append(el('span', '', 'Connect a cloud provider'));
-      section.append(h, el('div', 'ai-cards-explainer', 'Paste a key from the provider. It bills your account for what you use.'));
+      h.append(el('span', '', l10n.t('Connect a cloud provider')));
+      section.append(h, el('div', 'ai-cards-explainer', l10n.t('Paste a key from the provider. It bills your account for what you use.')));
       section.setAttribute('aria-labelledby', headingId);
     }
     // Picking a provider turns Allow cloud on (pick()), so it is a statement here, not a switch.
     const access = el('div', 'ai-cloud-access ai-wizard-cloud-access');
     access.append(
       el('p', 'ai-wizard-cloud-line', ai.requestCloudConsent
-        ? 'Choosing a provider turns on cloud engines; MikeDown still asks before the first request in each workspace.'
-        : 'Choosing a provider turns on cloud engines.'),
+        ? l10n.t('Choosing a provider turns on cloud engines; MikeDown still asks before the first request in each workspace.')
+        : l10n.t('Choosing a provider turns on cloud engines.')),
       // No policy links here: the chosen provider's note and the consent dialog carry its own.
       privacyCard(null, {
-        collapsed: 'What this means',
+        collapsed: l10n.t('What this means'),
         open: cloudPrivacyOpen,
         onToggle: (open) => { cloudPrivacyOpen = open; },
         openLink: ctx.openLink,
@@ -496,7 +505,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     section.append(access);
     const grid = el('div', 'ai-cards-grid');
     grid.setAttribute('role', 'group');
-    grid.setAttribute('aria-label', 'Cloud providers');
+    grid.setAttribute('aria-label', l10n.t('Cloud providers'));
     const picked = currentEngine();
     const pickedPreset = picked ? presetForEngine(picked)?.id : undefined;
     for (const preset of groups.cloud) {
@@ -518,7 +527,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
   function buildAdvanced(): HTMLElement {
     const box = el('div', 'ai-wizard-advanced');
     const panelId = nextId('ai-wizard-advanced');
-    const toggle = button('ai-disclosure', 'Advanced: run models on this machine', { html: ICONS.chevron, fk: 'wiz:advanced' });
+    const toggle = button('ai-disclosure', l10n.t('Advanced: run models on this machine'), { html: ICONS.chevron, fk: 'wiz:advanced' });
     toggle.setAttribute('aria-expanded', String(advancedOpen));
     toggle.setAttribute('aria-controls', panelId);
     toggle.addEventListener('click', () => {
@@ -530,8 +539,8 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     panel.hidden = !advancedOpen;
     const hw = scan?.recommendation.hardwareLine;
     if (hw) {panel.append(el('p', 'ai-wizard-hardware', hw));}
-    panel.append(el('p', 'ai-wizard-quiet', 'Your own model server, such as LM Studio or Ollama. Text never leaves this machine.'));
-    const choose = button('settings-btn', 'Choose a local server', { fk: 'wiz:local' });
+    panel.append(el('p', 'ai-wizard-quiet', l10n.t('Your own model server, such as LM Studio or Ollama. Text never leaves this machine.')));
+    const choose = button('settings-btn', l10n.t('Choose a local server'), { fk: 'wiz:local' });
     choose.addEventListener('click', () => go('local'));
     panel.append(choose);
     box.append(toggle, panel);
@@ -578,18 +587,18 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     const blocked = engine ? cloudBlocked(engine) : false;
     const ready = !!engine && !!readyModel(engine) && !blocked;
     const hint = !engine
-      ? step === 'local' ? 'Pick a server to continue.' : 'Pick a provider to continue.'
+      ? step === 'local' ? l10n.t('Pick a server to continue.') : l10n.t('Pick a provider to continue.')
       : blocked
-        ? 'Turn on Allow cloud engines to use it.'
+        ? l10n.t('Turn on Allow cloud engines to use it.')
         : step === 'cloud' && !session.hasKey(engine.id)
-          ? 'Paste your API key; the models appear, then Continue.'
-          : 'Pick a chat model to continue.';
-    return footer({ label: 'Continue', fk: 'wiz:continue', ready, hint, onClick: continueToDone });
+          ? l10n.t('Paste your API key; the models appear, then Continue.')
+          : l10n.t('Pick a chat model to continue.');
+    return footer({ label: l10n.t('Continue'), fk: 'wiz:continue', ready, hint, onClick: continueToDone });
   }
 
   function buildCloud(): HTMLElement[] {
     const out = [
-      heading('Connect a cloud provider', 'Pick a provider and paste an API key. Text you ask about is sent to that provider.'),
+      heading(l10n.t('Connect a cloud provider'), l10n.t('Pick a provider and paste an API key. Text you ask about is sent to that provider.')),
       buildCloudGroup({ title: false }),
     ];
     const holder = formHolder();
@@ -599,11 +608,11 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
   }
 
   function buildLocal(): HTMLElement[] {
-    const lede = scan?.recommendation.hardwareLine || 'Your own model server, on this computer or your network. Text never leaves it.';
-    const out = [heading('Run models on this machine', lede)];
+    const lede = scan?.recommendation.hardwareLine || l10n.t('Your own model server, on this computer or your network. Text never leaves it.');
+    const out = [heading(l10n.t('Run models on this machine'), lede)];
     const list = el('div', 'ai-wizard-servers');
     list.setAttribute('role', 'group');
-    list.setAttribute('aria-label', 'Local servers');
+    list.setAttribute('aria-label', l10n.t('Local servers'));
     const cards = localCards();
     const byId = new Map(cards?.map((c) => [c.presetId, c]) ?? []);
     const ordered = cards
@@ -613,10 +622,10 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     out.push(list);
 
     const detect = el('div', 'ai-cards-detect');
-    const status = el('span', 'ai-cards-detect-text', scanning ? AI_DETECT_LOOKING : cards && !cards.some((c) => c.running) ? AI_DETECT_NONE : '');
+    const status = el('span', 'ai-cards-detect-text', scanning ? l10n.lookup(AI_DETECT_LOOKING) : cards && !cards.some((c) => c.running) ? l10n.lookup(AI_DETECT_NONE) : '');
     detect.append(status);
     if (ai.detectLocalServers) {
-      const again = button('ai-link-btn ai-cards-again', 'Look again', { fk: 'wiz:look-again' });
+      const again = button('ai-link-btn ai-cards-again', l10n.t('Look again'), { fk: 'wiz:look-again' });
       if (scanning) {again.setAttribute('aria-disabled', 'true');}
       again.addEventListener('click', () => { if (!scanning) {rescan();} });
       detect.append(again);
@@ -644,8 +653,9 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
         dot.setAttribute('aria-hidden', 'true');
         line.append(dot);
       }
-      const count = found?.models !== undefined ? ` · ${found.models} ${found.models === 1 ? 'model' : 'models'}` : '';
-      line.append(el('span', '', state === 'added' ? 'Added' : state === 'running' ? `Running${count}` : 'Not running'));
+      const models = found?.models;
+      const running = models === undefined ? l10n.t('Running') : models === 1 ? l10n.t('Running · 1 model') : l10n.t('Running · {0} models', models);
+      line.append(el('span', '', state === 'added' ? l10n.t('Added') : state === 'running' ? running : l10n.t('Not running')));
       text.append(line);
     }
     card.append(text);
@@ -657,14 +667,14 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     row.append(card);
     if (state === 'stopped' && preset.installUrl) {
       const help = el('div', 'ai-wizard-install');
-      help.append(hostLink(`Install ${preset.name}`, preset.installUrl, ctx.openLink, 'ai-wizard-link'), el('span', '', ', then come back and choose Look again.'));
+      help.append(hostLink(l10n.t('Install {0}', preset.name), preset.installUrl, ctx.openLink, 'ai-wizard-link'), el('span', '', l10n.t(', then come back and choose Look again.')));
       row.append(help);
     }
     return row;
   }
 
   function buildCopilot(): HTMLElement[] {
-    const out = [heading('GitHub Copilot', `Copilot’s models through your Copilot plan in VS Code. No key needed. ${AI_HOST_PRIVACY.permission}`)];
+    const out = [heading('GitHub Copilot', l10n.t('Copilot’s models through your Copilot plan in VS Code. No key needed. {0}', AI_HOST_PRIVACY.permission))];
     const holder = formHolder();
     if (holder) {out.push(holder);}
     out.push(continueFooter());
@@ -678,7 +688,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     const modelId = readyModel(engine);
     if (!engine || !modelId) {
       // The engine changed under the wizard (deleted elsewhere): start again.
-      return [heading('Set up AI', 'Something changed. Go back and choose again.')];
+      return [heading(l10n.t('Set up AI'), l10n.t('Something changed. Go back and choose again.'))];
     }
     const local = engineLocalityInfo(engine, session.draft.localNetworks).locality === 'local';
     const model = engine.models.find((m) => m.id === modelId)!;
@@ -686,7 +696,9 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     const icon = el('span', 'ai-wizard-done-icon');
     icon.innerHTML = ICONS.check;
     icon.setAttribute('aria-hidden', 'true');
-    const head = heading(`Ready: ${engineDisplayName(engine)} · ${modelDisplayName(model)} · ${local ? 'Local' : 'Cloud'}`);
+    const head = heading(local
+      ? l10n.t('Ready: {0} · {1} · Local', engineDisplayName(engine), modelDisplayName(model))
+      : l10n.t('Ready: {0} · {1} · Cloud', engineDisplayName(engine), modelDisplayName(model)));
     head.prepend(icon);
     out.push(head);
 
@@ -707,9 +719,9 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
         makeDefault(engine.id, select.value);
         render();
         const picked = engine.models.find((m) => m.id === select.value);
-        if (picked) {deps.announce(`Default model: ${modelDisplayName(picked)}.`);}
+        if (picked) {deps.announce(l10n.t('Default model: {0}.', modelDisplayName(picked)));}
       });
-      const label = el('label', 'ai-wizard-model-label', 'Model');
+      const label = el('label', 'ai-wizard-model-label', l10n.t('Model'));
       label.htmlFor = select.id;
       row.append(label, select);
       out.push(row);
@@ -722,20 +734,23 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     out.push(privacy);
 
     const more = el('p', 'ai-wizard-quiet');
-    if (!deps.turnsOn) {more.append('Choose Done to save. ');}
-    const fine = button('ai-link-btn', 'Change settings in AI Engines', { fk: 'wiz:open-engine' });
+    if (!deps.turnsOn) {more.append(`${l10n.t('Choose Done to save.')} `);}
+    const fine = button('ai-link-btn', l10n.t('Change settings in AI Engines'), { fk: 'wiz:open-engine' });
     fine.addEventListener('click', () => deps.openEngine(engine.id));
     more.append(fine);
     out.push(more);
-    out.push(footer({ label: deps.turnsOn ? 'Turn on AI' : 'Done', fk: 'wiz:done', ready: true, onClick: () => deps.finish() }));
+    out.push(footer({ label: deps.turnsOn ? l10n.t('Turn on AI') : l10n.t('Done'), fk: 'wiz:done', ready: true, onClick: () => deps.finish() }));
     return out;
   }
 
   function privacyText(engine: AiEngineConfig, local: boolean): string {
     if (local) {return AI_CLOUD_PRIVACY.local;}
     if (presetForEngine(engine)?.family === 'host') {return `${AI_HOST_PRIVACY.leaves} ${aiConsentStepNote(!!ai.requestCloudConsent)}`;}
-    const where = aiConsentHost(engine) || hostOfUrl(engine.baseUrl) || 'the provider';
-    return `Text you ask about is sent over the internet to ${where}. ${aiConsentStepNote(!!ai.requestCloudConsent)}`;
+    const where = aiConsentHost(engine) || hostOfUrl(engine.baseUrl);
+    const sent = where
+      ? l10n.t('Text you ask about is sent over the internet to {0}.', where)
+      : l10n.t('Text you ask about is sent over the internet to the provider.');
+    return `${sent} ${aiConsentStepNote(!!ai.requestCloudConsent)}`;
   }
 
   // ── Handle ────────────────────────────────────────────────────────────────

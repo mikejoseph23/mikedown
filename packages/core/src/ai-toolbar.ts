@@ -23,9 +23,10 @@
 
 import type { AiSettings, AiThinkingChoice, AiThinkingLevel } from './ai';
 import type { AiHostTier } from './ai-settings-model';
-import { AI_EXPERIMENTAL_DISCLAIMER, button, el, experimentalBadge, nextId, privacyLine } from './ai-settings-dom';
+import { button, el, experimentalBadge, experimentalDisclaimerText, nextId, privacyLine } from './ai-settings-dom';
 import { AI_DETECT_LOOKING } from './ai-local-setup';
 import { getPortal } from './portal';
+import * as l10n from './shared/l10n';
 import type { ToolbarDropdownEntry } from './toolbar-dropdown';
 
 export { aiToolbarButtonMode, type AiToolbarButtonMode } from './ai-lite';
@@ -118,15 +119,15 @@ const THINKING_DEFAULT = 'default';
 /** The menu's Thinking row: the popover dial's pill, with Default first. */
 function thinkingRowEntry(row: AiToolbarThinkingRow): ToolbarDropdownEntry {
   // The dial's labels: Medium shortened to Med.
-  const short = (label: string): string => (label === 'Medium' ? 'Med' : label);
+  const short = (label: string): string => (label === 'Medium' ? l10n.t('Med') : label);
   return {
     type: 'segmented',
     id: 'ai-thinking',
-    label: 'Thinking',
-    title: 'Thinking level for the next AI requests',
+    label: l10n.t('Thinking'),
+    title: l10n.t('Thinking level for the next AI requests'),
     options: [
-      { value: THINKING_DEFAULT, label: 'Default', title: 'Thinking: the model\'s default', spoken: 'Default' },
-      ...row.choices.map((c) => ({ value: c.level, label: short(c.label), title: `Thinking: ${c.label}`, spoken: c.label })),
+      { value: THINKING_DEFAULT, label: l10n.t('Default'), title: l10n.t('Thinking: the model\'s default'), spoken: l10n.t('Default') },
+      ...row.choices.map((c) => ({ value: c.level, label: short(c.label), title: l10n.t('Thinking: {0}', c.label), spoken: c.label })),
     ],
     value: () => row.value() ?? THINKING_DEFAULT,
     onChange: (v) => row.onChange(v === THINKING_DEFAULT ? null : v as AiThinkingLevel),
@@ -136,6 +137,9 @@ function thinkingRowEntry(row: AiToolbarThinkingRow): ToolbarDropdownEntry {
 
 /** The per-item hint that differs by selection, so it never counts as one shared reason. */
 const SELECT_TEXT_HINT = 'Select text first';
+
+/** The hint as written in English or as the editor shows it translated. */
+const isSelectTextHint = (hint: string): boolean => hint === SELECT_TEXT_HINT || hint === l10n.t('Select text first');
 
 const UNREACHABLE_REASON = /could not reach|no answer|timed out|ECONNREFUSED|ENOTFOUND|EHOSTUNREACH|fetch failed|connection refused/i;
 
@@ -148,15 +152,15 @@ export function aiMenuStatusLine(reason: string): { label: string; detail?: stri
   const failed = /^(.+?) failed its last connection test/.exec(reason);
   if (!failed) {return { label: reason };}
   return UNREACHABLE_REASON.test(reason)
-    ? { label: `${failed[1]} isn't reachable`, detail: reason }
-    : { label: `${failed[1]} failed its last connection test`, detail: reason.slice(failed[0].length).replace(/^[:.\s]+/, '') || undefined };
+    ? { label: l10n.t('{0} isn\'t reachable', failed[1]), detail: reason }
+    : { label: l10n.t('{0} failed its last connection test', failed[1]), detail: reason.slice(failed[0].length).replace(/^[:.\s]+/, '') || undefined };
 }
 
 /** The reason two or more disabled items share (not "Select text first"), or null. */
 function sharedDisabledReason(states: readonly (AiToolbarEntryState | undefined)[]): string | null {
   const counts = new Map<string, number>();
   for (const state of states) {
-    if (state && !state.enabled && state.hint !== SELECT_TEXT_HINT) {counts.set(state.hint, (counts.get(state.hint) ?? 0) + 1);}
+    if (state && !state.enabled && !isSelectTextHint(state.hint)) {counts.set(state.hint, (counts.get(state.hint) ?? 0) + 1);}
   }
   let best: string | null = null;
   for (const [hint, n] of counts) {
@@ -182,7 +186,7 @@ export function aiToolbarMenuEntries(input: AiToolbarMenuInput): ToolbarDropdown
     const { label, detail } = aiMenuStatusLine(shared);
     entries.push({ type: 'status', id: 'ai-status', label, ...(detail ? { detail } : {}) });
     if (input.onRetest) {
-      entries.push({ type: 'action', id: 'ai-retest', label: 'Look again', action: () => input.onRetest?.() });
+      entries.push({ type: 'action', id: 'ai-retest', label: l10n.t('Look again'), action: () => input.onRetest?.() });
     }
     entries.push({ type: 'separator' });
   }
@@ -198,28 +202,28 @@ export function aiToolbarMenuEntries(input: AiToolbarMenuInput): ToolbarDropdown
       action: run,
     });
   };
-  add('ai-rewrite', 'Rewrite selection', input.icons.rewrite, input.rewrite, () => input.onRewrite());
-  add('ai-explain', 'Explain selection', input.icons.explain, input.explain, () => input.onExplain?.());
-  add('ai-translate', 'Translate…', input.icons.translate, input.translate, () => input.onTranslate?.());
-  add('ai-continuation', 'Suggest continuation', input.icons.continuation, input.continuation, () => input.onSuggestContinuation?.());
+  add('ai-rewrite', l10n.t('Rewrite selection'), input.icons.rewrite, input.rewrite, () => input.onRewrite());
+  add('ai-explain', l10n.t('Explain selection'), input.icons.explain, input.explain, () => input.onExplain?.());
+  add('ai-translate', l10n.t('Translate…'), input.icons.translate, input.translate, () => input.onTranslate?.());
+  add('ai-continuation', l10n.t('Suggest continuation'), input.icons.continuation, input.continuation, () => input.onSuggestContinuation?.());
   if (input.inlineSuggestions) {
     const { on } = input.inlineSuggestions;
     entries.push({
       type: 'action',
       id: 'ai-inline-suggestions',
-      label: 'Inline suggestions',
+      label: l10n.t('Inline suggestions'),
       icon: input.icons.continuation ?? input.icons.rewrite,
-      hint: on ? 'On' : 'Off',
+      hint: on ? l10n.t('On') : l10n.t('Off'),
       isActive: () => on,
       action: () => input.onToggleInlineSuggestions?.(!on),
     });
   }
   separate();
-  add('ai-summarize', 'Summarize document…', input.icons.summarize, input.summarize, () => input.onSummarize?.());
-  add('ai-titles', 'Suggest titles…', input.icons.titles, input.titles, () => input.onSuggestTitles?.());
-  add('ai-properties', 'Suggest properties', input.icons.properties, input.properties, () => input.onSuggestProperties?.());
+  add('ai-summarize', l10n.t('Summarize document…'), input.icons.summarize, input.summarize, () => input.onSummarize?.());
+  add('ai-titles', l10n.t('Suggest titles…'), input.icons.titles, input.titles, () => input.onSuggestTitles?.());
+  add('ai-properties', l10n.t('Suggest properties'), input.icons.properties, input.properties, () => input.onSuggestProperties?.());
   separate();
-  add('ai-chat', 'Chat…', input.icons.chat, input.chat, () => input.onChat?.());
+  add('ai-chat', l10n.t('Chat…'), input.icons.chat, input.chat, () => input.onChat?.());
   if (input.thinking && input.thinking.choices.length > 0) {
     separate();
     entries.push(thinkingRowEntry(input.thinking));
@@ -229,7 +233,7 @@ export function aiToolbarMenuEntries(input: AiToolbarMenuInput): ToolbarDropdown
     entries.push({
       type: 'action',
       id: 'ai-activity',
-      label: 'AI Activity…',
+      label: l10n.t('AI Activity…'),
       icon: input.icons.activity ?? input.icons.manage,
       action: () => input.onActivity?.(),
     });
@@ -237,7 +241,7 @@ export function aiToolbarMenuEntries(input: AiToolbarMenuInput): ToolbarDropdown
   entries.push({
     type: 'action',
     id: 'ai-manage',
-    label: input.canManageEngines ? 'Manage engines…' : 'AI settings…',
+    label: input.canManageEngines ? l10n.t('Manage engines…') : l10n.t('AI settings…'),
     icon: input.icons.manage,
     action: () => input.onManage(),
   });
@@ -274,18 +278,20 @@ export interface AiFirstRunPanelHandle {
 }
 
 /** The one line of verbs under the title (U9). */
-export const AI_FIRST_RUN_VERBS = 'Rewrite, translate, explain, summarize, suggest titles and tags.';
+export const AI_FIRST_RUN_VERBS = l10n.mark('Rewrite, translate, explain, summarize, suggest titles and tags.');
 
 /** The panel's disclaimer in one sentence; "Read the full notice" reveals `AI_EXPERIMENTAL_DISCLAIMER`. */
-export const AI_FIRST_RUN_NOTICE = 'AI features are experimental, and AI output can be wrong, so review it.';
+export const AI_FIRST_RUN_NOTICE = l10n.mark('AI features are experimental, and AI output can be wrong, so review it.');
 
 /** When no local server answered: lead with connecting a provider, local is the advanced option. */
-export const AI_FIRST_RUN_NONE = 'Connect a provider you already use. Running models on this machine is under Advanced.';
+export const AI_FIRST_RUN_NONE = l10n.mark('Connect a provider you already use. Running models on this machine is under Advanced.');
 
 /** "LM Studio is running on this computer, 3 models." */
 export function aiDetectFoundText(name: string, models?: number): string {
-  const count = models === undefined ? '' : `, ${models} ${models === 1 ? 'model' : 'models'}`;
-  return `${name} is running on this computer${count}.`;
+  if (models === undefined) {return l10n.t('{0} is running on this computer.', name);}
+  return models === 1
+    ? l10n.t('{0} is running on this computer, 1 model.', name)
+    : l10n.t('{0} is running on this computer, {1} models.', name, models);
 }
 
 let openPanel: { element: HTMLElement; close(restore: boolean): void } | null = null;
@@ -308,7 +314,7 @@ export function showAiFirstRunPanel(opts: AiFirstRunPanelOptions): AiFirstRunPan
   hideAiFirstRunPanel();
   const { anchor } = opts;
   const tier1 = opts.tier === 1;
-  const setUpLabel = tier1 ? 'Turn on' : 'Set up';
+  const setUpLabel = tier1 ? l10n.t('Turn on') : l10n.t('Set up');
 
   const panel = el('div', 'ai-first-run');
   panel.setAttribute('role', 'dialog');
@@ -318,16 +324,16 @@ export function showAiFirstRunPanel(opts: AiFirstRunPanelOptions): AiFirstRunPan
   panel.setAttribute('aria-describedby', textId);
 
   const head = el('div', 'ai-experimental-head');
-  const title = el('span', 'ai-experimental-title', 'AI features');
+  const title = el('span', 'ai-experimental-title', l10n.t('AI features'));
   title.id = titleId;
   head.append(title, experimentalBadge());
-  const verbs = el('p', 'ai-first-run-verbs', AI_FIRST_RUN_VERBS);
-  const text = el('p', 'ai-disclaimer ai-first-run-notice', `${AI_FIRST_RUN_NOTICE} `);
+  const verbs = el('p', 'ai-first-run-verbs', l10n.lookup(AI_FIRST_RUN_VERBS));
+  const text = el('p', 'ai-disclaimer ai-first-run-notice', `${l10n.lookup(AI_FIRST_RUN_NOTICE)} `);
   text.id = textId;
-  const notice = button('ai-link-btn ai-first-run-notice-toggle', 'Read the full notice', { fk: 'ai-first-run:notice' });
+  const notice = button('ai-link-btn ai-first-run-notice-toggle', l10n.t('Read the full notice'), { fk: 'ai-first-run:notice' });
   notice.setAttribute('aria-expanded', 'false');
   text.append(notice);
-  const fullNotice = el('p', 'ai-disclaimer ai-first-run-notice-full', AI_EXPERIMENTAL_DISCLAIMER);
+  const fullNotice = el('p', 'ai-disclaimer ai-first-run-notice-full', experimentalDisclaimerText());
   fullNotice.id = nextId('ai-first-run-notice-full');
   fullNotice.hidden = true;
   notice.setAttribute('aria-controls', fullNotice.id);
@@ -339,9 +345,9 @@ export function showAiFirstRunPanel(opts: AiFirstRunPanelOptions): AiFirstRunPan
   status.hidden = true;
 
   const actions = el('div', 'ai-first-run-actions');
-  const other = button('ai-link-btn ai-first-run-other', 'Set up another way…', { fk: 'ai-first-run:other' });
+  const other = button('ai-link-btn ai-first-run-other', l10n.t('Set up another way…'), { fk: 'ai-first-run:other' });
   other.hidden = true;
-  const cancel = button('settings-btn settings-btn--secondary', 'Cancel', { fk: 'ai-first-run:cancel' });
+  const cancel = button('settings-btn settings-btn--secondary', l10n.t('Cancel'), { fk: 'ai-first-run:cancel' });
   const primary = button('settings-btn settings-btn--primary', setUpLabel, { fk: 'ai-first-run:turn-on' });
   actions.append(other, cancel, primary);
   // Beside "Set up another way…" (which can lead to a cloud engine): local vs cloud in one line.
@@ -410,7 +416,7 @@ export function showAiFirstRunPanel(opts: AiFirstRunPanelOptions): AiFirstRunPan
     if (!opts.onUseLocal) {return;}
     busy = true;
     for (const b of [notice, learnMore, other, cancel, primary]) {b.disabled = true;}
-    setStatus('working', `Setting up ${server.name}…`);
+    setStatus('working', l10n.t('Setting up {0}…', server.name));
     try {
       await opts.onUseLocal(server.presetId);
       busy = false;
@@ -424,7 +430,7 @@ export function showAiFirstRunPanel(opts: AiFirstRunPanelOptions): AiFirstRunPan
       other.hidden = true;
       privacy.hidden = true;
       primary.textContent = setUpLabel;
-      setStatus('error', err instanceof Error && err.message ? err.message : `${server.name} could not be set up.`);
+      setStatus('error', err instanceof Error && err.message ? err.message : l10n.t('{0} could not be set up.', server.name));
       primary.focus({ preventScroll: true });
     }
   }
@@ -432,7 +438,7 @@ export function showAiFirstRunPanel(opts: AiFirstRunPanelOptions): AiFirstRunPan
   notice.addEventListener('click', () => {
     fullNotice.hidden = !fullNotice.hidden;
     notice.setAttribute('aria-expanded', String(!fullNotice.hidden));
-    notice.textContent = fullNotice.hidden ? 'Read the full notice' : 'Hide the full notice';
+    notice.textContent = fullNotice.hidden ? l10n.t('Read the full notice') : l10n.t('Hide the full notice');
     position(panel, anchor);
   });
   cancel.addEventListener('click', () => close(true));
@@ -444,18 +450,18 @@ export function showAiFirstRunPanel(opts: AiFirstRunPanelOptions): AiFirstRunPan
   document.addEventListener('mousedown', onOutside, true);
 
   if (opts.detect && !tier1) {
-    setStatus('looking', AI_DETECT_LOOKING);
+    setStatus('looking', l10n.lookup(AI_DETECT_LOOKING));
     void opts.detect(detectAbort.signal).then(
       (result) => {
         if (closed || busy) {return;}
         if (result.kind === 'found' && opts.onUseLocal) {
           found = result;
-          primary.textContent = `Use ${result.name}`;
+          primary.textContent = l10n.t('Use {0}', result.name);
           other.hidden = false;
           privacy.hidden = false;
           setStatus('found', aiDetectFoundText(result.name, result.models));
         } else if (result.kind === 'none') {
-          setStatus('none', AI_FIRST_RUN_NONE);
+          setStatus('none', l10n.lookup(AI_FIRST_RUN_NONE));
         } else {
           setStatus('hidden');
         }

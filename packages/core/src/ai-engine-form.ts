@@ -63,6 +63,7 @@ import {
 } from './ai-settings-model';
 import type { AutoFetchEvent, AutoFetchState, DiscoveryProblem, EngineFormPreset, ModelPickerOption } from './ai-settings-model';
 import { ICONS, button, el, hostLink, keepFocus, nextId, note, privacyCard, switchInput } from './ai-settings-dom';
+import * as l10n from './shared/l10n';
 
 /** What else must re-render after a draft change made by the form. */
 export interface EngineFormRefresh {
@@ -153,21 +154,42 @@ const FILTER_THRESHOLD = 8;
 
 /** The picker's groups for local models when the host reported its hardware; `undefined` is a model whose id names no size. */
 const SIZE_GROUPS: ReadonlyArray<{ tag: AiModelSizeTag | undefined; title: string }> = [
-  { tag: 'fits', title: 'Runs well on this machine' },
-  { tag: 'tight', title: 'A tight fit' },
-  { tag: 'too large', title: 'Likely too large for this machine' },
-  { tag: undefined, title: 'Size not in the name' },
+  { tag: 'fits', title: l10n.mark('Runs well on this machine') },
+  { tag: 'tight', title: l10n.mark('A tight fit') },
+  { tag: 'too large', title: l10n.mark('Likely too large for this machine') },
+  { tag: undefined, title: l10n.mark('Size not in the name') },
 ];
 
 const SIZE_TITLES: Readonly<Record<AiModelSizeTag, string>> = {
-  fits: 'Its size should run well in this machine’s memory (a 4-bit estimate).',
-  tight: 'Near the limit of this machine’s memory: it may run slowly.',
-  'too large': 'Probably more than this machine’s memory holds. You can still pick it.',
+  fits: l10n.mark('Its size should run well in this machine’s memory (a 4-bit estimate).'),
+  tight: l10n.mark('Near the limit of this machine’s memory: it may run slowly.'),
+  'too large': l10n.mark('Probably more than this machine’s memory holds. You can still pick it.'),
 };
 
+/** The size tag as shown (the tag itself stays the class name). */
+function sizeTagLabel(tag: AiModelSizeTag): string {
+  if (tag === 'fits') {return l10n.t('fits');}
+  if (tag === 'tight') {return l10n.t('tight');}
+  if (tag === 'too large') {return l10n.t('too large');}
+  return tag;
+}
+
+/**
+ * Append `text` to `parent` with `slot` where `{0}` is (a translated sentence
+ * around an element such as a `<code>` variable name).
+ */
+function appendAroundSlot(parent: HTMLElement, text: string, slot: Node): void {
+  const at = text.indexOf('{0}');
+  if (at < 0) {
+    parent.append(text);
+    return;
+  }
+  parent.append(text.slice(0, at), slot, text.slice(at + 3));
+}
+
 const LOCALITY_LABELS: Record<Exclude<AiLocalitySetting, 'auto'>, string> = {
-  local: 'Local',
-  cloud: 'Cloud',
+  local: l10n.mark('Local'),
+  cloud: l10n.mark('Cloud'),
 };
 
 interface FetchState {
@@ -313,7 +335,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       }
       await deps.ensureSaved(id);
       const status = await ai.discoverModels(id);
-      if (!status || typeof status !== 'object') {throw new Error('The app returned no model list.');}
+      if (!status || typeof status !== 'object') {throw new Error(l10n.t('The app returned no model list.'));}
       deps.statuses.set(id, status);
       deps.onStatuses();
       if (seq !== st.seq) {return;}
@@ -348,7 +370,11 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
         forgetStoredText(id);
         deps.setDraft(draft, { head: true, routing: true, list: !hadPick && !!picked });
         const pickedName = picked ? modelDisplayName(merged.models.find((m) => m.id === picked) ?? { id: picked }) : '';
-        deps.announce(`${name}: ${listed} ${listed === 1 ? 'model' : 'models'} found${pickedName ? `. ${pickedName} picked as the default model` : ''}.`);
+        deps.announce(pickedName
+          ? (listed === 1
+            ? l10n.t('{0}: 1 model found. {1} picked as the default model.', name, pickedName)
+            : l10n.t('{0}: {1} models found. {2} picked as the default model.', name, listed, pickedName))
+          : (listed === 1 ? l10n.t('{0}: 1 model found.', name) : l10n.t('{0}: {1} models found.', name, listed)));
       }
     } catch (err) {
       if (seq !== st.seq) {return;}
@@ -420,15 +446,18 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       deps.statuses.set(id, status);
       deps.onStatuses();
       if (status.ok) {
-        const ms = status.latencyMs !== undefined ? ` in ${Math.round(status.latencyMs)} ms` : '';
         const n = status.models.filter((m) => !m.missing).length;
-        const text = `Connected${ms}${n ? `. The server lists ${n} ${n === 1 ? 'model' : 'models'}.` : '.'}`;
+        const connected = status.latencyMs !== undefined ? l10n.t('Connected in {0} ms.', Math.round(status.latencyMs)) : l10n.t('Connected.');
+        const lists = !n ? '' : n === 1 ? ` ${l10n.t('The server lists 1 model.')}` : ` ${l10n.t('The server lists {0} models.', n)}`;
+        const text = `${connected}${lists}`;
         results.set(id, { level: 'ok', text });
         deps.announce(`${name}: ${text}`);
       } else {
-        const text = `Failed${status.error ? `: ${status.error}` : '. The server did not answer.'}`;
+        const text = status.error ? l10n.t('Failed: {0}', status.error) : l10n.t('Failed. The server did not answer.');
         results.set(id, { level: 'error', text });
-        deps.announce(`${name}: connection ${text.toLowerCase()}`);
+        deps.announce(status.error
+          ? l10n.t('{0}: connection failed: {1}', name, status.error.toLowerCase())
+          : l10n.t('{0}: connection failed. the server did not answer.', name));
       }
     } catch (err) {
       const e = toAiError(err);
@@ -482,13 +511,13 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     wrap.dataset.family = preset.family;
     if (setup) {wrap.classList.add('ai-form--setup');}
     wrap.setAttribute('role', 'group');
-    wrap.setAttribute('aria-label', `${engineDisplayName(engine)} settings`);
+    wrap.setAttribute('aria-label', l10n.t('{0} settings', engineDisplayName(engine)));
 
     // Cloud (and Copilot, which is cloud too): what happens to the text, folded at the head of the form.
     if ((preset.family === 'cloud' || preset.family === 'host') && opts.privacy !== false) {
       wrap.append(privacyCard({ policy: aiProviderPolicy(engine) }, {
         hostEngine: preset.family === 'host',
-        collapsed: 'What is sent',
+        collapsed: l10n.t('What is sent'),
         open: privacyOpen.has(id),
         onToggle: (open) => { if (open) {privacyOpen.add(id);} else {privacyOpen.delete(id);} },
         openLink: deps.openLink,
@@ -544,10 +573,10 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     input.type = 'text';
     input.id = nextId('ai-name');
     input.value = engine.name;
-    input.placeholder = 'Shown in pickers and the indicator';
+    input.placeholder = l10n.t('Shown in pickers and the indicator');
     input.dataset.fk = `eng:${id}:name`;
     input.addEventListener('input', () => updateEngine(id, { name: input.value }, { head: true, routing: true }));
-    return sheetRow('Name', input, { forId: input.id });
+    return sheetRow(l10n.t('Name'), input, { forId: input.id });
   }
 
   // ── API key ───────────────────────────────────────────────────────────────
@@ -564,12 +593,12 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     input.autocomplete = 'off';
     input.spellcheck = false;
     input.dataset.fk = `eng:${id}:key`;
-    input.setAttribute('aria-label', `API key for ${engineDisplayName(engine)}`);
+    input.setAttribute('aria-label', l10n.t('API key for {0}', engineDisplayName(engine)));
     input.value = keyText.get(id) ?? '';
     const source = has ? deps.keySource?.(id) : undefined;
     const fromFile = has && (source ? source === 'file' : !keyStored.has(id) && !!engine.apiKeyFile?.path);
     const fromEnv = has && source === 'env';
-    input.placeholder = fromFile || fromEnv ? 'Found' : has ? 'Stored' : 'Paste your key';
+    input.placeholder = fromFile || fromEnv ? l10n.t('Found') : has ? l10n.t('Stored') : l10n.t('Paste your key');
     const problem = fetchState(id).problem;
     if (problem?.kind === 'auth') {input.setAttribute('aria-invalid', 'true');}
     input.addEventListener('input', () => {
@@ -601,7 +630,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     line.append(input);
     // A key from a variable or a key file is not stored here: there is nothing to clear.
     if (has && source !== 'env' && source !== 'file') {
-      const clear = button('settings-btn', 'Clear', { fk: `eng:${id}:key-clear`, ariaLabel: `Clear the stored API key for ${engineDisplayName(engine)}` });
+      const clear = button('settings-btn', l10n.t('Clear'), { fk: `eng:${id}:key-clear`, ariaLabel: l10n.t('Clear the stored API key for {0}', engineDisplayName(engine)) });
       clear.addEventListener('click', () => { void clearKey(id); });
       line.append(clear);
     }
@@ -611,14 +640,18 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     if (result) {
       caption.append(note(result.level, result.text));
     } else if (fromEnv) {
-      caption.innerHTML = `<span class="ai-key-state">${ICONS.check}<span>Key found</span></span>`;
-      caption.append(' in ', el('code', 'ai-key-env', engine.apiKeyEnv ?? 'a variable'), '. Paste a key to use another one.');
+      keyState(caption, l10n.t('Key found'));
+      caption.append(' ');
+      appendAroundSlot(caption, l10n.t('in {0}. Paste a key to use another one.'), el('code', 'ai-key-env', engine.apiKeyEnv ?? l10n.t('a variable')));
     } else if (fromFile) {
-      caption.innerHTML = `<span class="ai-key-state">${ICONS.check}<span>Key found</span></span>`;
-      caption.append(` in ${engine.apiKeyFile?.path ?? 'the key file'}${source ? '' : ' (or stored here)'}. Paste a key to use another one.`);
+      keyState(caption, l10n.t('Key found'));
+      const path = engine.apiKeyFile?.path;
+      caption.append(` ${path
+        ? (source ? l10n.t('in {0}. Paste a key to use another one.', path) : l10n.t('in {0} (or stored here). Paste a key to use another one.', path))
+        : (source ? l10n.t('in the key file. Paste a key to use another one.') : l10n.t('in the key file (or stored here). Paste a key to use another one.'))}`);
     } else if (has) {
-      caption.innerHTML = `<span class="ai-key-state">${ICONS.check}<span>Stored</span></span>`;
-      caption.append(' in the system’s secure storage. Paste a new key to replace it.');
+      keyState(caption, l10n.t('Stored'));
+      caption.append(` ${l10n.t('in the system’s secure storage. Paste a new key to replace it.')}`);
     } else if (o.hint === false) {
       // The note above carries the key link.
     } else if (preset.keyUrl) {
@@ -626,7 +659,13 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     } else {
       caption.textContent = preset.keyHint;
     }
-    return sheetRow('API key', line, { forId: input.id, caption: caption.childNodes.length > 0 ? caption : undefined, className: 'ai-key-row' });
+    return sheetRow(l10n.t('API key'), line, { forId: input.id, caption: caption.childNodes.length > 0 ? caption : undefined, className: 'ai-key-row' });
+  }
+
+  /** The check and the state word ("Key found", "Stored") that start the key caption. */
+  function keyState(caption: HTMLElement, label: string): void {
+    caption.innerHTML = `<span class="ai-key-state">${ICONS.check}</span>`;
+    caption.querySelector('.ai-key-state')!.append(el('span', '', label));
   }
 
   async function clearKey(id: string): Promise<void> {
@@ -637,7 +676,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     const error = await deps.setKey(id, null);
     keyResults.set(id, error
       ? { level: 'error', text: error }
-      : { level: 'info', text: engine.apiKeyEnv ? `Key cleared. ${engine.apiKeyEnv} is used if it is set.` : engine.apiKeyFile ? 'Key cleared. The key file is used if it has a key.' : 'Key cleared.' });
+      : { level: 'info', text: engine.apiKeyEnv ? l10n.t('Key cleared. {0} is used if it is set.', engine.apiKeyEnv) : engine.apiKeyFile ? l10n.t('Key cleared. The key file is used if it has a key.') : l10n.t('Key cleared.') });
     deps.refresh(id, { form: true, head: true });
     deps.focusKey(`eng:${id}:key`);
   }
@@ -677,8 +716,8 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     if (engine.baseUrl) {show();}
     const body = el('div', 'ai-url');
     body.append(input, error);
-    const caption = where === 'express' ? 'The one thing that changes per machine. Usually ends in /v1.' : 'The server address. Cloud presets fill it in.';
-    return sheetRow('Base URL', body, { forId: input.id, caption });
+    const caption = where === 'express' ? l10n.t('The one thing that changes per machine. Usually ends in /v1.') : l10n.t('The server address. Cloud presets fill it in.');
+    return sheetRow(l10n.t('Base URL'), body, { forId: input.id, caption });
   }
 
   // ── Models picker ─────────────────────────────────────────────────────────
@@ -704,7 +743,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     }
     // Done stopped here: say why, as an error, on any engine.
     if (pickRequired.has(engine.id)) {
-      const line = note('error', `Pick at least one model before you choose Done. ${engineDisplayName(engine)} needs a default model to answer.`, 'ai-pick-note');
+      const line = note('error', l10n.t('Pick at least one model before you choose Done. {0} needs a default model to answer.', engineDisplayName(engine)), 'ai-pick-note');
       line.setAttribute('role', 'alert');
       return line;
     }
@@ -712,7 +751,9 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     const sizeOf = sizeTagFor(engine.id, preset);
     const facts = new Map((deps.statuses.get(engine.id)?.models ?? []).map((m) => [m.id, m]));
     const tagged = chat.some((m) => (sizeOf && sizeOf(m.id) !== undefined) || !!facts.get(m.id)?.sizeBytes || !!modelMoeFastHint(m.id, facts.get(m.id)?.moe, sizeOf?.(m.id)));
-    const text = `Pick a model to start with. No chat model is loaded in ${engineDisplayName(engine)}, so none was chosen for you${tagged ? '; the tags give size and speed hints' : ''}.`;
+    const text = tagged
+      ? l10n.t('Pick a model to start with. No chat model is loaded in {0}, so none was chosen for you; the tags give size and speed hints.', engineDisplayName(engine))
+      : l10n.t('Pick a model to start with. No chat model is loaded in {0}, so none was chosen for you.', engineDisplayName(engine));
     const line = note('info', text, 'ai-pick-note');
     line.setAttribute('role', 'status');
     return line;
@@ -734,7 +775,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
 
     // Head: label with a spinner while fetching, the count, Fetch models.
     const head = el('div', 'ai-picker-head');
-    const label = el('span', 'ai-picker-label', setup ? 'Model' : 'Models');
+    const label = el('span', 'ai-picker-label', setup ? l10n.t('Model') : l10n.t('Models'));
     label.id = labelId;
     if (st.running) {
       const spin = el('span', 'ai-spinner');
@@ -743,16 +784,16 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       box.setAttribute('aria-busy', 'true');
     }
     // Setup has no "N picked": one model is chosen, and Show all models carries the count.
-    const countLine = (e: AiEngineConfig) => (st.running ? 'Fetching…' : setup ? '' : modelCountLine(e));
+    const countLine = (e: AiEngineConfig) => (st.running ? l10n.t('Fetching…') : setup ? '' : modelCountLine(e));
     const count = el('span', 'ai-models-count', countLine(engine));
     head.append(label, count);
     if (ai.discoverModels && !(setup && keyless)) {
       // "Fetch models" the first time; once there is a list, it refreshes it.
-      const fetchBtn = button('ai-link-btn', engine.models.length > 0 ? 'Refresh models' : 'Fetch models', { html: ICONS.refresh, fk: `eng:${id}:fetch` });
+      const fetchBtn = button('ai-link-btn', engine.models.length > 0 ? l10n.t('Refresh models') : l10n.t('Fetch models'), { html: ICONS.refresh, fk: `eng:${id}:fetch` });
       const urlBad = !isHostEngineKind(engine.kind) && !!baseUrlProblem(engine.baseUrl);
       if (st.running) {fetchBtn.setAttribute('aria-disabled', 'true');}
       fetchBtn.disabled = engine.discovery === 'manual' || urlBad;
-      if (engine.discovery === 'manual') {fetchBtn.title = 'The model list is manual for this engine (see Advanced).';}
+      if (engine.discovery === 'manual') {fetchBtn.title = l10n.t('The model list is manual for this engine (see Advanced).');}
       fetchBtn.addEventListener('click', () => {
         if (!st.running) {trigger(id, 'manual');}
       });
@@ -794,8 +835,8 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       input.setAttribute('aria-expanded', 'true');
       input.setAttribute('aria-controls', listId);
       input.setAttribute('aria-autocomplete', 'list');
-      input.setAttribute('aria-label', engine.models.length > 0 ? `Filter models of ${engineDisplayName(engine)}, or type a model id to add it` : `Type a model id for ${engineDisplayName(engine)}`);
-      input.placeholder = engine.models.length > FILTER_THRESHOLD ? `Search ${listed} models, or type an id` : 'Type a model id, then Enter';
+      input.setAttribute('aria-label', engine.models.length > 0 ? l10n.t('Filter models of {0}, or type a model id to add it', engineDisplayName(engine)) : l10n.t('Type a model id for {0}', engineDisplayName(engine)));
+      input.placeholder = engine.models.length > FILTER_THRESHOLD ? l10n.t('Search {0} models, or type an id', listed) : l10n.t('Type a model id, then Enter');
       input.value = pickerFilter.get(id) ?? '';
       field.append(icon, input);
       box.append(field);
@@ -862,10 +903,10 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
         list.append(g);
       };
       if (sized) {
-        for (const g of SIZE_GROUPS) {group(g.title, bySize(g.tag));}
+        for (const g of SIZE_GROUPS) {group(l10n.lookup(g.title), bySize(g.tag));}
       } else if (popular.length > 0) {
-        group('Popular', popular);
-        group('All models', rest);
+        group(l10n.t('Popular'), popular);
+        group(l10n.t('All models'), rest);
       } else {
         for (const o of rest) {list.append(optionNode(o, index++));}
       }
@@ -873,12 +914,12 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
         const empty = el('li', 'ai-listbox-empty');
         empty.setAttribute('role', 'presentation');
         empty.textContent = filter.trim()
-          ? `No model matches “${filter.trim()}”. Press Enter to add it by id.`
+          ? l10n.t('No model matches “{0}”. Press Enter to add it by id.', filter.trim())
           : st.running
-            ? 'Fetching models…'
+            ? l10n.t('Fetching models…')
             : keyless
-              ? 'Paste your key and the models appear here.'
-              : setup ? 'No models yet. Fetch them from the server.' : 'No models yet. Fetch them from the server, or type an id.';
+              ? l10n.t('Paste your key and the models appear here.')
+              : setup ? l10n.t('No models yet. Fetch them from the server.') : l10n.t('No models yet. Fetch them from the server, or type an id.');
         list.append(empty);
       }
       setActive(Math.min(active, options.length - 1));
@@ -908,19 +949,19 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       li.append(check, names);
       const tags = el('span', 'ai-option-tags');
       if (o.loaded) {
-        const t = el('span', 'ai-tag ai-tag--loaded', 'loaded');
-        t.title = 'Loaded in memory on the server right now.';
+        const t = el('span', 'ai-tag ai-tag--loaded', l10n.t('loaded'));
+        t.title = l10n.t('Loaded in memory on the server right now.');
         tags.append(t);
       }
       if (o.missing) {
-        const t = el('span', 'ai-tag ai-tag--missing', 'not listed');
-        t.title = 'The last fetch did not list this model. It is kept, but never routed.';
+        const t = el('span', 'ai-tag ai-tag--missing', l10n.t('not listed'));
+        t.title = l10n.t('The last fetch did not list this model. It is kept, but never routed.');
         tags.append(t);
       }
-      if (o.manual) {tags.append(el('span', 'ai-tag', 'typed in'));}
+      if (o.manual) {tags.append(el('span', 'ai-tag', l10n.t('typed in')));}
       if (unusable) {
-        const t = el('span', 'ai-tag ai-tag--unusable', o.usable ? 'not for chat' : 'not a chat model');
-        t.title = o.usable ? 'An embeddings model: it cannot be the model this engine answers with.' : 'This model cannot answer (a converter or a draft model for another model), so it cannot be picked.';
+        const t = el('span', 'ai-tag ai-tag--unusable', o.usable ? l10n.t('not for chat') : l10n.t('not a chat model'));
+        t.title = o.usable ? l10n.t('An embeddings model: it cannot be the model this engine answers with.') : l10n.t('This model cannot answer (a converter or a draft model for another model), so it cannot be picked.');
         tags.append(t);
       }
       // Local rows: how fast (a mixture of experts that fits here) and how big, when known. Hints only; they never pick.
@@ -928,20 +969,20 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       const size = sizeOf?.(o.id);
       const moe = preset.family === 'local' ? modelMoeFastHint(o.id, facts?.moe, size) : null;
       if (moe) {
-        const t = el('span', 'ai-tag ai-tag--moe', 'MoE · fast');
+        const t = el('span', 'ai-tag ai-tag--moe', l10n.t('MoE · fast'));
         t.title = moe.activeBillions !== null
-          ? `A mixture of experts: about ${moe.activeBillions}B parameters work per token, so it runs much faster than its size suggests.`
-          : 'A mixture of experts: only part of it works per token, so it runs much faster than its size suggests.';
+          ? l10n.t('A mixture of experts: about {0}B parameters work per token, so it runs much faster than its size suggests.', moe.activeBillions)
+          : l10n.t('A mixture of experts: only part of it works per token, so it runs much faster than its size suggests.');
         tags.append(t);
       }
       if (facts?.sizeBytes) {
         const t = el('span', 'ai-tag ai-tag--bytes', formatModelSize(facts.sizeBytes));
-        t.title = 'Its size, as the server reports it.';
+        t.title = l10n.t('Its size, as the server reports it.');
         tags.append(t);
       }
       if (size) {
-        const t = el('span', `ai-tag ai-tag--size ai-tag--${size.replace(' ', '-')}`, size);
-        t.title = SIZE_TITLES[size];
+        const t = el('span', `ai-tag ai-tag--size ai-tag--${size.replace(' ', '-')}`, sizeTagLabel(size));
+        t.title = l10n.lookup(SIZE_TITLES[size]);
         tags.append(t);
       }
       if (tags.childElementCount > 0) {li.append(tags);}
@@ -958,7 +999,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     function pick(modelId: string): void {
       const o = options.find((x) => x.id === modelId);
       if (o && !(setup ? o.chat : o.usable)) {
-        deps.announce(`${o.name} is not a chat model, so it cannot be picked.`);
+        deps.announce(l10n.t('{0} is not a chat model, so it cannot be picked.', o.name));
         return;
       }
       if (setup) {choose(modelId);} else {toggle(modelId);}
@@ -969,7 +1010,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       if (!model || chosen() === modelId) {return;}
       deps.setDraft(chooseSetupModel(deps.getDraft(), id, modelId, formPicked.get(id)), { head: true, list: true, routing: true });
       formPicked.set(id, modelId);
-      deps.announce(`${modelDisplayName(model)} chosen.`);
+      deps.announce(l10n.t('{0} chosen.', modelDisplayName(model)));
       refreshAfterPick();
     }
 
@@ -979,7 +1020,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       if (!current || !model) {return;}
       const enabled = !model.enabled;
       deps.setDraft(setModelPicked(deps.getDraft(), id, modelId, enabled), { head: true, routing: true });
-      deps.announce(`${modelDisplayName(model)} ${enabled ? 'picked' : 'removed'}.`);
+      deps.announce(enabled ? l10n.t('{0} picked.', modelDisplayName(model)) : l10n.t('{0} removed.', modelDisplayName(model)));
       refreshAfterPick();
     }
 
@@ -1026,7 +1067,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       pickerFilter.delete(id);
       // Keep the field after a typed id, even on a short list, so the next one can follow.
       typeOpen.add(id);
-      deps.announce(`Added ${r.model.id}.`);
+      deps.announce(l10n.t('Added {0}.', r.model.id));
       deps.refresh(id, { form: true });
       deps.focusKey(`eng:${id}:pick`);
     }
@@ -1079,7 +1120,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
 
     // The rest of a cloud provider's list, in setup.
     if (setup && popularIds.length > 0 && (collapsed || showAll.has(id))) {
-      const more = button('ai-link-btn ai-show-all', collapsed ? `Show all models (${listed})` : 'Show popular only', { fk: `eng:${id}:show-all` });
+      const more = button('ai-link-btn ai-show-all', collapsed ? l10n.t('Show all models ({0})', listed) : l10n.t('Show popular only'), { fk: `eng:${id}:show-all` });
       more.setAttribute('aria-expanded', String(!collapsed));
       more.setAttribute('aria-controls', listId);
       more.addEventListener('click', () => {
@@ -1095,7 +1136,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
 
     // Small lists hide the field; typing an id is one click away (in setup, once the whole list shows).
     if (!input && (!setup || (!collapsed && engine.models.length > 0))) {
-      const typeBtn = button('ai-link-btn ai-type-btn', 'Type a model id…', { fk: `eng:${id}:type-open` });
+      const typeBtn = button('ai-link-btn ai-type-btn', l10n.t('Type a model id…'), { fk: `eng:${id}:type-open` });
       typeBtn.addEventListener('click', () => {
         typeOpen.add(id);
         deps.refresh(id, { form: true });
@@ -1111,7 +1152,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       line.setAttribute('role', 'status');
       line.append(note(problem.kind === 'empty' ? 'info' : 'error', problem.text));
       if (problem.retry && ai.discoverModels) {
-        const retry = button('ai-link-btn', 'Retry', { fk: `eng:${id}:retry` });
+        const retry = button('ai-link-btn', l10n.t('Retry'), { fk: `eng:${id}:retry` });
         retry.addEventListener('click', () => {
           // Retry re-runs the same trigger (a key fetch stores the field first, as before).
           void runFetch(id, st.lastEvent ?? 'retry');
@@ -1140,7 +1181,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     select.id = nextId('ai-default');
     select.dataset.fk = `eng:${id}:default-model`;
     if (enabled.length === 0) {
-      const o = el('option', '', 'Pick a model above');
+      const o = el('option', '', l10n.t('Pick a model above'));
       o.value = '';
       select.append(o);
       select.disabled = true;
@@ -1155,7 +1196,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     select.addEventListener('change', () => {
       deps.setDraft(setEngineDefaultModel(deps.getDraft(), id, select.value), { head: true, list: true, routing: true });
       const model = getEngine(id)?.models.find((m) => m.id === select.value);
-      if (model) {deps.announce(`Default model: ${modelDisplayName(model)}.`);}
+      if (model) {deps.announce(l10n.t('Default model: {0}.', modelDisplayName(model)));}
     });
     line.append(select);
 
@@ -1164,18 +1205,18 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     const thinking = model ? buildThinkingSelect(engine, model, 'express') : null;
     if (thinking) {
       const wrap = el('label', 'ai-thinking');
-      wrap.append(el('span', 'ai-thinking-label', 'Thinking'), thinking);
+      wrap.append(el('span', 'ai-thinking-label', l10n.t('Thinking')), thinking);
       line.append(wrap);
     }
     const isDefaultEngine = draft.routing.default?.engineId === id;
     const caption = enabled.length === 0
-      ? 'Pick at least one model to use this engine.'
+      ? l10n.t('Pick at least one model to use this engine.')
       : isDefaultEngine
-        ? 'Serves every task without its own route.'
+        ? l10n.t('Serves every task without its own route.')
         : draft.routing.default
-          ? 'Used when this engine is picked for a task, or made the default (the star).'
-          : 'Becomes the default route once you pick it.';
-    return sheetRow('Default model', line, { forId: select.id, caption, className: 'ai-default-row' });
+          ? l10n.t('Used when this engine is picked for a task, or made the default (the star).')
+          : l10n.t('Becomes the default route once you pick it.');
+    return sheetRow(l10n.t('Default model'), line, { forId: select.id, caption, className: 'ai-default-row' });
   }
 
   function buildThinkingSelect(engine: AiEngineConfig, model: AiModelConfig, where: 'express' | 'table'): HTMLSelectElement | null {
@@ -1184,9 +1225,9 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     const id = engine.id;
     const select = el('select', `settings-input ${where === 'table' ? 'settings-input--small ' : ''}ai-thinking-select`);
     select.dataset.fk = where === 'express' ? `eng:${id}:thinking` : `model:${id}:${model.id}:thinking`;
-    select.setAttribute('aria-label', `Thinking for ${modelDisplayName(model)}`);
-    select.title = 'How hard the model thinks before it answers. Default sends nothing (the model decides).';
-    const dflt = el('option', '', 'Default');
+    select.setAttribute('aria-label', l10n.t('Thinking for {0}', modelDisplayName(model)));
+    select.title = l10n.t('How hard the model thinks before it answers. Default sends nothing (the model decides).');
+    const dflt = el('option', '', l10n.t('Default'));
     dflt.value = '';
     select.append(dflt);
     for (const c of choices) {
@@ -1208,12 +1249,12 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
 
   function buildEnabled(engine: AiEngineConfig): HTMLElement {
     const id = engine.id;
-    const toggle = switchInput(engine.enabled, `Enable ${engineDisplayName(engine)}`, `eng:${id}:enabled`);
+    const toggle = switchInput(engine.enabled, l10n.t('Enable {0}', engineDisplayName(engine)), `eng:${id}:enabled`);
     toggle.id = nextId('ai-enabled');
     toggle.addEventListener('change', () => updateEngine(id, { enabled: toggle.checked }, { list: true, routing: true }));
     const line = el('div', 'ai-enabled-line');
-    line.append(toggle, el('span', 'ai-caption', 'Engines that are off are never routed.'));
-    return sheetRow('Enabled', line, { forId: toggle.id });
+    line.append(toggle, el('span', 'ai-caption', l10n.t('Engines that are off are never routed.')));
+    return sheetRow(l10n.t('Enabled'), line, { forId: toggle.id });
   }
 
   // ── Test connection ───────────────────────────────────────────────────────
@@ -1223,13 +1264,13 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     const row = el('div', 'ai-form-actions');
     if (ai.testEngine) {
       const busy = testing.has(id);
-      const test = button('settings-btn settings-btn--secondary', busy ? 'Testing…' : 'Test connection', { fk: `eng:${id}:test` });
+      const test = button('settings-btn settings-btn--secondary', busy ? l10n.t('Testing…') : l10n.t('Test connection'), { fk: `eng:${id}:test` });
       // Busy buttons stay focusable (aria-disabled) so the keyboard is not dropped mid-probe.
       if (busy) {test.setAttribute('aria-disabled', 'true');}
       test.disabled = !isHostEngineKind(engine.kind) && !!baseUrlProblem(engine.baseUrl);
       test.addEventListener('click', () => { void runTest(id); });
       row.append(test);
-      if (deps.savesFirst(id)) {row.append(el('span', 'ai-caption', 'Testing saves this engine first, so the app can reach it.'));}
+      if (deps.savesFirst(id)) {row.append(el('span', 'ai-caption', l10n.t('Testing saves this engine first, so the app can reach it.')));}
     }
     const result = results.get(id);
     if (result) {row.append(note(result.level, result.text, 'ai-result'));}
@@ -1242,7 +1283,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     const id = engine.id;
     const open = advancedOpen.has(id);
     const panelId = `ai-advanced-${id}`;
-    const toggle = button('ai-disclosure', 'Advanced', { html: ICONS.chevron, fk: `eng:${id}:advanced` });
+    const toggle = button('ai-disclosure', l10n.t('Advanced'), { html: ICONS.chevron, fk: `eng:${id}:advanced` });
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-controls', panelId);
     toggle.addEventListener('click', () => {
@@ -1283,7 +1324,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     // Host kinds (`vscode-lm`) are added from their card, never picked here.
     for (const kind of AI_ENGINE_KINDS) {
       if (isHostEngineKind(kind) && kind !== engine.kind) {continue;}
-      const o = el('option', '', AI_ENGINE_KIND_LABELS[kind]);
+      const o = el('option', '', l10n.lookup(AI_ENGINE_KIND_LABELS[kind]));
       o.value = kind;
       select.append(o);
     }
@@ -1294,7 +1335,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     }
     select.value = engine.kind;
     select.addEventListener('change', () => updateEngine(id, { kind: select.value as AiEngineConfig['kind'] }, { form: true, head: true, routing: true }));
-    return sheetRow('Kind', select, { forId: select.id, caption: 'How MikeDown talks to the server.' });
+    return sheetRow(l10n.t('Kind'), select, { forId: select.id, caption: l10n.t('How MikeDown talks to the server.') });
   }
 
   function buildLocality(engine: AiEngineConfig): HTMLElement {
@@ -1306,20 +1347,20 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     autoOption.value = 'auto';
     select.append(autoOption);
     for (const [value, label] of Object.entries(LOCALITY_LABELS)) {
-      const o = el('option', '', label);
+      const o = el('option', '', l10n.lookup(label));
       o.value = value;
       select.append(o);
     }
     select.value = engine.locality;
     const info = engineLocalityInfo(engine, deps.getDraft().localNetworks);
-    autoOption.textContent = `Auto (detected: ${info.detected})`;
+    autoOption.textContent = info.detected === 'local' ? l10n.t('Auto (detected: local)') : l10n.t('Auto (detected: cloud)');
     const body = el('div', 'ai-locality');
     body.append(select);
     if (info.mismatch) {
-      body.append(note('warning', info.locality === 'cloud' ? 'Pinned to cloud, but the address looks local.' : 'Pinned to local, but the address looks like a cloud server. Text sent to it leaves this network.', 'ai-locality-note'));
+      body.append(note('warning', info.locality === 'cloud' ? l10n.t('Pinned to cloud, but the address looks local.') : l10n.t('Pinned to local, but the address looks like a cloud server. Text sent to it leaves this network.'), 'ai-locality-note'));
     }
     select.addEventListener('change', () => updateEngine(id, { locality: select.value as AiLocalitySetting }, { form: true, head: true, routing: true }));
-    return sheetRow('Locality', body, { forId: select.id, caption: 'Auto decides from the address. Cloud engines need Allow cloud.' });
+    return sheetRow(l10n.t('Locality'), body, { forId: select.id, caption: l10n.t('Auto decides from the address. Cloud engines need Allow cloud.') });
   }
 
   function buildKeyEnv(engine: AiEngineConfig): HTMLElement {
@@ -1340,12 +1381,12 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       if (v) {next.apiKeyEnv = v;} else {delete next.apiKeyEnv;}
       replaceEngine(next, { head: true });
     });
-    return sheetRow('Key from variable', input, {
+    return sheetRow(l10n.t('Key from variable'), input, {
       forId: input.id,
       // Desktop opened from the Dock has no shell environment (F10).
       caption: ai.shellEnv === false
-        ? 'This app does not read shell variables when opened from the Dock; use the key file or paste the key.'
-        : 'Used when no key is stored, for example OMLX_API_KEY. Apps opened from the Dock or Start menu may not see variables set in a shell profile.',
+        ? l10n.t('This app does not read shell variables when opened from the Dock; use the key file or paste the key.')
+        : l10n.t('Used when no key is stored, for example OMLX_API_KEY. Apps opened from the Dock or Start menu may not see variables set in a shell profile.'),
     });
   }
 
@@ -1366,8 +1407,8 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     json.value = engine.apiKeyFile?.jsonPath ?? '';
     path.dataset.fk = `eng:${id}:keyfile-path`;
     json.dataset.fk = `eng:${id}:keyfile-json`;
-    path.setAttribute('aria-label', `Key file path for ${engineDisplayName(engine)}`);
-    json.setAttribute('aria-label', `Key file JSON path for ${engineDisplayName(engine)}`);
+    path.setAttribute('aria-label', l10n.t('Key file path for {0}', engineDisplayName(engine)));
+    json.setAttribute('aria-label', l10n.t('Key file JSON path for {0}', engineDisplayName(engine)));
     const save = () => {
       const current = getEngine(id);
       if (!current) {return;}
@@ -1381,9 +1422,9 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     path.addEventListener('input', save);
     json.addEventListener('input', save);
     line.append(path, json);
-    return sheetRow('Key file', line, {
+    return sheetRow(l10n.t('Key file'), line, {
       forId: path.id,
-      caption: 'Used when no key is stored and the variable is unset: a JSON file in your home folder and the dotted path to the key inside it. Works for apps opened from the Dock or Start menu.',
+      caption: l10n.t('Used when no key is stored and the variable is unset: a JSON file in your home folder and the dotted path to the key inside it. Works for apps opened from the Dock or Start menu.'),
     });
   }
 
@@ -1392,14 +1433,14 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     const select = el('select', 'settings-input');
     select.id = nextId('ai-discovery');
     select.dataset.fk = `eng:${id}:discovery`;
-    for (const [value, label] of [['auto', 'Ask the server'], ['manual', 'Manual only']] as const) {
+    for (const [value, label] of [['auto', l10n.t('Ask the server')], ['manual', l10n.t('Manual only')]] as const) {
       const o = el('option', '', label);
       o.value = value;
       select.append(o);
     }
     select.value = engine.discovery;
     select.addEventListener('change', () => updateEngine(id, { discovery: select.value as 'auto' | 'manual' }, { form: true }));
-    return sheetRow('Model list', select, { forId: select.id, caption: 'Ask the server which models it has (merged with any you add), or keep only the models you add by hand.' });
+    return sheetRow(l10n.t('Model list'), select, { forId: select.id, caption: l10n.t('Ask the server which models it has (merged with any you add), or keep only the models you add by hand.') });
   }
 
   // ── Full models table (M3, under Advanced) ────────────────────────────────
@@ -1409,20 +1450,20 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     const box = el('div', 'ai-models');
     const head = el('div', 'ai-models-head');
     const missing = engine.models.filter((m) => m.missing).length;
-    head.append(el('span', 'settings-label', 'All models'));
+    head.append(el('span', 'settings-label', l10n.t('All models')));
     head.append(el('span', 'ai-models-count', engine.models.length === 0
-      ? 'none yet'
-      : `${engine.models.length}${missing ? `, ${missing} not listed` : ''}`));
+      ? l10n.t('none yet')
+      : missing ? l10n.t('{0}, {1} not listed', engine.models.length, missing) : String(engine.models.length)));
     box.append(head);
 
     if (engine.models.length === 0) {
       box.append(el('div', 'ai-models-empty', engine.discovery === 'auto' && ai.discoverModels
-        ? 'Fetch models to list what the server offers, or add one by id.'
-        : 'Add the models this engine serves by id.'));
+        ? l10n.t('Fetch models to list what the server offers, or add one by id.')
+        : l10n.t('Add the models this engine serves by id.')));
     } else {
       const list = el('div', 'ai-model-list');
       list.setAttribute('role', 'list');
-      list.setAttribute('aria-label', `Models of ${engineDisplayName(engine)}`);
+      list.setAttribute('aria-label', l10n.t('Models of {0}', engineDisplayName(engine)));
       const loaded = new Map((deps.statuses.get(id)?.models ?? []).map((m) => [m.id, m.loaded]));
       for (const model of engine.models) {list.append(buildModelItem(engine, model, loaded.get(model.id)));}
       box.append(list);
@@ -1431,11 +1472,11 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     const add = el('div', 'ai-model-add');
     const addInput = el('input', 'settings-input settings-input--small settings-input--grow ai-mono');
     addInput.type = 'text';
-    addInput.placeholder = 'Model id, such as qwen3-coder-30b';
+    addInput.placeholder = l10n.t('Model id, such as qwen3-coder-30b');
     addInput.spellcheck = false;
-    addInput.setAttribute('aria-label', `Add a model to ${engineDisplayName(engine)} by id`);
+    addInput.setAttribute('aria-label', l10n.t('Add a model to {0} by id', engineDisplayName(engine)));
     addInput.dataset.fk = `eng:${id}:add-model`;
-    const addBtn = button('settings-btn', 'Add model', { html: ICONS.plus, fk: `eng:${id}:add-model-btn` });
+    const addBtn = button('settings-btn', l10n.t('Add model'), { html: ICONS.plus, fk: `eng:${id}:add-model-btn` });
     const addError = el('div', 'ai-field-error');
     addError.id = nextId('ai-add-model-error');
     addInput.setAttribute('aria-describedby', addError.id);
@@ -1450,7 +1491,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
         return;
       }
       replaceEngine(r.engine, { form: true, routing: true });
-      deps.announce(`Added ${r.model.id}.`);
+      deps.announce(l10n.t('Added {0}.', r.model.id));
       deps.focusKey(`eng:${id}:add-model`);
     };
     addBtn.addEventListener('click', doAdd);
@@ -1475,11 +1516,11 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     enabled.type = 'checkbox';
     enabled.checked = model.enabled;
     enabled.dataset.fk = mfk('enabled');
-    enabled.setAttribute('aria-label', `Use ${shown}`);
+    enabled.setAttribute('aria-label', l10n.t('Use {0}', shown));
     // A model that can neither chat nor embed (a converter, an MTP drafter) cannot be used; one already on can still be turned off.
     if (!model.capabilities.chat && !model.capabilities.embed && !model.enabled) {
       enabled.disabled = true;
-      enabled.title = 'Not a chat model: it cannot be picked.';
+      enabled.title = l10n.t('Not a chat model: it cannot be picked.');
     }
     enabled.addEventListener('change', () => {
       deps.setDraft(setModelPicked(deps.getDraft(), engineId, model.id, enabled.checked), { form: true, head: true, routing: true });
@@ -1492,7 +1533,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     label.placeholder = model.id;
     label.spellcheck = false;
     label.dataset.fk = mfk('label');
-    label.setAttribute('aria-label', `Display name for ${model.id}`);
+    label.setAttribute('aria-label', l10n.t('Display name for {0}', model.id));
     label.addEventListener('input', () => updateModel(engineId, model.id, (m) => {
       const next = { ...m };
       if (label.value.trim()) {next.label = label.value;} else {delete next.label;}
@@ -1503,16 +1544,16 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
 
     const tags = el('div', 'ai-model-tags');
     if (loaded) {
-      const t = el('span', 'ai-tag ai-tag--loaded', 'loaded');
-      t.title = 'Loaded in memory on the server right now.';
+      const t = el('span', 'ai-tag ai-tag--loaded', l10n.t('loaded'));
+      t.title = l10n.t('Loaded in memory on the server right now.');
       tags.append(t);
     }
     if (model.missing) {
-      const t = el('span', 'ai-tag ai-tag--missing', 'not listed');
-      t.title = 'The last discovery did not list this model. It is kept, but never routed.';
+      const t = el('span', 'ai-tag ai-tag--missing', l10n.t('not listed'));
+      t.title = l10n.t('The last discovery did not list this model. It is kept, but never routed.');
       tags.append(t);
     }
-    if (model.manual) {tags.append(el('span', 'ai-tag', 'added by hand'));}
+    if (model.manual) {tags.append(el('span', 'ai-tag', l10n.t('added by hand')));}
 
     const ctxWrap = el('label', 'ai-model-context');
     const ctxInput = el('input', 'settings-input settings-input--small ai-context-input');
@@ -1521,8 +1562,8 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     ctxInput.value = model.capabilities.contextTokens !== null ? String(model.capabilities.contextTokens) : '';
     ctxInput.placeholder = formatTokens(null);
     ctxInput.dataset.fk = mfk('context');
-    ctxInput.setAttribute('aria-label', `Context window of ${shown}, in tokens`);
-    ctxInput.title = `Context window in tokens (${formatTokens(model.capabilities.contextTokens)}). Blank means unknown.`;
+    ctxInput.setAttribute('aria-label', l10n.t('Context window of {0}, in tokens', shown));
+    ctxInput.title = l10n.t('Context window in tokens ({0}). Blank means unknown.', formatTokens(model.capabilities.contextTokens));
     ctxInput.addEventListener('change', () => {
       const r = parseContextTokens(ctxInput.value);
       if (!r.ok) {
@@ -1534,7 +1575,7 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       ctxInput.removeAttribute('aria-invalid');
       updateModel(engineId, model.id, (m) => setModelContextTokens(m, r.value), { form: true, routing: true });
     });
-    ctxWrap.append(ctxInput, el('span', 'ai-context-unit', 'ctx'));
+    ctxWrap.append(ctxInput, el('span', 'ai-context-unit', l10n.t('ctx')));
 
     const hasOverrides = !!model.requestOverrides && Object.keys(model.requestOverrides).length > 0;
     const ovKey = `${engineId}\u0000${model.id}`;
@@ -1542,8 +1583,8 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     const overridesId = nextId('ai-overrides');
     const ovBtn = button(`ai-icon-btn ai-overrides-btn${hasOverrides ? ' has-value' : ''}`, '', {
       html: '<span aria-hidden="true">{ }</span>',
-      ariaLabel: `Request overrides for ${shown}`,
-      title: hasOverrides ? 'Request overrides (set)' : 'Request overrides',
+      ariaLabel: l10n.t('Request overrides for {0}', shown),
+      title: hasOverrides ? l10n.t('Request overrides (set)') : l10n.t('Request overrides'),
       fk: mfk('overrides'),
     });
     ovBtn.setAttribute('aria-expanded', String(ovOpen));
@@ -1559,14 +1600,14 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     if (thinking) {right.append(thinking);}
     right.append(ctxWrap, ovBtn);
     if (model.manual || model.missing) {
-      const remove = button('ai-icon-btn ai-model-remove', '', { html: ICONS.close, ariaLabel: `Remove ${shown}`, title: 'Remove model', fk: mfk('remove') });
+      const remove = button('ai-icon-btn ai-model-remove', '', { html: ICONS.close, ariaLabel: l10n.t('Remove {0}', shown), title: l10n.t('Remove model'), fk: mfk('remove') });
       remove.addEventListener('click', () => {
         const current = getEngine(engineId);
         if (!current) {return;}
         const index = current.models.findIndex((m) => m.id === model.id);
         const draft = removeRoutesTo(deps.getDraft(), engineId, model.id);
         deps.setDraft(withEngine(draft, { ...current, models: current.models.filter((m) => m.id !== model.id) }), { form: true, head: true, routing: true });
-        deps.announce(`Removed ${shown}.`);
+        deps.announce(l10n.t('Removed {0}.', shown));
         const rest = getEngine(engineId)?.models ?? [];
         const next = rest[Math.min(index, rest.length - 1)];
         deps.focusKey(next ? `model:${engineId}:${next.id}:enabled` : `eng:${engineId}:add-model`);
@@ -1578,21 +1619,22 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
     // Capability chips. Toggling one makes the row a user edit.
     const chips = el('div', 'ai-chips');
     chips.setAttribute('role', 'group');
-    chips.setAttribute('aria-label', `Capabilities of ${shown}`);
+    chips.setAttribute('aria-label', l10n.t('Capabilities of {0}', shown));
     for (const chip of AI_CAPABILITY_CHIPS) {
       const on = model.capabilities[chip.flag];
-      const b = button(`ai-chip${on ? ' is-on' : ''}`, chip.label, { title: `${chip.title}. Click to ${on ? 'turn off' : 'turn on'}.`, fk: mfk(`chip-${chip.flag}`) });
+      const chipTitle = l10n.lookup(chip.title);
+      const b = button(`ai-chip${on ? ' is-on' : ''}`, chip.label, { title: on ? l10n.t('{0}. Click to turn off.', chipTitle) : l10n.t('{0}. Click to turn on.', chipTitle), fk: mfk(`chip-${chip.flag}`) });
       b.setAttribute('aria-pressed', String(on));
-      b.setAttribute('aria-label', `${chip.label}: ${chip.title}`);
+      b.setAttribute('aria-label', `${chip.label}: ${chipTitle}`);
       b.addEventListener('click', () => updateModel(engineId, model.id, (m) => toggleModelCapability(m, chip.flag), { form: true, routing: true }));
       chips.append(b);
     }
-    const source = el('span', `ai-source ai-source--${model.capabilitiesSource}`, model.capabilitiesSource === 'user' ? 'edited' : model.capabilitiesSource === 'endpoint' ? 'from server' : 'guessed');
+    const source = el('span', `ai-source ai-source--${model.capabilitiesSource}`, model.capabilitiesSource === 'user' ? l10n.t('edited') : model.capabilitiesSource === 'endpoint' ? l10n.t('from server') : l10n.t('guessed'));
     source.title = model.capabilitiesSource === 'user'
-      ? 'You edited these; discovery leaves them alone.'
+      ? l10n.t('You edited these; discovery leaves them alone.')
       : model.capabilitiesSource === 'endpoint'
-        ? 'Reported by the server; refreshed on discovery.'
-        : 'Guessed from the model id; refreshed on discovery.';
+        ? l10n.t('Reported by the server; refreshed on discovery.')
+        : l10n.t('Guessed from the model id; refreshed on discovery.');
     chips.append(source);
     item.append(top, chips);
 
@@ -1606,12 +1648,12 @@ export function createEngineFormController(deps: EngineFormDeps): EngineFormCont
       area.placeholder = '{ "reasoning_effort": "low" }';
       const pending = overrideErrors.get(ovKey);
       area.value = pending ? pending.text : formatRequestOverrides(model.requestOverrides);
-      const help = el('div', 'settings-desc', 'JSON merged into every request body for this model, last, so it wins. The Thinking menu writes its fields here too.');
+      const help = el('div', 'settings-desc', l10n.t('JSON merged into every request body for this model, last, so it wins. The Thinking menu writes its fields here too.'));
       const err = el('div', 'ai-field-error');
       err.id = nextId('ai-overrides-error');
       err.setAttribute('aria-live', 'polite');
       area.setAttribute('aria-describedby', err.id);
-      area.setAttribute('aria-label', `Request overrides for ${shown}, as JSON`);
+      area.setAttribute('aria-label', l10n.t('Request overrides for {0}, as JSON', shown));
       if (pending) {
         err.textContent = pending.error;
         area.setAttribute('aria-invalid', 'true');

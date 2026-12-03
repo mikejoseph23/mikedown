@@ -21,6 +21,7 @@ import { serializeAiSettings, toAiError } from './ai';
 import type { AiEngineConfig, AiEngineStatus, AiKeySource, AiSettings, AiSettingsPatch, MikeDownAiHost } from './ai';
 import type { AiHostTier } from './ai-settings-model';
 import { aiHostTier, changedAiPatch, cloneAiSettings, connectionDiffers, removeEngine, withEngine } from './ai-settings-model';
+import * as l10n from './shared/l10n';
 
 export interface AiSettingsSessionOptions {
   ai: MikeDownAiHost;
@@ -129,14 +130,16 @@ export function createAiSettingsSession(
     },
 
     async setKey(id, value) {
-      if (!getEngine(id) || !ai.setSecret) {return 'This app cannot store keys.';}
+      if (!getEngine(id) || !ai.setSecret) {return l10n.t('This app cannot store keys.');}
       try {
         await ai.setSecret(id, value);
         keyOverride.set(id, value !== null);
         if (value !== null) {keysStored.add(id);} else {keysStored.delete(id);}
         return null;
       } catch (err) {
-        return `The key could not be ${value !== null ? 'stored' : 'cleared'}: ${toAiError(err).message}`;
+        return value !== null
+          ? l10n.t('The key could not be stored: {0}', toAiError(err).message)
+          : l10n.t('The key could not be cleared: {0}', toAiError(err).message);
       }
     },
 
