@@ -31,11 +31,13 @@
  * Those relative links are the only links Insert adds.
  */
 
+import * as l10n from '../../shared/l10n';
 import type { AiDocsSection } from '../types';
 import type { AiDocsNumberedSection } from './budget';
 import { docsIdRoot } from './index';
 
-export const NO_SOURCES_CITED = 'No sources cited';
+/** Shown under an answer that cites nothing. Tagged with `l10n.mark`: show it with `l10n.lookup`. */
+export const NO_SOURCES_CITED = l10n.mark('No sources cited');
 export const ANSWERED_WITHOUT_SOURCES = 'answered without sources';
 
 // ── Code-aware masking ──────────────────────────────────────────────────────

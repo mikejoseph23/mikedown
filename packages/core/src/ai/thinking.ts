@@ -32,6 +32,7 @@
  * (`resolveThinkingLevel`).
  */
 
+import * as l10n from '../shared/l10n';
 import { isOpenAiReasoningModel } from './capabilityHeuristics';
 
 export type AiThinkingLevel = 'off' | 'low' | 'medium' | 'high';
@@ -49,23 +50,23 @@ export interface AiThinkingOptions {
 type Json = Record<string, unknown>;
 
 const TIERS: readonly AiThinkingLevel[] = ['low', 'medium', 'high'];
-const LABELS: Record<AiThinkingLevel, string> = { off: 'Off', low: 'Low', medium: 'Medium', high: 'High' };
+const LABELS: Record<AiThinkingLevel, string> = { off: l10n.mark('Off'), low: l10n.mark('Low'), medium: l10n.mark('Medium'), high: l10n.mark('High') };
 
 function isObject(v: unknown): v is Json {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
-/** The levels a kind can express, in order. Empty means no known mapping: hide the control. */
+/** The levels a kind can express, in order, with translated labels. Empty means no known mapping: hide the control. */
 export function thinkingChoices(kind: string): AiThinkingChoice[] {
   switch (kind) {
     case 'openai':
     case 'openai-compatible':
     case 'ollama':
-      return (['off', ...TIERS] as AiThinkingLevel[]).map((level) => ({ level, label: LABELS[level] }));
+      return (['off', ...TIERS] as AiThinkingLevel[]).map((level) => ({ level, label: l10n.lookup(LABELS[level]) }));
     case 'lmstudio':
-      return [{ level: 'off', label: 'Off' }, { level: 'medium', label: 'On' }];
+      return [{ level: 'off', label: l10n.lookup(LABELS.off) }, { level: 'medium', label: l10n.t('On') }];
     case 'anthropic':
-      return TIERS.map((level) => ({ level, label: LABELS[level] }));
+      return TIERS.map((level) => ({ level, label: l10n.lookup(LABELS[level]) }));
     // `vscode.lm` takes no thinking fields, so the dial hides.
     case 'vscode-lm':
     default:

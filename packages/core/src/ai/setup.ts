@@ -10,6 +10,7 @@
  * user can pick any model.
  */
 
+import * as l10n from '../shared/l10n';
 import { AI_ENGINE_PRESETS } from './presets';
 import type { AiHardwareInfo, AiHostEngineProbe, AiLocalServerProbe } from './types';
 
@@ -58,7 +59,7 @@ export interface AiSetupRecommendation {
 
 /** Bytes to gigabytes, for display ("32 GB"). */
 export function formatMemoryGb(bytes: number): string {
-  return `${Math.max(1, Math.round(bytes / GIB))} GB`;
+  return l10n.t('{0} GB', Math.max(1, Math.round(bytes / GIB)));
 }
 
 function atLeastGb(bytes: number | undefined, gb: number): boolean {
@@ -97,20 +98,20 @@ function memoryBand(bytes: number): Band {
 }
 
 const SIZE_SENTENCES: Readonly<Record<Band, string>> = {
-  small: 'Models up to about 8B parameters run well.',
-  medium: 'Models up to about 30B parameters run well.',
-  large: 'Larger models work, well beyond 30B parameters.',
+  small: l10n.mark('Models up to about 8B parameters run well.'),
+  medium: l10n.mark('Models up to about 30B parameters run well.'),
+  large: l10n.mark('Larger models work, well beyond 30B parameters.'),
 };
 
 /** OQ11's model-size sentence for a machine ("Models up to about 30B parameters run well."); empty for null. */
 export function localSizeHint(hw: AiHardwareInfo | null): string {
-  return hw ? SIZE_SENTENCES[memoryBand(modelMemoryBytes(hw))] : '';
+  return hw ? l10n.lookup(SIZE_SENTENCES[memoryBand(modelMemoryBytes(hw))]) : '';
 }
 
 /** "Apple Silicon, 32 GB", "64 GB of memory, NVIDIA GeForce RTX 4090 (24 GB)", "16 GB of memory". */
 export function describeHardware(hw: AiHardwareInfo): string {
-  if (hw.appleSilicon) {return `Apple Silicon, ${formatMemoryGb(hw.totalMemoryBytes)}`;}
-  const parts = [`${formatMemoryGb(hw.totalMemoryBytes)} of memory`];
+  if (hw.appleSilicon) {return l10n.t('Apple Silicon, {0}', formatMemoryGb(hw.totalMemoryBytes));}
+  const parts = [l10n.t('{0} of memory', formatMemoryGb(hw.totalMemoryBytes))];
   if (hw.gpu && hw.gpu.vendor !== 'apple') {
     const name = hw.gpu.name?.trim() || (hw.gpu.vendor === 'nvidia' ? 'NVIDIA GPU' : hw.gpu.vendor === 'amd' ? 'AMD GPU' : 'GPU');
     parts.push(hw.gpu.vramBytes ? `${name} (${formatMemoryGb(hw.gpu.vramBytes)})` : name);
@@ -118,17 +119,17 @@ export function describeHardware(hw: AiHardwareInfo): string {
   return parts.join(', ');
 }
 
-/** Shown on a machine below the OQ11 threshold. */
-export const AI_LOCAL_SMALL_MACHINE = 'This machine is on the small side for local models; cloud is the easier path.';
+/** Shown on a machine below the OQ11 threshold. Tagged with `l10n.mark`: show it with `l10n.lookup`. */
+export const AI_LOCAL_SMALL_MACHINE = l10n.mark('This machine is on the small side for local models; cloud is the easier path.');
 
-/** Added when the host read no GPU (VS Code reads none): the hint comes from memory alone. */
-export const AI_LOCAL_ROUGH_GUESS = 'A rough guess from memory alone; the graphics card was not checked.';
+/** Added when the host read no GPU (VS Code reads none): the hint comes from memory alone. Tagged with `l10n.mark`. */
+export const AI_LOCAL_ROUGH_GUESS = l10n.mark('A rough guess from memory alone; the graphics card was not checked.');
 
 function hardwareLine(hw: AiHardwareInfo | null, capable: boolean): string {
   if (!hw) {return '';}
-  if (!capable) {return AI_LOCAL_SMALL_MACHINE;}
-  const rough = !hw.appleSilicon && !hw.gpu ? ` ${AI_LOCAL_ROUGH_GUESS}` : '';
-  return `Local is an option on this machine: ${describeHardware(hw)}. ${localSizeHint(hw)}${rough}`;
+  if (!capable) {return l10n.lookup(AI_LOCAL_SMALL_MACHINE);}
+  const rough = !hw.appleSilicon && !hw.gpu ? ` ${l10n.lookup(AI_LOCAL_ROUGH_GUESS)}` : '';
+  return `${l10n.t('Local is an option on this machine: {0}.', describeHardware(hw))} ${localSizeHint(hw)}${rough}`;
 }
 
 /** A server that answered and lists at least one model (or did not say how many). */
@@ -140,8 +141,12 @@ function presetName(id: string): string {
   return AI_ENGINE_PRESETS.find((p) => p.id === id)?.name ?? id;
 }
 
-function modelsText(n: number | undefined): string {
-  return n === undefined ? '' : ` with ${n} ${n === 1 ? 'model' : 'models'}`;
+/** "oMLX is running on this machine with 3 models." */
+function runningText(name: string, n: number | undefined): string {
+  if (n === undefined) {return l10n.t('{0} is running on this machine.', name);}
+  return n === 1
+    ? l10n.t('{0} is running on this machine with 1 model.', name)
+    : l10n.t('{0} is running on this machine with {1} models.', name, n);
 }
 
 /**
@@ -167,26 +172,28 @@ export function recommendSetupPath(input: AiSetupInput): AiSetupRecommendation {
     .sort((a, b) => (b.probe.models ?? 0) - (a.probe.models ?? 0) || a.index - b.index);
   if (servers.length > 0) {
     const first = servers[0].probe;
-    reasons.push(`${presetName(first.presetId)} is running on this machine${modelsText(first.models)}.`);
+    reasons.push(runningText(presetName(first.presetId), first.models));
     return { path: 'runningLocal', ...base, running: first, reasons };
   }
   const idle = input.running.filter((p) => p.ok && p.models === 0);
   reasons.push(idle.length > 0
-    ? `${idle.map((p) => presetName(p.presetId)).join(' and ')} answered but lists no models.`
-    : 'No local model server is running.');
+    ? l10n.t('{0} answered but lists no models.', idle.map((p) => presetName(p.presetId)).reduce((list, name) => l10n.t({ message: '{0} and {1}', args: [list, name], comment: ['Names of local model servers'] })))
+    : l10n.t('No local model server is running.'));
 
   if (input.vscodeLm?.available && input.vscodeLm.models > 0) {
-    reasons.push(`GitHub Copilot offers ${input.vscodeLm.models} ${input.vscodeLm.models === 1 ? 'model' : 'models'} in VS Code.`);
+    reasons.push(input.vscodeLm.models === 1
+      ? l10n.t('GitHub Copilot offers 1 model in VS Code.')
+      : l10n.t('GitHub Copilot offers {0} models in VS Code.', input.vscodeLm.models));
     return { path: 'vscodeLm', ...base, reasons };
   }
-  if (input.vscodeLm) {reasons.push('GitHub Copilot offers no model in VS Code.');}
+  if (input.vscodeLm) {reasons.push(l10n.t('GitHub Copilot offers no model in VS Code.'));}
 
   if (!hw) {
-    reasons.push('The host did not report this machine’s hardware.');
+    reasons.push(l10n.t('The host did not report this machine’s hardware.'));
   } else {
     reasons.push(localCapable
-      ? `${describeHardware(hw)} can run local models.`
-      : `${describeHardware(hw)} is below the threshold for local models.`);
+      ? l10n.t('{0} can run local models.', describeHardware(hw))
+      : l10n.t('{0} is below the threshold for local models.', describeHardware(hw)));
   }
   return { path: 'cloud', ...base, reasons };
 }
@@ -274,7 +281,7 @@ export function modelSizeHintFromBytes(sizeBytes: number, hardware: AiHardwareIn
 /** A model size for a picker row: "16 GB", "2.6 GB", "0.2 GB". */
 export function formatModelSize(bytes: number): string {
   const gb = bytes / GIB;
-  return `${gb >= 10 ? Math.round(gb) : Math.round(gb * 10) / 10} GB`;
+  return l10n.t('{0} GB', gb >= 10 ? Math.round(gb) : Math.round(gb * 10) / 10);
 }
 
 /**

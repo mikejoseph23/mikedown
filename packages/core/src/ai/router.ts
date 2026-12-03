@@ -28,6 +28,7 @@
  * engine unusable, which lets the fallback run.
  */
 
+import * as l10n from '../shared/l10n';
 import { resolveAiFeature } from './features';
 import { engineLocality } from './locality';
 import { isHostEngineKind, isKnownEngineKind } from './schema';
@@ -102,15 +103,16 @@ interface Candidate {
   needsConsent: boolean;
 }
 
+/** What a model lacks, as the object of "lacks …". Tagged with `l10n.mark`; translated where the reason is built. */
 const CAPABILITY_LABELS: Record<string, string> = {
-  chat: 'chat',
-  stream: 'streaming',
-  vision: 'vision',
-  json: 'JSON output',
-  tools: 'tools',
-  fim: 'fill-in-the-middle',
-  embed: 'embeddings',
-  contextTokens: 'a large enough context window',
+  chat: l10n.mark('chat'),
+  stream: l10n.mark('streaming'),
+  vision: l10n.mark('vision'),
+  json: l10n.mark('JSON output'),
+  tools: l10n.mark('tools'),
+  fim: l10n.mark('fill-in-the-middle'),
+  embed: l10n.mark('embeddings'),
+  contextTokens: l10n.mark('a large enough context window'),
 };
 
 function engineLabel(engine: AiEngineConfig): string {
@@ -128,10 +130,10 @@ export function resolveRoute(
   opts: ResolveRouteOptions,
 ): AiRouteResolution {
   // Step 1.
-  if (!settings.enabled) {return { unusable: 'aiDisabled', reason: 'AI is turned off.' };}
+  if (!settings.enabled) {return { unusable: 'aiDisabled', reason: l10n.t('AI is turned off.') };}
   const feature = resolveAiFeature(settings.features, opts.feature);
   const task = opts.task ?? feature.task;
-  if (!feature.enabled) {return { unusable: 'featureDisabled', reason: `${feature.definition?.label ?? opts.feature} is turned off.`, task };}
+  if (!feature.enabled) {return { unusable: 'featureDisabled', reason: l10n.t('{0} is turned off.', feature.definition ? l10n.lookup(feature.definition.label) : opts.feature), task };}
 
   const taskDef = getAiTask(task);
   const requires: AiCapabilityRequirements = combineRequirements(taskDef?.requires ?? {}, feature.requires);
@@ -144,7 +146,7 @@ export function resolveRoute(
   // Step 2.
   const preferred = settings.routing.tasks[task] ?? settings.routing.default;
   if (!preferred) {
-    return fallbackFrom(null, { code: 'noRoute', reason: 'No engine and model is chosen for this task.' });
+    return fallbackFrom(null, { code: 'noRoute', reason: l10n.t('No engine and model is chosen for this task.') });
   }
   const first = check(preferred);
   if (!('code' in first)) {return ok(first, false);}
@@ -233,39 +235,39 @@ function checkCandidate(
   localOnly: boolean,
 ): Candidate | Rejection {
   const engine = settings.engines.find((e) => e.id === route.engineId);
-  if (!engine) {return { code: 'engineMissing', reason: 'The routed engine no longer exists.' };}
+  if (!engine) {return { code: 'engineMissing', reason: l10n.t('The routed engine no longer exists.') };}
   const name = engineLabel(engine);
   const engineId = engine.id;
-  if (!engine.enabled) {return { code: 'engineDisabled', reason: `${name} is turned off.`, engineId };}
-  if (!isKnownEngineKind(engine.kind)) {return { code: 'engineUnsupported', reason: `${name} uses an engine kind this version does not support.` };}
+  if (!engine.enabled) {return { code: 'engineDisabled', reason: l10n.t('{0} is turned off.', name), engineId };}
+  if (!isKnownEngineKind(engine.kind)) {return { code: 'engineUnsupported', reason: l10n.t('{0} uses an engine kind this version does not support.', name) };}
   // A host kind (`vscode-lm`) runs only where the host reports the engine; elsewhere it is unsupported.
   const status = statusById.get(engine.id);
-  if (isHostEngineKind(engine.kind) && !status) {return { code: 'engineUnsupported', reason: `${name} uses an engine kind this app does not support.` };}
+  if (isHostEngineKind(engine.kind) && !status) {return { code: 'engineUnsupported', reason: l10n.t('{0} uses an engine kind this app does not support.', name) };}
 
   const model = engine.models.find((m) => m.id === route.modelId);
-  if (!model) {return { code: 'modelMissing', reason: `${name} has no model "${route.modelId}".`, engineId };}
-  if (!model.enabled) {return { code: 'modelDisabled', reason: `${modelLabel(model)} is turned off.` };}
+  if (!model) {return { code: 'modelMissing', reason: l10n.t('{0} has no model "{1}".', name, route.modelId), engineId };}
+  if (!model.enabled) {return { code: 'modelDisabled', reason: l10n.t('{0} is turned off.', modelLabel(model)) };}
   if (model.missing || status?.models.find((m) => m.id === model.id)?.missing) {
-    return { code: 'modelNotListed', reason: `${name} no longer lists ${modelLabel(model)}.`, engineId };
+    return { code: 'modelNotListed', reason: l10n.t('{0} no longer lists {1}.', name, modelLabel(model)), engineId };
   }
 
   const lacking = missingCapabilities(model.capabilities, requires, requiresAny);
   if (lacking.length > 0) {
-    return { code: 'capability', reason: `${modelLabel(model)} lacks ${lacking.map((c) => CAPABILITY_LABELS[c] ?? c).join(', ')}.` };
+    return { code: 'capability', reason: l10n.t('{0} lacks {1}.', modelLabel(model), lacking.map((c) => (CAPABILITY_LABELS[c] ? l10n.lookup(CAPABILITY_LABELS[c]) : c)).join(', ')) };
   }
 
   const isLocal = engineLocality(engine, settings.localNetworks) === 'local';
   let needsConsent = false;
   if (!isLocal) {
-    if (localOnly) {return { code: 'cloudBlocked', reason: 'Inline suggestions use local engines only.' };}
-    if (!settings.allowCloud) {return { code: 'cloudBlocked', reason: `${name} is a cloud engine and Allow cloud is off.` };}
+    if (localOnly) {return { code: 'cloudBlocked', reason: l10n.t('Inline suggestions use local engines only.') };}
+    if (!settings.allowCloud) {return { code: 'cloudBlocked', reason: l10n.t('{0} is a cloud engine and Allow cloud is off.', name) };}
     const answer = consent[engine.id];
-    if (answer === false) {return { code: 'consentDenied', reason: `${name} was not allowed in this workspace.` };}
+    if (answer === false) {return { code: 'consentDenied', reason: l10n.t('{0} was not allowed in this workspace.', name) };}
     needsConsent = answer !== true;
   }
 
   if (status?.ok === false) {
-    return { code: 'probeFailed', reason: status.error ? `${name} failed its last connection test: ${status.error}` : `${name} failed its last connection test.`, engineId };
+    return { code: 'probeFailed', reason: status.error ? l10n.t('{0} failed its last connection test: {1}', name, status.error) : l10n.t('{0} failed its last connection test.', name), engineId };
   }
   return { engine, model, isLocal, needsConsent };
 }

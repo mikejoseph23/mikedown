@@ -31,6 +31,7 @@
  * (`ai-docs-run.ts` is the wiring).
  */
 
+import * as l10n from '../../shared/l10n';
 import { makeAiError, toAiError } from '../errors';
 import { jsonRepairMessages } from '../json';
 import { buildDocsAnswerMessages, docsAnswerMaxTokens, finalizeDocsAnswer } from '../prompts/docsAnswer';
@@ -664,7 +665,7 @@ async function keywordFallback(question: string, source: TurnSource, state: Turn
 
 async function runTurn(deps: DocsLoopDeps, input: DocsTurnInput, events: DocsTurnEvents, signal: AbortSignal, held: { pin: AiRoutePin | null }): Promise<DocsTurnOutcome> {
   const question = input.question.trim();
-  if (question === '') {return { kind: 'error', error: makeAiError('unknown', 'Type a question first.') };}
+  if (question === '') {return { kind: 'error', error: makeAiError('unknown', l10n.t('Type a question first.')) };}
   // S7 covers every string sent. Nothing has happened yet, so this is the cheapest place to stop.
   if (containsSecret(question)) {return { kind: 'questionHasSecret' }; }
   throwIfAborted(signal);
@@ -719,7 +720,7 @@ async function runTurn(deps: DocsLoopDeps, input: DocsTurnInput, events: DocsTur
       }
       throwIfAborted(signal);
     }
-    if (bases.length === 0) {throw firstError ?? makeAiError('unknown', 'No documentation base could be read.');}
+    if (bases.length === 0) {throw firstError ?? makeAiError('unknown', l10n.t('No documentation base could be read.'));}
     const { docs } = scope;
     source = {
       bases,

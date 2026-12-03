@@ -5,6 +5,7 @@
  * detail, the copy here is what the user reads first.
  */
 
+import * as l10n from '../shared/l10n';
 import { AI_ERROR_CODES } from './types';
 import type { AiError, AiErrorCode } from './types';
 
@@ -18,59 +19,60 @@ export interface AiErrorCopy {
   action?: 'openSettings' | 'openEngine' | 'chooseModel' | 'retry' | 'shortenSelection';
 }
 
+/** Titles and messages are tagged with `l10n.mark`; `aiErrorCopy` hands them out translated. */
 export const AI_ERROR_COPY: Readonly<Record<AiErrorCode, AiErrorCopy>> = {
   unreachable: {
-    title: 'Engine not reachable',
-    message: 'The AI engine did not answer. Check that the server is running and the base URL is right.',
+    title: l10n.mark('Engine not reachable'),
+    message: l10n.mark('The AI engine did not answer. Check that the server is running and the base URL is right.'),
     action: 'openSettings',
   },
   auth: {
-    title: 'Key rejected',
-    message: 'The engine refused the API key. Store a new key in AI settings, or check the environment variable.',
+    title: l10n.mark('Key rejected'),
+    message: l10n.mark('The engine refused the API key. Store a new key in AI settings, or check the environment variable.'),
     action: 'openSettings',
   },
   modelNotFound: {
-    title: 'Model not found',
-    message: 'The engine does not serve this model. Refresh models or pick another one in AI settings.',
+    title: l10n.mark('Model not found'),
+    message: l10n.mark('The engine does not serve this model. Refresh models or pick another one in AI settings.'),
     action: 'openSettings',
   },
   modelLoadFailed: {
-    title: "Model didn't load",
-    message: "The engine couldn't load the model. Load it in the engine's app, or choose another model.",
+    title: l10n.mark("Model didn't load"),
+    message: l10n.mark("The engine couldn't load the model. Load it in the engine's app, or choose another model."),
     action: 'chooseModel',
   },
   contextOverflow: {
-    title: 'Too much text',
-    message: "The text is longer than the model's context window. Try a shorter selection.",
+    title: l10n.mark('Too much text'),
+    message: l10n.mark("The text is longer than the model's context window. Try a shorter selection."),
     action: 'shortenSelection',
   },
   rateLimited: {
-    title: 'Rate limited',
-    message: 'The engine is busy or the rate limit was reached. Wait a moment and try again.',
+    title: l10n.mark('Rate limited'),
+    message: l10n.mark('The engine is busy or the rate limit was reached. Wait a moment and try again.'),
     action: 'retry',
   },
   cloudBlocked: {
-    title: 'Cloud engines are off',
-    message: 'This task is routed to a cloud engine, and Allow cloud is off in AI settings.',
+    title: l10n.mark('Cloud engines are off'),
+    message: l10n.mark('This task is routed to a cloud engine, and Allow cloud is off in AI settings.'),
     action: 'openSettings',
   },
   consentDenied: {
-    title: 'Not allowed in this workspace',
-    message: 'Sending text to this cloud engine was not allowed for this workspace.',
+    title: l10n.mark('Not allowed in this workspace'),
+    message: l10n.mark('Sending text to this cloud engine was not allowed for this workspace.'),
     action: 'openSettings',
   },
   cancelled: {
-    title: 'Cancelled',
-    message: 'The request was cancelled.',
+    title: l10n.mark('Cancelled'),
+    message: l10n.mark('The request was cancelled.'),
   },
   badOutput: {
-    title: 'No usable answer',
-    message: 'The model did not return a usable answer. Try again or pick another model.',
+    title: l10n.mark('No usable answer'),
+    message: l10n.mark('The model did not return a usable answer. Try again or pick another model.'),
     action: 'retry',
   },
   unknown: {
-    title: 'Something went wrong',
-    message: 'The AI request failed.',
+    title: l10n.mark('Something went wrong'),
+    message: l10n.mark('The AI request failed.'),
     action: 'retry',
   },
 };
@@ -85,12 +87,12 @@ export const AI_ERROR_COPY: Readonly<Record<AiErrorCode, AiErrorCopy>> = {
 export function aiLengthLimitCopy(opts: { thinking: boolean; empty: boolean }): AiErrorCopy {
   if (opts.empty) {
     return opts.thinking
-      ? { title: 'No room left to answer', message: 'The model used its whole length budget thinking and sent no answer. Lower Thinking, or Retry.', action: 'retry' }
-      : { title: 'No room left to answer', message: 'The model reached its length limit before it sent any text. Retry.', action: 'retry' };
+      ? { title: l10n.t('No room left to answer'), message: l10n.t('The model used its whole length budget thinking and sent no answer. Lower Thinking, or Retry.'), action: 'retry' }
+      : { title: l10n.t('No room left to answer'), message: l10n.t('The model reached its length limit before it sent any text. Retry.'), action: 'retry' };
   }
   return opts.thinking
-    ? { title: 'Answer cut off', message: 'The answer was cut off at the length limit. Lower Thinking, or Retry, for a full answer.', action: 'retry' }
-    : { title: 'Answer cut off', message: 'The answer was cut off at the length limit.', action: 'retry' };
+    ? { title: l10n.t('Answer cut off'), message: l10n.t('The answer was cut off at the length limit. Lower Thinking, or Retry, for a full answer.'), action: 'retry' }
+    : { title: l10n.t('Answer cut off'), message: l10n.t('The answer was cut off at the length limit.'), action: 'retry' };
 }
 
 export function isAiErrorCode(v: unknown): v is AiErrorCode {
@@ -102,23 +104,23 @@ export function isAiError(v: unknown): v is AiError {
 }
 
 export function makeAiError(code: AiErrorCode, message?: string): AiError {
-  return { code, message: message ?? AI_ERROR_COPY[code].message };
+  return { code, message: message ?? l10n.lookup(AI_ERROR_COPY[code].message) };
 }
 
 /** Any rejection value as an `AiError`: an `AiError` as is, an `AbortError` as `cancelled`, the rest `unknown`. */
 export function toAiError(err: unknown): AiError {
   if (isAiError(err)) {return { code: err.code, message: err.message, ...(typeof err.engineId === 'string' ? { engineId: err.engineId } : {}) };}
   if (typeof err === 'object' && err !== null && (err as { name?: unknown }).name === 'AbortError') {return makeAiError('cancelled');}
-  const message = err instanceof Error ? err.message : typeof err === 'string' ? err : AI_ERROR_COPY.unknown.message;
+  const message = err instanceof Error ? err.message : typeof err === 'string' ? err : l10n.lookup(AI_ERROR_COPY.unknown.message);
   return { code: 'unknown', message };
 }
 
 /** Copy for the codes whose fix is on one engine's page, naming the engine ("Anthropic refused the API key."). */
 const ENGINE_COPY: Partial<Record<AiErrorCode, (engine: string, model: string) => string>> = {
-  unreachable: (engine) => `${engine} did not answer. Check that the server is running and the base URL is right.`,
-  auth: (engine) => `${engine} refused the API key. Store a new key, or check the environment variable.`,
-  modelNotFound: (engine) => `${engine} does not serve this model. Refresh its models or pick another one.`,
-  modelLoadFailed: (engine, model) => `${engine} couldn't load ${model}. Load it in ${engine}, or choose another model.`,
+  unreachable: (engine) => l10n.t('{0} did not answer. Check that the server is running and the base URL is right.', engine),
+  auth: (engine) => l10n.t('{0} refused the API key. Store a new key, or check the environment variable.', engine),
+  modelNotFound: (engine) => l10n.t('{0} does not serve this model. Refresh its models or pick another one.', engine),
+  modelLoadFailed: (engine, model) => l10n.t("{0} couldn't load {1}. Load it in {0}, or choose another model.", engine, model),
 };
 
 /**
@@ -129,10 +131,11 @@ const ENGINE_COPY: Partial<Record<AiErrorCode, (engine: string, model: string) =
  * where the copy has room for it.
  */
 export function aiErrorCopy(code: AiErrorCode, opts: { engine?: string; model?: string } = {}): AiErrorCopy {
-  const copy = AI_ERROR_COPY[code] ?? AI_ERROR_COPY.unknown;
+  const marked = AI_ERROR_COPY[code] ?? AI_ERROR_COPY.unknown;
+  const copy: AiErrorCopy = { ...marked, title: l10n.lookup(marked.title), message: l10n.lookup(marked.message) };
   const named = opts.engine ? ENGINE_COPY[code] : undefined;
   if (!named || !opts.engine) {return copy;}
-  return { ...copy, message: named(opts.engine, opts.model || 'the model'), action: copy.action === 'chooseModel' ? 'chooseModel' : 'openEngine' };
+  return { ...copy, message: named(opts.engine, opts.model || l10n.t('the model')), action: copy.action === 'chooseModel' ? 'chooseModel' : 'openEngine' };
 }
 
 /**

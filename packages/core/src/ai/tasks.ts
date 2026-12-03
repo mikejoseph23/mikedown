@@ -5,6 +5,7 @@
  * version are kept and route like any other (with no requirements).
  */
 
+import * as l10n from '../shared/l10n';
 import { DEFAULT_CONTEXT_TOKENS } from './types';
 import type { AiCapabilityFlag, AiModelCapabilities } from './types';
 
@@ -31,76 +32,77 @@ export interface AiTaskDefinition {
 /** The "comfortable" context for `summarize`: preferred by the router, and the point below which the UI may warn. Not a gate. */
 export const SUMMARIZE_MIN_CONTEXT_TOKENS = 32768;
 
+/** `label` and `description` are tagged with `l10n.mark`: show them with `l10n.lookup`. */
 export const AI_TASKS: readonly AiTaskDefinition[] = [
   {
     id: 'rewrite',
-    label: 'Rewrite',
-    description: 'Selection rewrite, explain or expand, reading level, translation.',
+    label: l10n.mark('Rewrite'),
+    description: l10n.mark('Selection rewrite, explain or expand, reading level, translation.'),
     requires: { chat: true, stream: true },
   },
   {
     id: 'continue',
-    label: 'Continue',
-    description: 'Inline ghost text. Prefers a small fill-in-the-middle model.',
+    label: l10n.mark('Continue'),
+    description: l10n.mark('Inline ghost text. Prefers a small fill-in-the-middle model.'),
     requires: { stream: true },
     requiresAny: ['fim', 'chat'],
   },
   {
     id: 'chat',
-    label: 'Chat',
-    description: 'Chat with the document, prompt blocks.',
+    label: l10n.mark('Chat'),
+    description: l10n.mark('Chat with the document, prompt blocks.'),
     requires: { chat: true, stream: true },
   },
   {
     id: 'docs',
-    label: 'Documentation',
-    description: 'Chat with your documentation bases: picking pages to read, then answering with citations. Prefers a model with JSON output and a large context window; a small one reads fewer pages.',
+    label: l10n.mark('Documentation'),
+    description: l10n.mark('Chat with your documentation bases: picking pages to read, then answering with citations. Prefers a model with JSON output and a large context window; a small one reads fewer pages.'),
     requires: { chat: true },
     prefers: { json: true, contextTokens: SUMMARIZE_MIN_CONTEXT_TOKENS },
   },
   {
     id: 'summarize',
-    label: 'Summarize',
-    description: 'Summaries and "what changed". Works best with a large context window; long documents are cut and labelled.',
+    label: l10n.mark('Summarize'),
+    description: l10n.mark('Summaries and "what changed". Works best with a large context window; long documents are cut and labelled.'),
     requires: { chat: true },
     prefers: { contextTokens: SUMMARIZE_MIN_CONTEXT_TOKENS },
   },
   {
     id: 'structure',
-    label: 'Structure',
-    description: 'Frontmatter and tags, Mermaid, tables, code, titles, paste cleanup. Prefers a model with JSON output.',
+    label: l10n.mark('Structure'),
+    description: l10n.mark('Frontmatter and tags, Mermaid, tables, code, titles, paste cleanup. Prefers a model with JSON output.'),
     requires: { chat: true },
     prefers: { json: true },
   },
   {
     id: 'notes',
-    label: 'Notes',
-    description: 'Meeting notes to action items.',
+    label: l10n.mark('Notes'),
+    description: l10n.mark('Meeting notes to action items.'),
     requires: { chat: true, json: true },
   },
   {
     id: 'review',
-    label: 'Review',
-    description: 'Grammar pass and consistency checks.',
+    label: l10n.mark('Review'),
+    description: l10n.mark('Grammar pass and consistency checks.'),
     requires: { chat: true, json: true },
   },
   {
     id: 'vision',
-    label: 'Vision',
-    description: 'Alt text for images.',
+    label: l10n.mark('Vision'),
+    description: l10n.mark('Alt text for images.'),
     requires: { vision: true },
   },
   {
     id: 'embed',
-    label: 'Embeddings',
-    description: 'Workspace search and link suggestions.',
+    label: l10n.mark('Embeddings'),
+    description: l10n.mark('Workspace search and link suggestions.'),
     requires: { embed: true },
     hostMethod: 'embed',
   },
   {
     id: 'transcribe',
-    label: 'Transcribe',
-    description: 'Dictation, through the host.',
+    label: l10n.mark('Transcribe'),
+    description: l10n.mark('Dictation, through the host.'),
     requires: {},
     hostMethod: 'transcribe',
   },

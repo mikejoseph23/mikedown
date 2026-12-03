@@ -9,20 +9,24 @@
  * provider's terms and change. The copy says "may" and points at the policy.
  */
 
+import * as l10n from '../shared/l10n';
 import { getAiFeature } from './features';
 import { hostOfUrl } from './locality';
 import { isHostEngineKind } from './schema';
 import { AI_ENGINE_PRESETS, type AiEnginePreset, type AiProviderPolicy } from './presets';
 import type { AiConsentRecord, AiSendsScope } from './types';
 
-/** The four lines of the privacy card, in display order. */
+/**
+ * The four lines of the privacy card, in display order. Tagged with
+ * `l10n.mark`: translate each line with `l10n.lookup` where it is shown.
+ */
 export const AI_CLOUD_PRIVACY = {
-  leaves: 'Text you ask about is sent over the internet to the provider and processed on their servers.',
-  terms:
+  leaves: l10n.mark('Text you ask about is sent over the internet to the provider and processed on their servers.'),
+  terms: l10n.mark(
     "API traffic is covered by the provider's API terms, which differ from its consumer apps. " +
-    'Whether it is retained or used for training is set by those terms and may change; read them before you decide.',
-  local: 'A local engine keeps everything on this machine or your network.',
-  keys: "Your API key stays in this app's secure storage on this machine.",
+    'Whether it is retained or used for training is set by those terms and may change; read them before you decide.'),
+  local: l10n.mark('A local engine keeps everything on this machine or your network.'),
+  keys: l10n.mark("Your API key stays in this app's secure storage on this machine."),
 } as const;
 
 /**
@@ -32,10 +36,10 @@ export const AI_CLOUD_PRIVACY = {
  * about how a plan handles it; the policy link says.
  */
 export const AI_HOST_PRIVACY = {
-  leaves: 'Text you ask about goes through VS Code to GitHub’s Copilot service and is processed on GitHub’s servers, under your Copilot plan.',
-  terms: 'Whether it is retained or used for training is set by your plan’s terms, which differ between individual and business plans and may change; read them before you decide.',
+  leaves: l10n.mark('Text you ask about goes through VS Code to GitHub’s Copilot service and is processed on GitHub’s servers, under your Copilot plan.'),
+  terms: l10n.mark('Whether it is retained or used for training is set by your plan’s terms, which differ between individual and business plans and may change; read them before you decide.'),
   local: AI_CLOUD_PRIVACY.local,
-  permission: 'VS Code also asks for its own permission the first time MikeDown uses Copilot.',
+  permission: l10n.mark('VS Code also asks for its own permission the first time MikeDown uses Copilot.'),
 } as const;
 
 /**
@@ -45,23 +49,23 @@ export const AI_HOST_PRIVACY = {
  */
 export function aiConsentStepNote(hostAsks: boolean): string {
   return hostAsks
-    ? 'MikeDown asks before a cloud engine\'s first request in each workspace or folder.'
-    : 'Once allowed, this app sends requests to cloud engines without asking again.';
+    ? l10n.t('MikeDown asks before a cloud engine\'s first request in each workspace or folder.')
+    : l10n.t('Once allowed, this app sends requests to cloud engines without asking again.');
 }
 
-/** What a request of each scope sends, as the object of "sends …". */
+/** What a request of each scope sends, as the object of "sends …". Tagged with `l10n.mark`; `whatIsSent` translates. */
 export const AI_SENDS_TEXT: Readonly<Record<AiSendsScope, string>> = {
-  selection: 'the selected text and the paragraph before and after it',
-  document: 'the whole document, up to what fits the model',
-  documentAndTags: 'the document, its frontmatter and the tag names used in this workspace',
+  selection: l10n.mark('the selected text and the paragraph before and after it'),
+  document: l10n.mark('the whole document, up to what fits the model'),
+  documentAndTags: l10n.mark('the document, its frontmatter and the tag names used in this workspace'),
   // The base names follow in `whatIsSent`; without them this is all there is to say.
-  docsBase: 'pages from the documentation bases you turned on',
+  docsBase: l10n.mark('pages from the documentation bases you turned on'),
   // What `ghostContext` sends. Names the feature because the dialog can pop up while the person is only typing.
-  cursor: 'the text around the cursor (a few paragraphs before it, the headings earlier in the document, and a short stretch after it) for Inline suggestions, again each time you pause',
+  cursor: l10n.mark('the text around the cursor (a few paragraphs before it, the headings earlier in the document, and a short stretch after it) for Inline suggestions, again each time you pause'),
 };
 
-/** For a request whose feature is unknown. */
-export const AI_SENDS_FALLBACK = 'the text you ask the AI about';
+/** For a request whose feature is unknown. Tagged with `l10n.mark`; `whatIsSent` translates. */
+export const AI_SENDS_FALLBACK = l10n.mark('the text you ask the AI about');
 
 /** Most base names a consent sentence lists before it says "and N more". */
 export const AI_SENDS_MAX_BASE_NAMES = 5;
@@ -70,10 +74,10 @@ export const AI_SENDS_MAX_BASE_NAMES = 5;
 function listBaseNames(names: readonly string[]): string {
   const quoted = names.map((n) => n.replace(/\s+/g, ' ').trim()).filter(Boolean).map((n) => `\u201c${n}\u201d`);
   if (quoted.length <= AI_SENDS_MAX_BASE_NAMES) {
-    return quoted.length > 1 ? `${quoted.slice(0, -1).join(', ')} and ${quoted[quoted.length - 1]}` : quoted.join('');
+    return quoted.length > 1 ? l10n.t({ message: '{0} and {1}', args: [quoted.slice(0, -1).join(', '), quoted[quoted.length - 1]], comment: ['A list of documentation base names in quotes: the first names, then the last one'] }) : quoted.join('');
   }
   const more = quoted.length - AI_SENDS_MAX_BASE_NAMES;
-  return `${quoted.slice(0, AI_SENDS_MAX_BASE_NAMES).join(', ')} and ${more} more`;
+  return l10n.t({ message: '{0} and {1} more', args: [quoted.slice(0, AI_SENDS_MAX_BASE_NAMES).join(', '), more], comment: ['A list of documentation base names in quotes, then how many more were not named'] });
 }
 
 /**
@@ -86,8 +90,8 @@ function listBaseNames(names: readonly string[]): string {
  */
 export function whatIsSent(feature?: string, sends?: AiSendsScope, baseNames?: readonly string[]): string {
   const scope = sends ?? (feature ? getAiFeature(feature)?.sends : undefined);
-  if (!scope) {return AI_SENDS_FALLBACK;}
-  const text = AI_SENDS_TEXT[scope];
+  if (!scope) {return l10n.lookup(AI_SENDS_FALLBACK);}
+  const text = l10n.lookup(AI_SENDS_TEXT[scope]);
   if (scope !== 'docsBase' || !baseNames) {return text;}
   const list = listBaseNames(baseNames);
   return list ? `${text}: ${list}` : text;
@@ -167,40 +171,49 @@ export function aiConsentText(input: AiConsentTextInput): AiConsentText {
   const { engineName: name, host, scopeWord, policy } = input;
   const sends = whatIsSent(input.feature, input.sends, input.baseNames);
   // A host kind has no address: "GitHub Copilot is a cloud engine at GitHub Copilot" would read oddly.
+  const terms = l10n.lookup(AI_CLOUD_PRIVACY.terms);
   const paragraphs = input.kind && isHostEngineKind(input.kind)
     ? [
-      `${name === host ? name : `${name} (${host})`} is a cloud service built into VS Code. If you allow it, this request sends ${sends}. ` +
-        `It goes through VS Code over the internet and is processed on the service's servers. ${AI_HOST_PRIVACY.permission}`,
-      AI_HOST_PRIVACY.terms,
+      l10n.t(
+        '{0} is a cloud service built into VS Code. If you allow it, this request sends {1}. ' +
+          'It goes through VS Code over the internet and is processed on the service\'s servers.',
+        name === host ? name : `${name} (${host})`, sends,
+      ) + ` ${l10n.lookup(AI_HOST_PRIVACY.permission)}`,
+      l10n.lookup(AI_HOST_PRIVACY.terms),
     ]
     : [
-      `${name} is a cloud engine at ${host}. If you allow it, this request sends ${sends}. ` +
-        'It goes over the internet and is processed on the provider\'s servers.',
-      policy?.note ? `${AI_CLOUD_PRIVACY.terms} ${policy.note}` : AI_CLOUD_PRIVACY.terms,
+      l10n.t(
+        '{0} is a cloud engine at {1}. If you allow it, this request sends {2}. ' +
+          'It goes over the internet and is processed on the provider\'s servers.',
+        name, host, sends,
+      ),
+      policy?.note ? `${terms} ${l10n.lookup(policy.note)}` : terms,
     ];
-  if (policy && input.policyLine) {paragraphs.push(`${policy.label}: ${policy.url}`);}
-  const allow = `Allow for this ${scopeWord}`;
+  if (policy && input.policyLine) {paragraphs.push(`${l10n.lookup(policy.label)}: ${policy.url}`);}
+  const allow = scopeWord === 'session'
+    ? l10n.t('Allow for this session')
+    : scopeWord === 'folder' ? l10n.t('Allow for this folder') : l10n.t('Allow for this workspace');
   paragraphs.push(scopeWord === 'session'
-    ? `You can use a local engine instead. ${allow} lasts until you quit MikeDown.`
-    : `You can use a local engine instead. ${allow} is remembered; you can change it in AI settings \u2192 Cloud consents.`);
+    ? l10n.t('You can use a local engine instead. {0} lasts until you quit MikeDown.', allow)
+    : l10n.t('You can use a local engine instead. {0} is remembered; you can change it in AI settings \u2192 Cloud consents.', allow));
   return {
-    title: `Send text to ${name}?`,
+    title: l10n.t('Send text to {0}?', name),
     body: paragraphs.join('\n\n'),
     allow,
-    allowOnce: 'Allow once',
-    deny: 'Don\'t allow',
-    ...(policy && !input.policyLine ? { readPolicy: 'Read the provider\'s policy' } : {}),
+    allowOnce: l10n.t('Allow once'),
+    deny: l10n.t('Don\'t allow'),
+    ...(policy && !input.policyLine ? { readPolicy: l10n.t('Read the provider\'s policy') } : {}),
   };
 }
 
-/** Shown in the Cloud consents list when there is nothing stored. */
-export const AI_NO_CONSENTS_TEXT = 'No cloud engine has been allowed here.';
+/** Shown in the Cloud consents list when there is nothing stored. Tagged with `l10n.mark`: show it with `l10n.lookup`. */
+export const AI_NO_CONSENTS_TEXT = l10n.mark('No cloud engine has been allowed here.');
 
 /** How each answer reads in the Cloud consents list. */
 const CONSENT_ANSWER_TEXT: Readonly<Record<AiConsentRecord['answer'], string>> = {
-  allow: 'Allowed',
-  never: 'Not allowed',
-  deny: 'Not allowed until restart',
+  allow: l10n.mark('Allowed'),
+  never: l10n.mark('Not allowed'),
+  deny: l10n.mark('Not allowed until restart'),
 };
 
 /**
@@ -209,6 +222,7 @@ const CONSENT_ANSWER_TEXT: Readonly<Record<AiConsentRecord['answer'], string>> =
  * reads "Not allowed"; this session's "Don't allow", "Not allowed until restart".
  */
 export function aiConsentSummary(record: Pick<AiConsentRecord, 'answer' | 'scope'>, engineName: string): string {
-  const where = record.scope === 'folder' ? 'this folder' : 'this workspace';
-  return `${engineName} \u00b7 ${where} \u00b7 ${CONSENT_ANSWER_TEXT[record.answer] ?? 'Not allowed'}`;
+  const where = record.scope === 'folder' ? l10n.t('this folder') : l10n.t('this workspace');
+  const answer = CONSENT_ANSWER_TEXT[record.answer];
+  return `${engineName} \u00b7 ${where} \u00b7 ${answer ? l10n.lookup(answer) : l10n.t('Not allowed')}`;
 }

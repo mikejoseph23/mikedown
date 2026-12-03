@@ -9,12 +9,13 @@
  * sorted order.
  */
 
+import * as l10n from '../../shared/l10n';
 import type { AiDocHomeKind, AiDocsHome, AiDocsIndex, AiDocsPage } from '../types';
 import { DOCS_MAX_MAP_ENTRIES } from './caps';
 import { cmpCodePoints, foldAscii } from './util';
 
-/** The health text for a root with no home document. */
-export const DOCS_NO_HOME_TEXT = 'No home document';
+/** The health text for a root with no home document. Tagged with `l10n.mark`: show it with `l10n.lookup` (`docsHomeHealth` does). */
+export const DOCS_NO_HOME_TEXT = l10n.mark('No home document');
 
 function findPage(pages: readonly AiDocsPage[], root: string, relPath: string): AiDocsPage | null {
   const folded = foldAscii(relPath);
@@ -51,7 +52,7 @@ export function docsHasNoHome(homes: readonly AiDocsHome[]): boolean {
 
 /** The health line for one root's home: `null` when it has one, else "No home document". */
 export function docsHomeHealth(home: AiDocsHome): string | null {
-  return home.kind === 'map' ? DOCS_NO_HOME_TEXT : null;
+  return home.kind === 'map' ? l10n.lookup(DOCS_NO_HOME_TEXT) : null;
 }
 
 export interface DocsMapEntry {

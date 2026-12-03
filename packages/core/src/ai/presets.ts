@@ -8,6 +8,7 @@
  * Popular rules are patterns matched against whatever the endpoint lists.
  */
 
+import * as l10n from '../shared/l10n';
 import type { AiApiKeyFile, AiEngineKind } from './types';
 
 /**
@@ -99,21 +100,21 @@ export interface AiPresetFamilyInfo {
 export const AI_PRESET_FAMILIES: readonly AiPresetFamilyInfo[] = [
   {
     family: 'local',
-    label: 'Run on this machine',
-    explainer: 'Your own model server, on this computer or your network. Text never leaves it.',
+    label: l10n.mark('Run on this machine'),
+    explainer: l10n.mark('Your own model server, on this computer or your network. Text never leaves it.'),
   },
   {
     family: 'cloud',
-    label: 'Cloud API key',
-    explainer: 'Paste a key from the provider. It bills your account for what you use.',
+    label: l10n.mark('Cloud API key'),
+    explainer: l10n.mark('Paste a key from the provider. It bills your account for what you use.'),
   },
 ];
 
 /** The `host` group (VS Code's built-in models), for the hosts that report one through `detectHostEngines`. */
 export const AI_HOST_PRESET_FAMILY: AiPresetFamilyInfo = {
   family: 'host',
-  label: 'Built into VS Code',
-  explainer: 'A model VS Code already offers through your GitHub Copilot plan. No key to paste; text goes to GitHub’s Copilot service.',
+  label: l10n.mark('Built into VS Code'),
+  explainer: l10n.mark('A model VS Code already offers through your GitHub Copilot plan. No key to paste; text goes to GitHub’s Copilot service.'),
 };
 
 /** Version numbers come before a dated suffix, so `-20250514` never outranks `-4-5`. */
@@ -129,8 +130,8 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     apiKeyFile: { path: '~/.omlx/settings.json', jsonPath: 'auth.api_key' },
     needsKey: true,
     family: 'local',
-    caption: 'MLX models on Apple silicon',
-    keyHint: 'oMLX keeps its key in ~/.omlx/settings.json, which is read automatically.',
+    caption: l10n.mark('MLX models on Apple silicon'),
+    keyHint: l10n.mark('oMLX keeps its key in ~/.omlx/settings.json, which is read automatically.'),
     installUrl: 'https://omlx.ai',
   },
   {
@@ -140,8 +141,8 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     baseUrl: 'http://127.0.0.1:1234/v1',
     needsKey: false,
     family: 'local',
-    caption: 'The LM Studio app’s local server',
-    keyHint: 'Only needed if you turned on authentication in LM Studio.',
+    caption: l10n.mark('The LM Studio app’s local server'),
+    keyHint: l10n.mark('Only needed if you turned on authentication in LM Studio.'),
     installUrl: 'https://lmstudio.ai/download',
     detectPath: '/api/v0/models',
   },
@@ -152,8 +153,8 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     baseUrl: 'http://127.0.0.1:11434/v1',
     needsKey: false,
     family: 'local',
-    caption: 'Models pulled with ollama',
-    keyHint: 'Ollama needs no key.',
+    caption: l10n.mark('Models pulled with ollama'),
+    keyHint: l10n.mark('Ollama needs no key.'),
     installUrl: 'https://ollama.com/download',
     detectPath: '/api/tags',
   },
@@ -164,8 +165,8 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     baseUrl: 'http://127.0.0.1:8080/v1',
     needsKey: false,
     family: 'local',
-    caption: 'llama-server with a GGUF model',
-    keyHint: 'Only needed if you started llama-server with --api-key.',
+    caption: l10n.mark('llama-server with a GGUF model'),
+    keyHint: l10n.mark('Only needed if you started llama-server with --api-key.'),
     installUrl: 'https://github.com/ggml-org/llama.cpp/blob/master/docs/install.md',
   },
   {
@@ -176,8 +177,8 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     apiKeyEnv: 'VLLM_API_KEY',
     needsKey: false,
     family: 'local',
-    caption: 'vllm serve on a GPU box',
-    keyHint: 'Only needed if you started vLLM with --api-key.',
+    caption: l10n.mark('vllm serve on a GPU box'),
+    keyHint: l10n.mark('Only needed if you started vLLM with --api-key.'),
     installUrl: 'https://docs.vllm.ai/en/latest/getting_started/installation/',
   },
   {
@@ -187,8 +188,8 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     baseUrl: 'http://127.0.0.1:8000/v1',
     needsKey: false,
     family: 'local',
-    caption: 'Any server that speaks the OpenAI API',
-    keyHint: 'Leave blank if the server has no auth.',
+    caption: l10n.mark('Any server that speaks the OpenAI API'),
+    keyHint: l10n.mark('Leave blank if the server has no auth.'),
   },
   {
     id: 'anthropic',
@@ -198,11 +199,11 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     apiKeyEnv: 'ANTHROPIC_API_KEY',
     needsKey: true,
     family: 'cloud',
-    caption: 'Claude models, API key from Anthropic',
-    keyHint: 'Get an API key in the Claude Console',
+    caption: l10n.mark('Claude models, API key from Anthropic'),
+    keyHint: l10n.mark('Get an API key in the Claude Console'),
     keyUrl: 'https://platform.claude.com/settings/keys',
     pricingUrl: 'https://platform.claude.com/docs/en/about-claude/pricing',
-    policy: { label: 'Anthropic privacy and data use', url: 'https://privacy.claude.com/en/collections/10663361-commercial-customers' },
+    policy: { label: l10n.mark('Anthropic privacy and data use'), url: 'https://privacy.claude.com/en/collections/10663361-commercial-customers' },
     popular: [anthropicFamily('sonnet', 'Sonnet'), anthropicFamily('opus', 'Opus'), anthropicFamily('haiku', 'Haiku')],
   },
   {
@@ -213,11 +214,11 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     apiKeyEnv: 'OPENAI_API_KEY',
     needsKey: true,
     family: 'cloud',
-    caption: 'GPT models, API key from OpenAI',
-    keyHint: 'Get an API key on the OpenAI platform',
+    caption: l10n.mark('GPT models, API key from OpenAI'),
+    keyHint: l10n.mark('Get an API key on the OpenAI platform'),
     keyUrl: 'https://platform.openai.com/api-keys',
     pricingUrl: 'https://developers.openai.com/api/docs/pricing',
-    policy: { label: 'OpenAI API data controls', url: 'https://developers.openai.com/api/docs/guides/your-data' },
+    policy: { label: l10n.mark('OpenAI API data controls'), url: 'https://developers.openai.com/api/docs/guides/your-data' },
     popular: [
       { label: 'Flagship', match: /^gpt-\d+(\.\d+)?$/ },
       { label: 'Mini', match: /^gpt-\d+(\.\d+)?-mini$/ },
@@ -231,14 +232,14 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     apiKeyEnv: 'OPENROUTER_API_KEY',
     needsKey: true,
     family: 'cloud',
-    caption: 'Models from many providers with one key',
-    keyHint: 'Get an API key on OpenRouter',
+    caption: l10n.mark('Models from many providers with one key'),
+    keyHint: l10n.mark('Get an API key on OpenRouter'),
     keyUrl: 'https://openrouter.ai/keys',
     pricingUrl: 'https://openrouter.ai/pricing',
     policy: {
-      label: 'OpenRouter privacy policy',
+      label: l10n.mark('OpenRouter privacy policy'),
       url: 'https://openrouter.ai/privacy',
-      note: 'OpenRouter passes each request on to the provider that serves the model, whose own terms apply as well.',
+      note: l10n.mark('OpenRouter passes each request on to the provider that serves the model, whose own terms apply as well.'),
     },
     popular: [
       { label: 'Claude Sonnet', match: /^anthropic\/claude-sonnet-\d/ },
@@ -255,11 +256,11 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     apiKeyEnv: 'GEMINI_API_KEY',
     needsKey: true,
     family: 'cloud',
-    caption: 'Gemini models, API key from Google AI Studio',
-    keyHint: 'Get an API key in Google AI Studio',
+    caption: l10n.mark('Gemini models, API key from Google AI Studio'),
+    keyHint: l10n.mark('Get an API key in Google AI Studio'),
     keyUrl: 'https://aistudio.google.com/apikey',
     pricingUrl: 'https://ai.google.dev/gemini-api/docs/pricing',
-    policy: { label: 'Gemini API terms and data use', url: 'https://ai.google.dev/gemini-api/terms' },
+    policy: { label: l10n.mark('Gemini API terms and data use'), url: 'https://ai.google.dev/gemini-api/terms' },
     popular: [
       { label: 'Flash', match: /(^|\/)gemini-\d+(\.\d+)?-flash$/ },
       { label: 'Pro', match: /(^|\/)gemini-\d+(\.\d+)?-pro$/ },
@@ -274,11 +275,11 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     apiKeyEnv: 'GROQ_API_KEY',
     needsKey: true,
     family: 'cloud',
-    caption: 'Fast open models such as Llama and Qwen',
-    keyHint: 'Get an API key in the Groq console',
+    caption: l10n.mark('Fast open models such as Llama and Qwen'),
+    keyHint: l10n.mark('Get an API key in the Groq console'),
     keyUrl: 'https://console.groq.com/keys',
     pricingUrl: 'https://console.groq.com/docs/models',
-    policy: { label: 'Groq: your data in GroqCloud', url: 'https://console.groq.com/docs/your-data' },
+    policy: { label: l10n.mark('Groq: your data in GroqCloud'), url: 'https://console.groq.com/docs/your-data' },
     popular: [
       { label: 'GPT-OSS', match: /^openai\/gpt-oss-\d+b$/ },
       { label: 'Llama', match: /^(meta-llama\/)?llama-\d/, exclude: /guard|prompt/ },
@@ -293,11 +294,11 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     apiKeyEnv: 'MISTRAL_API_KEY',
     needsKey: true,
     family: 'cloud',
-    caption: 'Mistral models, API key from Mistral',
-    keyHint: 'Get an API key in the Mistral console',
+    caption: l10n.mark('Mistral models, API key from Mistral'),
+    keyHint: l10n.mark('Get an API key in the Mistral console'),
     keyUrl: 'https://console.mistral.ai/api-keys',
     pricingUrl: 'https://mistral.ai/pricing',
-    policy: { label: 'Mistral AI privacy policy', url: 'https://legal.mistral.ai/terms/privacy-policy/' },
+    policy: { label: l10n.mark('Mistral AI privacy policy'), url: 'https://legal.mistral.ai/terms/privacy-policy/' },
     popular: [
       { label: 'Medium', match: /^mistral-medium-/, prefer: /-latest$/ },
       { label: 'Large', match: /^mistral-large-/, prefer: /-latest$/ },
@@ -312,11 +313,11 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     apiKeyEnv: 'DEEPSEEK_API_KEY',
     needsKey: true,
     family: 'cloud',
-    caption: 'DeepSeek chat and reasoning models',
-    keyHint: 'Get an API key on the DeepSeek platform',
+    caption: l10n.mark('DeepSeek chat and reasoning models'),
+    keyHint: l10n.mark('Get an API key on the DeepSeek platform'),
     keyUrl: 'https://platform.deepseek.com/api_keys',
     pricingUrl: 'https://api-docs.deepseek.com/quick_start/pricing',
-    policy: { label: 'DeepSeek privacy policy', url: 'https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html' },
+    policy: { label: l10n.mark('DeepSeek privacy policy'), url: 'https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html' },
     popular: [
       { label: 'Chat', match: /^deepseek-chat/ },
       { label: 'Reasoner', match: /^deepseek-reasoner/ },
@@ -329,13 +330,13 @@ export const AI_ENGINE_PRESETS: readonly AiEnginePreset[] = [
     baseUrl: '',
     needsKey: false,
     family: 'host',
-    caption: 'Copilot’s models in VS Code, no key needed',
-    keyHint: 'No key: VS Code signs in to GitHub Copilot for you. Needs a Copilot plan and the GitHub Copilot Chat extension.',
+    caption: l10n.mark('Copilot’s models in VS Code, no key needed'),
+    keyHint: l10n.mark('No key: VS Code signs in to GitHub Copilot for you. Needs a Copilot plan and the GitHub Copilot Chat extension.'),
     pricingUrl: 'https://github.com/features/copilot/plans',
     policy: {
-      label: 'GitHub Copilot Trust Center',
+      label: l10n.mark('GitHub Copilot Trust Center'),
       url: 'https://copilot.github.trust.page/',
-      note: 'Text goes to GitHub’s Copilot service under your Copilot plan; individual and business plans handle data differently.',
+      note: l10n.mark('Text goes to GitHub’s Copilot service under your Copilot plan; individual and business plans handle data differently.'),
     },
   },
 ];

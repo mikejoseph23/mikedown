@@ -12,6 +12,7 @@
  * Desktop's `request_log.rs` ports `aiTimingLogParts`; keep them in step.
  */
 
+import * as l10n from '../shared/l10n';
 import type { AiCompletionResult } from './types';
 
 /** Characters per token for the estimate when the engine reports no usage. */
@@ -59,13 +60,17 @@ export function aiResultStats(result: Pick<AiCompletionResult, 'text' | 'usage' 
 /** "0.8 s", "2.4 s", "12 s". */
 export function formatAiSeconds(ms: number): string {
   const s = ms / 1000;
-  return s < 10 ? `${s.toFixed(1)} s` : `${Math.round(s)} s`;
+  return l10n.t({ message: '{0} s', args: [s < 10 ? s.toFixed(1) : Math.round(s)], comment: ['A duration in seconds, such as 2.4 s'] });
+}
+
+function tokensPerSecondNumber(tps: number, approximate: boolean): string {
+  const n = tps < 10 ? tps.toFixed(1) : String(Math.round(tps));
+  return `${approximate ? '~' : ''}${n}`;
 }
 
 /** "38 tok/s", "~38 tok/s", "4.5 tok/s". */
 export function formatAiTokensPerSecond(tps: number, approximate: boolean): string {
-  const n = tps < 10 ? tps.toFixed(1) : String(Math.round(tps));
-  return `${approximate ? '~' : ''}${n} tok/s`;
+  return l10n.t({ message: '{0} tok/s', args: [tokensPerSecondNumber(tps, approximate)], comment: ['Output speed in tokens per second, such as 38 tok/s or ~38 tok/s'] });
 }
 
 /** The footer text: "2.4 s · 38 tok/s", or just "2.4 s" with no speed. */
@@ -77,12 +82,13 @@ export function aiResultStatsText(stats: AiResultStats): string {
 /** The footer tooltip, one fact per line. */
 export function aiResultStatsTitle(stats: AiResultStats): string {
   const lines: string[] = [];
-  if (stats.firstTokenMs !== undefined) {lines.push(`First token after ${formatAiSeconds(stats.firstTokenMs)}`);}
-  lines.push(`Total ${formatAiSeconds(stats.totalMs)}`);
+  if (stats.firstTokenMs !== undefined) {lines.push(l10n.t('First token after {0}', formatAiSeconds(stats.firstTokenMs)));}
+  lines.push(l10n.t('Total {0}', formatAiSeconds(stats.totalMs)));
   if (stats.outputTokens !== undefined) {
-    lines.push(stats.approximate ? `About ${stats.outputTokens.toLocaleString('en-US')} output tokens (estimated from the text)` : `${stats.outputTokens.toLocaleString('en-US')} output tokens`);
+    const count = stats.outputTokens.toLocaleString('en-US');
+    lines.push(stats.approximate ? l10n.t('About {0} output tokens (estimated from the text)', count) : l10n.t('{0} output tokens', count));
   }
-  if (stats.inputTokens !== undefined) {lines.push(`${stats.inputTokens.toLocaleString('en-US')} input tokens`);}
+  if (stats.inputTokens !== undefined) {lines.push(l10n.t('{0} input tokens', stats.inputTokens.toLocaleString('en-US')));}
   if (stats.tokensPerSecond !== undefined) {lines.push(formatAiTokensPerSecond(stats.tokensPerSecond, stats.approximate));}
   return lines.join('\n');
 }
@@ -93,6 +99,7 @@ export function aiTimingLogParts(result: Pick<AiCompletionResult, 'text' | 'usag
   if (!stats) {return [];}
   const parts: string[] = [];
   if (stats.firstTokenMs !== undefined) {parts.push(`first token ${Math.round(stats.firstTokenMs)} ms`);}
-  if (stats.tokensPerSecond !== undefined) {parts.push(formatAiTokensPerSecond(stats.tokensPerSecond, stats.approximate));}
+  // The log stays in English, as Desktop's port writes it.
+  if (stats.tokensPerSecond !== undefined) {parts.push(`${tokensPerSecondNumber(stats.tokensPerSecond, stats.approximate)} tok/s`);}
   return parts;
 }

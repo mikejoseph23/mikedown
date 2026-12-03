@@ -5,6 +5,7 @@
  * settings overrides `enabled` and `task`.
  */
 
+import * as l10n from '../shared/l10n';
 import type { AiCapabilityRequirements } from './tasks';
 import type { AiFeatureSettings, AiSendsScope } from './types';
 
@@ -22,11 +23,12 @@ export interface AiFeatureDefinition {
   sends?: AiSendsScope;
 }
 
+/** `label` and `description` are tagged with `l10n.mark`: show them with `l10n.lookup`. */
 export const AI_FEATURES: readonly AiFeatureDefinition[] = [
   {
     id: 'rewrite',
-    label: 'Rewrite selection',
-    description: 'Shorter, longer, fix flow or a custom prompt, previewed before it replaces the selection. Explain and Translate switch with it.',
+    label: l10n.mark('Rewrite selection'),
+    description: l10n.mark('Shorter, longer, fix flow or a custom prompt, previewed before it replaces the selection. Explain and Translate switch with it.'),
     defaultEnabled: true,
     defaultTask: 'rewrite',
     requires: { chat: true, stream: true },
@@ -35,8 +37,8 @@ export const AI_FEATURES: readonly AiFeatureDefinition[] = [
   },
   {
     id: 'ghostText',
-    label: 'Inline suggestions',
-    description: 'Dim continuation text while you write. Sends the text around the cursor as you pause.',
+    label: l10n.mark('Inline suggestions'),
+    description: l10n.mark('Dim continuation text while you write. Sends the text around the cursor as you pause.'),
     // Separate opt-in even with the master switch on (brainstorm idea 1).
     defaultEnabled: false,
     defaultTask: 'continue',
@@ -46,8 +48,8 @@ export const AI_FEATURES: readonly AiFeatureDefinition[] = [
   },
   {
     id: 'chat',
-    label: 'Chat',
-    description: 'Ask about this document, or about your documentation bases (folders of markdown you choose), with numbered citations.',
+    label: l10n.mark('Chat'),
+    description: l10n.mark('Ask about this document, or about your documentation bases (folders of markdown you choose), with numbered citations.'),
     defaultEnabled: true,
     defaultTask: 'chat',
     requires: { chat: true, stream: true },
@@ -57,8 +59,8 @@ export const AI_FEATURES: readonly AiFeatureDefinition[] = [
   },
   {
     id: 'summary',
-    label: 'Summary',
-    description: 'Insert a summary or outline of the document.',
+    label: l10n.mark('Summary'),
+    description: l10n.mark('Insert a summary or outline of the document.'),
     defaultEnabled: true,
     defaultTask: 'summarize',
     requires: { chat: true },
@@ -67,8 +69,8 @@ export const AI_FEATURES: readonly AiFeatureDefinition[] = [
   },
   {
     id: 'frontmatter',
-    label: 'Frontmatter and tags',
-    description: 'Suggest a title, tags and other properties.',
+    label: l10n.mark('Frontmatter and tags'),
+    description: l10n.mark('Suggest a title, tags and other properties.'),
     defaultEnabled: true,
     defaultTask: 'structure',
     requires: { chat: true },
@@ -77,8 +79,8 @@ export const AI_FEATURES: readonly AiFeatureDefinition[] = [
   },
   {
     id: 'title',
-    label: 'Suggest titles',
-    description: 'Offer a few titles for the document.',
+    label: l10n.mark('Suggest titles'),
+    description: l10n.mark('Offer a few titles for the document.'),
     defaultEnabled: true,
     defaultTask: 'structure',
     requires: { chat: true },
@@ -87,8 +89,8 @@ export const AI_FEATURES: readonly AiFeatureDefinition[] = [
   },
   {
     id: 'altText',
-    label: 'Image alt text',
-    description: 'Describe pasted images for their alt text.',
+    label: l10n.mark('Image alt text'),
+    description: l10n.mark('Describe pasted images for their alt text.'),
     defaultEnabled: true,
     defaultTask: 'vision',
     requires: { vision: true },
