@@ -117,14 +117,22 @@ export const GHOST_BACKOFF_MAX_MS = 5000;
 
 const SILENT_REASONS: ReadonlySet<GhostErrorReason> = new Set<GhostErrorReason>(['cloudBlocked', 'consentDenied', 'capability', 'featureDisabled']);
 
+/** Router codes that mean "this is switched off or not set up", which ghost text stays quiet about. */
+const OFF_ROUTE_CODES: ReadonlySet<string> = new Set(['aiDisabled', 'featureDisabled', 'engineDisabled', 'modelDisabled', 'noRoute']);
+
 /**
  * Which reason an error stands for. `routeUnusableError` (ai-request.ts)
  * keeps `cloudBlocked` and `consentDenied` as codes but turns every other
- * unusable route into `unknown` with the router's sentence, so the two
- * silent ones that matter here are told apart by that sentence.
+ * unusable route into `unknown`, with the router's code in `unusable` and its
+ * sentence (in the UI's language) as the message. The code decides; the
+ * English sentence is only matched for an error that carries no code.
  */
 export function classifyGhostError(error: AiError): GhostErrorReason {
   if (error.code !== 'unknown') {return error.code;}
+  if (error.unusable !== undefined) {
+    if (OFF_ROUTE_CODES.has(error.unusable)) {return 'featureDisabled';}
+    return error.unusable === 'capability' ? 'capability' : 'unknown';
+  }
   if (/\bis turned off\.?$/i.test(error.message) || /^No engine and model is chosen/i.test(error.message)) {return 'featureDisabled';}
   if (/\blacks\b/.test(error.message)) {return 'capability';}
   return 'unknown';

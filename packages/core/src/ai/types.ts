@@ -599,6 +599,12 @@ export interface AiError {
   message: string;
   /** The engine the failed request went to (or the router turned down), when known. */
   engineId?: string;
+  /**
+   * The router's own code when the route could not be used (`featureDisabled`,
+   * `capability`, `noRoute`, ...). `message` is in the UI's language, so code
+   * that tells these cases apart reads this, never the sentence.
+   */
+  unusable?: string;
 }
 
 /**

@@ -109,7 +109,7 @@ export function makeAiError(code: AiErrorCode, message?: string): AiError {
 
 /** Any rejection value as an `AiError`: an `AiError` as is, an `AbortError` as `cancelled`, the rest `unknown`. */
 export function toAiError(err: unknown): AiError {
-  if (isAiError(err)) {return { code: err.code, message: err.message, ...(typeof err.engineId === 'string' ? { engineId: err.engineId } : {}) };}
+  if (isAiError(err)) {return { code: err.code, message: err.message, ...(typeof err.engineId === 'string' ? { engineId: err.engineId } : {}), ...(typeof err.unusable === 'string' ? { unusable: err.unusable } : {}) };}
   if (typeof err === 'object' && err !== null && (err as { name?: unknown }).name === 'AbortError') {return makeAiError('cancelled');}
   const message = err instanceof Error ? err.message : typeof err === 'string' ? err : l10n.lookup(AI_ERROR_COPY.unknown.message);
   return { code: 'unknown', message };

@@ -274,7 +274,7 @@ export function routeUnusableError(r: AiRouteUnusable): AiError {
     modelMissing: 'modelNotFound',
     modelNotListed: 'modelNotFound',
   };
-  const e = makeAiError(map[r.unusable] ?? 'unknown', r.reason);
+  const e: AiError = { ...makeAiError(map[r.unusable] ?? 'unknown', r.reason), unusable: r.unusable };
   return r.engineId ? { ...e, engineId: r.engineId } : e;
 }
 
