@@ -6,6 +6,10 @@ let workspaceFolders: { uri: { fsPath: string } }[] | undefined;
 const readFile = vi.fn();
 
 vi.mock('vscode', () => ({
+  l10n: {
+    t: (message: string, ...args: unknown[]) =>
+      message.replace(/\{(\d+)\}/g, (m, i: string) => (args[Number(i)] === undefined ? m : String(args[Number(i)]))),
+  },
   Uri: {
     file: (p: string) => ({ fsPath: p, toString: () => `file://${p}` }),
     parse: (s: string) => ({ fsPath: s, toString: () => s }),

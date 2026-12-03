@@ -11,7 +11,7 @@ import {
   applyAction,
   recordActiveDay,
 } from './supportPromptEligibility';
-import { CARD_COPY, SHARE_MESSAGE, FALLBACK_NOTICE_TEXT, BUTTON_LABELS } from './supportCopy';
+import { CARD_COPY, shareMessage, fallbackNoticeText, BUTTON_LABELS } from './supportCopy';
 
 export { SessionTracker } from './supportPromptEligibility';
 
@@ -122,7 +122,7 @@ export class SupportPrompt {
 
   private postCard(panel: vscode.WebviewPanel, reason: SupportCardReason): void {
     this.pendingReason.set(panel, reason);
-    void panel.webview.postMessage({ type: 'showSupportCard', reason, copy: CARD_COPY });
+    void panel.webview.postMessage({ type: 'showSupportCard', reason, copy: { ...CARD_COPY, buttons: { ...BUTTON_LABELS } } });
   }
 
   /** Webview → host `{ type: 'busy' }` — another card or the Settings modal was open, so nothing rendered. Not a show: `lastPrompt` is left untouched. */
@@ -166,7 +166,7 @@ export class SupportPrompt {
         void vscode.env.openExternal(vscode.Uri.parse(URLS.issue));
         break;
       case 'share':
-        void vscode.env.clipboard.writeText(SHARE_MESSAGE).then(() => {
+        void vscode.env.clipboard.writeText(shareMessage()).then(() => {
           void panel.webview.postMessage({ type: 'supportCopied' });
         });
         break;
@@ -184,7 +184,7 @@ export class SupportPrompt {
    */
   public showFallbackNotice(): void {
     const { review, share, feedback, later, never } = BUTTON_LABELS;
-    void vscode.window.showInformationMessage(FALLBACK_NOTICE_TEXT, review, share, feedback, later, never).then(choice => {
+    void vscode.window.showInformationMessage(fallbackNoticeText(), review, share, feedback, later, never).then(choice => {
       const now = Date.now();
       const state = readState(this.store, now);
 
@@ -212,7 +212,7 @@ export class SupportPrompt {
       } else if (action === 'feedback') {
         void vscode.env.openExternal(vscode.Uri.parse(URLS.issue));
       } else if (action === 'share') {
-        void vscode.env.clipboard.writeText(SHARE_MESSAGE);
+        void vscode.env.clipboard.writeText(shareMessage());
       }
     });
   }

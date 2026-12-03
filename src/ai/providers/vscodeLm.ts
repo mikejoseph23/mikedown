@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import { isAiError, makeAiError, type AiCompletionRequest, type AiCompletionResult, type AiDiscoveredModel, type AiEngineConfig, type AiError, type AiMessage, type AiModelConfig, type ProviderAdapter } from '@mikedown/core/ai';
 
 /**
@@ -12,7 +13,7 @@ import { isAiError, makeAiError, type AiCompletionRequest, type AiCompletionResu
  * list models and never send text, so they never prompt.
  *
  * The `vscode` API comes in through `VsCodeLmApi` (built in vscodeAi.ts), so
- * this file has no `vscode` import and tests run it against a fake.
+ * tests run it against a fake; the only `vscode` use here is `vscode.l10n`.
  */
 
 /** The parts of `vscode.LanguageModelChat` this adapter uses. */
@@ -40,10 +41,16 @@ export interface VsCodeLmApi {
 export const VSCODE_LM_VENDOR = 'copilot';
 
 /** Shown in VS Code's own permission prompt. */
-const JUSTIFICATION = 'MikeDown sends the text you ask about for AI writing help.';
+function justification(): string {
+  return vscode.l10n.t('MikeDown sends the text you ask about for AI writing help.');
+}
 
-const NO_MODELS = 'No GitHub Copilot model is available. Install the GitHub Copilot Chat extension and sign in.';
-const NO_PERMISSION = 'Allow MikeDown to use Copilot in the VS Code prompt.';
+function noModels(): string {
+  return vscode.l10n.t('No GitHub Copilot model is available. Install the GitHub Copilot Chat extension and sign in.');
+}
+function noPermission(): string {
+  return vscode.l10n.t('Allow MikeDown to use Copilot in the VS Code prompt.');
+}
 
 export function vscodeLmModelId(model: Pick<VsCodeLmModel, 'vendor' | 'family'>): string {
   return `${model.vendor}/${model.family}`;
@@ -60,11 +67,11 @@ export function vscodeLmError(err: unknown, signal?: AbortSignal): AiError {
   const code = typeof e.code === 'string' ? e.code : '';
   const message = typeof e.message === 'string' && e.message.trim() ? e.message.trim() : typeof err === 'string' ? err : '';
   if (e.name === 'Canceled' || e.name === 'AbortError') {return makeAiError('cancelled');}
-  if (code === 'NoPermissions') {return makeAiError('auth', NO_PERMISSION);}
-  if (code === 'NotFound') {return makeAiError('modelNotFound', message ? `Copilot model not found: ${message}` : 'That Copilot model is no longer available.');}
+  if (code === 'NoPermissions') {return makeAiError('auth', noPermission());}
+  if (code === 'NotFound') {return makeAiError('modelNotFound', message ? vscode.l10n.t('Copilot model not found: {0}', message) : vscode.l10n.t('That Copilot model is no longer available.'));}
   if (/quota|rate.?limit|too many requests/i.test(message)) {return makeAiError('rateLimited', message);}
-  if (code === 'Blocked') {return makeAiError('badOutput', message || 'GitHub Copilot blocked this request.');}
-  return makeAiError('unknown', message || 'GitHub Copilot did not answer.');
+  if (code === 'Blocked') {return makeAiError('badOutput', message || vscode.l10n.t('GitHub Copilot blocked this request.'));}
+  return makeAiError('unknown', message || vscode.l10n.t('GitHub Copilot did not answer.'));
 }
 
 function textOf(message: AiMessage): string {
@@ -103,7 +110,7 @@ export function createVsCodeLmAdapter(api: VsCodeLmApi): ProviderAdapter {
       } catch (err) {
         throw vscodeLmError(err, signal);
       }
-      if (models.length === 0) {throw makeAiError('unreachable', NO_MODELS);}
+      if (models.length === 0) {throw makeAiError('unreachable', noModels());}
       return models.map((m) => ({
         id: vscodeLmModelId(m),
         ...(m.name ? { label: m.name } : {}),
@@ -117,7 +124,7 @@ export function createVsCodeLmAdapter(api: VsCodeLmApi): ProviderAdapter {
       try {
         const models = await listVsCodeLmModels(api);
         const latencyMs = Date.now() - started;
-        return models.length > 0 ? { ok: true, latencyMs } : { ok: false, latencyMs, error: makeAiError('unreachable', NO_MODELS) };
+        return models.length > 0 ? { ok: true, latencyMs } : { ok: false, latencyMs, error: makeAiError('unreachable', noModels()) };
       } catch (err) {
         return { ok: false, latencyMs: Date.now() - started, error: vscodeLmError(err, signal) };
       }
@@ -140,8 +147,8 @@ export function createVsCodeLmAdapter(api: VsCodeLmApi): ProviderAdapter {
       signal.addEventListener('abort', onAbort, { once: true });
       try {
         const [chat] = await api.selectChatModels({ vendor, family });
-        if (!chat) {throw makeAiError('modelNotFound', `GitHub Copilot does not offer ${model.id} right now.`);}
-        const response = await chat.sendRequest(toVsCodeLmMessages(api, req.messages), { justification: JUSTIFICATION }, source.token);
+        if (!chat) {throw makeAiError('modelNotFound', vscode.l10n.t('GitHub Copilot does not offer {0} right now.', model.id));}
+        const response = await chat.sendRequest(toVsCodeLmMessages(api, req.messages), { justification: justification() }, source.token);
         let text = '';
         for await (const delta of response.text) {
           if (signal.aborted) {break;}

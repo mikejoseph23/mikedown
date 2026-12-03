@@ -2,7 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as vscode from 'vscode';
 import { SupportPrompt } from '../../src/supportPrompt';
 import { KEYS } from '../../src/supportPromptEligibility';
-import { SHARE_MESSAGE, BUTTON_LABELS, FALLBACK_NOTICE_TEXT } from '../../src/supportCopy';
+import { shareMessage, BUTTON_LABELS, fallbackNoticeText } from '../../src/supportCopy';
+
+const SHARE_MESSAGE = shareMessage();
+const FALLBACK_NOTICE_TEXT = fallbackNoticeText();
 
 /**
  * Fills gaps left by supportPrompt.test.ts / supportPromptEligibility.test.ts
@@ -23,6 +26,10 @@ import { SHARE_MESSAGE, BUTTON_LABELS, FALLBACK_NOTICE_TEXT } from '../../src/su
  */
 
 vi.mock('vscode', () => ({
+  l10n: {
+    t: (message: string, ...args: unknown[]) =>
+      message.replace(/\{(\d+)\}/g, (m, i: string) => (args[Number(i)] === undefined ? m : String(args[Number(i)]))),
+  },
   env: {
     openExternal: vi.fn(),
     clipboard: { writeText: vi.fn(async () => undefined) },

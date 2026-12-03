@@ -98,7 +98,7 @@ async function handleRequest(
     const entry = entries.get(parts[1]);
     if (!entry) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Export expired');
+      res.end(vscode.l10n.t('Export expired'));
       return;
     }
     res.writeHead(200, {

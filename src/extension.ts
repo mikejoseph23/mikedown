@@ -126,7 +126,7 @@ export function activate(context: vscode.ExtensionContext) {
       if (panel) {
         void panel.webview.postMessage({ type: 'requestExportHtml' });
       } else {
-        void vscode.window.showWarningMessage('Open a markdown file in MikeDown to export.');
+        void vscode.window.showWarningMessage(vscode.l10n.t('Open a markdown file in MikeDown to export.'));
       }
     })
   );
@@ -137,7 +137,7 @@ export function activate(context: vscode.ExtensionContext) {
       if (panel) {
         exportViaPrint(panel);
       } else {
-        void vscode.window.showWarningMessage('Open a markdown file in MikeDown to print.');
+        void vscode.window.showWarningMessage(vscode.l10n.t('Open a markdown file in MikeDown to print.'));
       }
     })
   );
@@ -148,7 +148,7 @@ export function activate(context: vscode.ExtensionContext) {
       if (panel) {
         void panel.webview.postMessage({ type: 'requestViewInBrowser' });
       } else {
-        void vscode.window.showWarningMessage('Open a markdown file in MikeDown to view in browser.');
+        void vscode.window.showWarningMessage(vscode.l10n.t('Open a markdown file in MikeDown to view in browser.'));
       }
     })
   );
@@ -173,7 +173,7 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand('mikedown.openWithMikeDown', async (uri?: vscode.Uri) => {
       const targetUri = uri ?? vscode.window.activeTextEditor?.document.uri;
       if (!targetUri) {
-        void vscode.window.showWarningMessage('No markdown file selected.');
+        void vscode.window.showWarningMessage(vscode.l10n.t('No markdown file selected.'));
         return;
       }
       await vscode.commands.executeCommand('vscode.openWith', targetUri, MarkdownEditorProvider.viewType);
@@ -196,7 +196,7 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand('mikedown.showDiff', async (fileUri?: vscode.Uri) => {
       const uri = fileUri ?? MarkdownEditorProvider.activeDocument?.uri;
       if (!uri) {
-        void vscode.window.showWarningMessage('No MikeDown editor is active.');
+        void vscode.window.showWarningMessage(vscode.l10n.t('No MikeDown editor is active.'));
         return;
       }
 
@@ -207,7 +207,7 @@ export function activate(context: vscode.ExtensionContext) {
       try {
         headContent = cp.execSync(`git show HEAD:"${relativePath}"`, { cwd, encoding: 'utf-8' });
       } catch {
-        void vscode.window.showWarningMessage('No git history found for this file.');
+        void vscode.window.showWarningMessage(vscode.l10n.t('No git history found for this file.'));
         return;
       }
 
@@ -229,7 +229,7 @@ export function activate(context: vscode.ExtensionContext) {
       const diffPath = uri.path + '.diff';
       const leftUri = vscode.Uri.from({ scheme: 'mikedown-diff', path: diffPath, query: leftKey });
       const rightUri = vscode.Uri.from({ scheme: 'mikedown-diff', path: diffPath, query: rightKey });
-      const title = `${vscode.workspace.asRelativePath(uri)} (Git Diff)`;
+      const title = vscode.l10n.t('{0} (Git Diff)', vscode.workspace.asRelativePath(uri));
 
       await vscode.commands.executeCommand('vscode.diff', leftUri, rightUri, title);
 
@@ -329,7 +329,7 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.languages.registerDocumentSymbolProvider(
       { language: 'markdown', scheme: 'file' },
       new MarkdownOutlineSymbolProvider(),
-      { label: 'MikeDown Headings' }
+      { label: vscode.l10n.t('MikeDown Headings') }
     )
   );
 
@@ -468,7 +468,7 @@ function registerAi(context: vscode.ExtensionContext): void {
         // Straight to the AI Engines page; the gear's AI tab is the summary.
         void panel.webview.postMessage({ type: 'command', command: 'openAiSettings', page: true });
       } else {
-        void vscode.window.showInformationMessage('Open a markdown file in MikeDown to change its AI settings (toolbar gear, AI tab).');
+        void vscode.window.showInformationMessage(vscode.l10n.t('Open a markdown file in MikeDown to change its AI settings (toolbar gear, AI tab).'));
       }
     }),
     // Opens the webview's rewrite popover on the selection (Cmd/Ctrl+Alt+K).
@@ -503,7 +503,7 @@ function registerAi(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('mikedown.ai.testAllEngines', async () => {
       output.show(true);
       await vscode.window.withProgress(
-        { location: vscode.ProgressLocation.Window, title: 'MikeDown: testing AI engines' },
+        { location: vscode.ProgressLocation.Window, title: vscode.l10n.t('MikeDown: testing AI engines') },
         () => service.testAllEngines()
       );
     })

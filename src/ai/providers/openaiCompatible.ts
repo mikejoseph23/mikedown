@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import {
   buildAuthHeaders,
   buildCompletionBody,
@@ -102,7 +103,7 @@ export async function probeModelList(
   } catch (err) {
     let error = networkError(err, url);
     if (error.code === 'modelNotFound') {
-      error = makeAiError('unreachable', `${url} was not found (HTTP 404). Check the base URL.`);
+      error = makeAiError('unreachable', vscode.l10n.t('{0} was not found (HTTP 404). Check the base URL.', url));
     }
     return { ok: false, latencyMs: Date.now() - started, error };
   }
@@ -157,7 +158,7 @@ export function createChatCompletionsAdapter(parts: ChatCompletionsAdapterParts,
     async embed(engine, apiKey, model, texts, signal) {
       const url = engineEndpoints(engine).embeddings;
       const body = buildEmbeddingsBody(parts.kind, model, texts);
-      if (!url || !body) {throw makeAiError('unknown', `${engine.name} has no embeddings endpoint.`);}
+      if (!url || !body) {throw makeAiError('unknown', vscode.l10n.t('{0} has no embeddings endpoint.', engine.name));}
       const json = await requestJson(ctx.fetch, url, { method: 'POST', headers: buildAuthHeaders(parts.kind, apiKey), body }, signal, 0);
       return parseEmbeddingsResponse(json);
     },

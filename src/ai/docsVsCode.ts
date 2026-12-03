@@ -5,7 +5,7 @@ import { getSettings } from '../settings';
 import { DocsHost, readBounded, type DocsEntryKind, type DocsFs } from './docsHost';
 
 /**
- * The VS Code wiring for `DocsHost` (docsHost.ts has none): the file system
+ * The VS Code wiring for `DocsHost` (docsHost.ts uses only `vscode.l10n`): the file system
  * (`vscode.workspace.fs` for walking and reading, Node's `realpath` for
  * canonicalizing), one `FileSystemWatcher` per root, the user-level settings
  * and the workspace folder picker. Read-only apart from `saveBases`, which
@@ -43,13 +43,13 @@ export function createVsCodeDocsFs(): DocsFs {
 export async function pickWorkspaceFolder(): Promise<string | null> {
   const folders = vscode.workspace.workspaceFolders ?? [];
   if (folders.length === 0) {
-    void vscode.window.showInformationMessage('MikeDown: open a folder first, or type the path of the folder to add.');
+    void vscode.window.showInformationMessage(vscode.l10n.t('MikeDown: open a folder first, or type the path of the folder to add.'));
     return null;
   }
   if (folders.length === 1) {return folders[0].uri.fsPath;}
   const pick = await vscode.window.showQuickPick(
     folders.map((f) => ({ label: f.name, description: f.uri.fsPath, fsPath: f.uri.fsPath })),
-    { title: 'Add a workspace folder as a documentation base', placeHolder: 'Choose a folder' },
+    { title: vscode.l10n.t('Add a workspace folder as a documentation base'), placeHolder: vscode.l10n.t('Choose a folder') },
   );
   return pick ? pick.fsPath : null;
 }

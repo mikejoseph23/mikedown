@@ -1,5 +1,6 @@
 import * as nodeFs from 'fs';
 import * as nodePath from 'path';
+import * as vscode from 'vscode';
 import {
   DOCS_BUILD_BUDGET_MS,
   DOCS_KEYWORD_TOP,
@@ -397,12 +398,12 @@ export function extractDocsLinks(markdown: string): AiDocsLink[] {
  * message cannot wipe the user's bases.
  */
 export function prepareBasesForSave(current: readonly AiDocBase[], incoming: unknown, genId?: (name: string) => string): { bases: AiDocBase[]; warnings: string[] } {
-  if (!Array.isArray(incoming)) {throw new Error('Documentation bases must be a list.');}
-  if (incoming.length > DOCS_MAX_BASES) {throw new Error(`At most ${DOCS_MAX_BASES} documentation bases.`);}
+  if (!Array.isArray(incoming)) {throw new Error(vscode.l10n.t('Documentation bases must be a list.'));}
+  if (incoming.length > DOCS_MAX_BASES) {throw new Error(vscode.l10n.t('At most {0} documentation bases.', DOCS_MAX_BASES));}
   const warnings: string[] = [];
   const bases = parseDocBases(incoming, genId ?? generateAiId, (m) => warnings.push(m));
   if (bases.length === 0 && incoming.length > 0 && current.length > 0) {
-    throw new Error(`None of the documentation bases were valid, so nothing was saved: ${warnings[0] ?? 'unknown reason'}`);
+    throw new Error(vscode.l10n.t('None of the documentation bases were valid, so nothing was saved: {0}', warnings[0] ?? vscode.l10n.t('unknown reason')));
   }
   return { bases, warnings };
 }
@@ -767,7 +768,7 @@ export class DocsHost {
 
   /** The base's built index: cached while fresh, otherwise walked (deduped across concurrent callers). */
   private async ensureBuilt(base: AiDocBase, force = false): Promise<BuiltBase> {
-    if (this.disposed) {throw new Error('Documentation bases are no longer available.');}
+    if (this.disposed) {throw new Error(vscode.l10n.t('Documentation bases are no longer available.'));}
     this.reconcile();
     let entry = this.entries.get(base.id);
     if (!entry) {
@@ -823,10 +824,10 @@ export class DocsHost {
   /** The configured base with this id, enabled and with at least one root found. Rejects otherwise (A9). */
   private async activeBase(baseId: string, force = false): Promise<{ base: AiDocBase; built: BuiltBase }> {
     const base = typeof baseId === 'string' ? this.bases().find((b) => b.id === baseId) : undefined;
-    if (!base) {throw new Error('Unknown documentation base.');}
-    if (!base.enabled) {throw new Error(`The documentation base "${base.name}" is turned off.`);}
+    if (!base) {throw new Error(vscode.l10n.t('Unknown documentation base.'));}
+    if (!base.enabled) {throw new Error(vscode.l10n.t('The documentation base "{0}" is turned off.', base.name));}
     const built = await this.ensureBuilt(base, force);
-    if (!built.rootStatuses.some((r) => r.found)) {throw new Error(`The documentation base "${base.name}" has no folder that can be read (Root not found).`);}
+    if (!built.rootStatuses.some((r) => r.found)) {throw new Error(vscode.l10n.t('The documentation base "{0}" has no folder that can be read (Root not found).', base.name));}
     return { base, built };
   }
 
@@ -1016,7 +1017,7 @@ export class DocsHost {
 
   async saveBases(incoming: unknown): Promise<void> {
     const deps = this.deps;
-    if (!deps.writeBases) {throw new Error('Saving documentation bases is not available.');}
+    if (!deps.writeBases) {throw new Error(vscode.l10n.t('Saving documentation bases is not available.'));}
     const { bases } = prepareBasesForSave(this.bases(), incoming, deps.generateId);
     await deps.writeBases(bases);
     this.reconcile();

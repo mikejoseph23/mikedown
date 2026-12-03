@@ -180,15 +180,15 @@ export async function writeRenderedHtml(
 ): Promise<void> {
   const uri = await vscode.window.showSaveDialog({
     defaultUri: vscode.Uri.file(suggestedName.replace(/\.md$/, '.html')),
-    filters: { 'HTML Files': ['html'] },
-    saveLabel: 'Export as HTML',
+    filters: { [vscode.l10n.t('HTML Files')]: ['html'] },
+    saveLabel: vscode.l10n.t('Export as HTML'),
   });
   if (!uri) {return;}
 
   const title = path.basename(suggestedName, path.extname(suggestedName));
   const fullHtml = buildFullHtml(renderedHtml, title);
   await vscode.workspace.fs.writeFile(uri, Buffer.from(fullHtml, 'utf8'));
-  void vscode.window.showInformationMessage(`Exported to ${path.basename(uri.fsPath)}`);
+  void vscode.window.showInformationMessage(vscode.l10n.t('Exported to {0}', path.basename(uri.fsPath)));
 }
 
 /**
@@ -244,12 +244,12 @@ async function saveForLocalOpen(
 ): Promise<void> {
   const uri = await vscode.window.showSaveDialog({
     defaultUri: vscode.Uri.file(`${title}.html`),
-    filters: { 'HTML Files': ['html'] },
-    saveLabel: autoPrint ? 'Save for Printing' : 'Save HTML',
+    filters: { [vscode.l10n.t('HTML Files')]: ['html'] },
+    saveLabel: autoPrint ? vscode.l10n.t('Save for Printing') : vscode.l10n.t('Save HTML'),
   });
   if (!uri) {
     void vscode.window.showWarningMessage(
-      "MikeDown couldn't open a browser from this remote session. Use Export as HTML and open the file on your local machine."
+      vscode.l10n.t("MikeDown couldn't open a browser from this remote session. Use Export as HTML and open the file on your local machine.")
     );
     return;
   }
@@ -257,8 +257,8 @@ async function saveForLocalOpen(
   const where = uri.fsPath;
   void vscode.window.showInformationMessage(
     autoPrint
-      ? `Saved to ${where} — open it from your local machine and press Ctrl/Cmd+P to print.`
-      : `Saved to ${where} — open it from your local machine.`
+      ? vscode.l10n.t('Saved to {0} — open it from your local machine and press Ctrl/Cmd+P to print.', where)
+      : vscode.l10n.t('Saved to {0} — open it from your local machine.', where)
   );
 }
 

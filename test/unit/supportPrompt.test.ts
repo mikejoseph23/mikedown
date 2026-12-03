@@ -2,11 +2,17 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as vscode from 'vscode';
 import { SupportPrompt, SessionTracker } from '../../src/supportPrompt';
 import { THRESHOLDS, KEYS } from '../../src/supportPromptEligibility';
-import { SHARE_MESSAGE } from '../../src/supportCopy';
+import { shareMessage } from '../../src/supportCopy';
+
+const SHARE_MESSAGE = shareMessage();
 
 // Mock vscode module — pattern from test/unit/defaultEditorPrompt.test.ts.
 // Only the surface src/supportPrompt.ts actually touches.
 vi.mock('vscode', () => ({
+  l10n: {
+    t: (message: string, ...args: unknown[]) =>
+      message.replace(/\{(\d+)\}/g, (m, i: string) => (args[Number(i)] === undefined ? m : String(args[Number(i)]))),
+  },
   env: {
     openExternal: vi.fn(),
     clipboard: { writeText: vi.fn(async () => undefined) },

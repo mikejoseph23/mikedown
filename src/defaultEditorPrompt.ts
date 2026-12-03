@@ -26,11 +26,6 @@ const KEYS = {
 
 type Dismissal = 'notNow' | 'never' | 'accepted';
 
-const MESSAGE = 'Make MikeDown the default editor for Markdown files? Clicking a .md file will open it in MikeDown\'s WYSIWYG view instead of the plain text editor.';
-
-const YES  = 'Yes';
-const NOT_NOW = 'Not now';
-const NEVER = "Don't ask again";
 
 /** True if `workbench.editorAssociations` already maps `*.md` to MikeDown. */
 export function isMikeDownDefaultEditor(): boolean {
@@ -59,20 +54,24 @@ export function shouldOfferDefaultEditorPrompt(context: vscode.ExtensionContext)
 /** Runs the "Open with MikeDown" default-editor command, with a confirmation toast. */
 export async function setAsDefaultEditorCommand(context: vscode.ExtensionContext): Promise<void> {
   if (isMikeDownDefaultEditor()) {
-    void vscode.window.showInformationMessage('MikeDown is already your default editor for Markdown files.');
+    void vscode.window.showInformationMessage(vscode.l10n.t('MikeDown is already your default editor for Markdown files.'));
     return;
   }
   await applyMikeDownAsDefaultEditor();
   await context.globalState.update(KEYS.offeredAt, Date.now());
   await context.globalState.update(KEYS.dismissal, 'accepted' satisfies Dismissal);
-  void vscode.window.showInformationMessage('MikeDown is now your default editor for Markdown files.');
+  void vscode.window.showInformationMessage(vscode.l10n.t('MikeDown is now your default editor for Markdown files.'));
 }
 
 /** Call once on activation. Shows the first-run toast if eligible. */
 export function maybeOfferDefaultEditorPrompt(context: vscode.ExtensionContext): void {
   if (!shouldOfferDefaultEditorPrompt(context)) {return;}
 
-  void vscode.window.showInformationMessage(MESSAGE, YES, NOT_NOW, NEVER).then(async choice => {
+  const message = vscode.l10n.t('Make MikeDown the default editor for Markdown files? Clicking a .md file will open it in MikeDown\'s WYSIWYG view instead of the plain text editor.');
+  const YES = vscode.l10n.t('Yes');
+  const NOT_NOW = vscode.l10n.t('Not now');
+  const NEVER = vscode.l10n.t("Don't ask again");
+  void vscode.window.showInformationMessage(message, YES, NOT_NOW, NEVER).then(async choice => {
     // Any response (including dismissing via X / Esc, which resolves
     // `choice` to undefined) counts as "asked" — this is a one-time offer,
     // not a recurring nag, so we never re-show it automatically. Users can

@@ -15,10 +15,13 @@ export function servedLabel(result: Pick<AiCompletionResult, 'served'>, settings
   const engine = settings?.engines.find((e) => e.id === served.engineId);
   const model = engine?.models.find((m) => m.id === served.modelId);
   const modelName = model?.label || served.modelId;
-  const where = served.isLocal ? 'local' : 'cloud';
   return {
-    text: `$(${served.isLocal ? 'home' : 'cloud'}) AI: ${where} · ${served.engineName} · ${modelName}`,
-    tooltip: `Last AI request served by ${served.engineName} (${where}), model ${served.modelId}. Click for AI settings.`,
+    text: `$(${served.isLocal ? 'home' : 'cloud'}) ` + (served.isLocal
+      ? vscode.l10n.t('AI: local · {0} · {1}', served.engineName, modelName)
+      : vscode.l10n.t('AI: cloud · {0} · {1}', served.engineName, modelName)),
+    tooltip: served.isLocal
+      ? vscode.l10n.t('Last AI request served by {0} (local), model {1}. Click for AI settings.', served.engineName, served.modelId)
+      : vscode.l10n.t('Last AI request served by {0} (cloud), model {1}. Click for AI settings.', served.engineName, served.modelId),
   };
 }
 
@@ -32,17 +35,25 @@ export function routeLabel(settings: AiSettings, statuses: readonly AiEngineStat
   const engine = settings.engines.find((e) => e.id === route.engineId);
   const model = engine?.models.find((m) => m.id === route.modelId);
   const engineName = engine?.name || route.engineId;
-  const where = route.isLocal ? 'local' : 'cloud';
+  const modelName = model?.label || route.modelId;
   return {
-    text: `$(${route.isLocal ? 'home' : 'cloud'}) AI: ${where} · ${engineName} · ${model?.label || route.modelId}`,
-    tooltip: `Next AI request goes to ${engineName} (${where}), model ${route.modelId}. Click for AI settings.`,
+    text: `$(${route.isLocal ? 'home' : 'cloud'}) ` + (route.isLocal
+      ? vscode.l10n.t('AI: local · {0} · {1}', engineName, modelName)
+      : vscode.l10n.t('AI: cloud · {0} · {1}', engineName, modelName)),
+    tooltip: route.isLocal
+      ? vscode.l10n.t('Next AI request goes to {0} (local), model {1}. Click for AI settings.', engineName, route.modelId)
+      : vscode.l10n.t('Next AI request goes to {0} (cloud), model {1}. Click for AI settings.', engineName, route.modelId),
     engineId: route.engineId,
     modelId: route.modelId,
   };
 }
 
-const IDLE_TEXT = '$(sparkle) AI';
-const IDLE_TOOLTIP = 'MikeDown AI: no request yet. Click for AI settings.';
+function idleText(): string {
+  return `$(sparkle) ${vscode.l10n.t('AI')}`;
+}
+function idleTooltip(): string {
+  return vscode.l10n.t('MikeDown AI: no request yet. Click for AI settings.');
+}
 
 export class AiStatusBar {
   private readonly item: vscode.StatusBarItem;
@@ -54,10 +65,10 @@ export class AiStatusBar {
   constructor() {
     // Just right of the document stats (100 to 103).
     this.item = vscode.window.createStatusBarItem('mikedown.ai', vscode.StatusBarAlignment.Right, 99);
-    this.item.name = 'MikeDown AI';
+    this.item.name = vscode.l10n.t('MikeDown AI');
     this.item.command = 'mikedown.openAiSettings';
-    this.item.text = IDLE_TEXT;
-    this.item.tooltip = IDLE_TOOLTIP;
+    this.item.text = idleText();
+    this.item.tooltip = idleTooltip();
   }
 
   /** From the `mikedown.ai.enabled` setting. */
@@ -97,8 +108,8 @@ export class AiStatusBar {
       this.item.text = next.text;
       this.item.tooltip = next.tooltip;
     } else {
-      this.item.text = IDLE_TEXT;
-      this.item.tooltip = IDLE_TOOLTIP;
+      this.item.text = idleText();
+      this.item.tooltip = idleTooltip();
     }
     this.refresh();
   }

@@ -24,10 +24,10 @@ export class StatusBarManager {
     this.charCountItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 101);
     this.readingTimeItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
 
-    this.selectionItem.tooltip = 'Selection word / character count';
-    this.wordCountItem.tooltip = 'Document word count';
-    this.charCountItem.tooltip = 'Document character count';
-    this.readingTimeItem.tooltip = 'Estimated reading time';
+    this.selectionItem.tooltip = vscode.l10n.t('Selection word / character count');
+    this.wordCountItem.tooltip = vscode.l10n.t('Document word count');
+    this.charCountItem.tooltip = vscode.l10n.t('Document character count');
+    this.readingTimeItem.tooltip = vscode.l10n.t('Estimated reading time');
   }
 
   /**
@@ -39,9 +39,9 @@ export class StatusBarManager {
     const words = countWords(plainText);
     const chars = plainText.length;
     const minutes = readingMinutes(words);
-    this.wordCountItem.text = `$(symbol-string) ${words.toLocaleString()} words`;
-    this.charCountItem.text = `${chars.toLocaleString()} chars`;
-    this.readingTimeItem.text = `$(clock) ${minutes} min read`;
+    this.wordCountItem.text = `$(symbol-string) ${vscode.l10n.t('{0} words', words.toLocaleString())}`;
+    this.charCountItem.text = vscode.l10n.t('{0} chars', chars.toLocaleString());
+    this.readingTimeItem.text = `$(clock) ${vscode.l10n.t('{0} min read', minutes)}`;
     this.wordCountItem.show();
     this.charCountItem.show();
     this.readingTimeItem.show();
@@ -52,9 +52,19 @@ export class StatusBarManager {
       this.selectionItem.hide();
       return;
     }
-    const wordsLabel = words === 1 ? 'word' : 'words';
-    const charsLabel = chars === 1 ? 'char' : 'chars';
-    this.selectionItem.text = `$(list-selection) ${words.toLocaleString()} ${wordsLabel} · ${chars.toLocaleString()} ${charsLabel} selected`;
+    const w = words.toLocaleString();
+    const c = chars.toLocaleString();
+    let label: string;
+    if (words === 1) {
+      label = chars === 1
+        ? vscode.l10n.t('{0} word · {1} char selected', w, c)
+        : vscode.l10n.t('{0} word · {1} chars selected', w, c);
+    } else {
+      label = chars === 1
+        ? vscode.l10n.t('{0} words · {1} char selected', w, c)
+        : vscode.l10n.t('{0} words · {1} chars selected', w, c);
+    }
+    this.selectionItem.text = `$(list-selection) ${label}`;
     this.selectionItem.show();
   }
 

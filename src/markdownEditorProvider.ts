@@ -156,7 +156,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     try {
       await vscode.workspace.fs.stat(uri);
     } catch {
-      void vscode.window.showWarningMessage(`MikeDown could not find ${path.basename(target)}. It may have moved or been deleted.`);
+      void vscode.window.showWarningMessage(vscode.l10n.t('MikeDown could not find {0}. It may have moved or been deleted.', path.basename(target)));
       return;
     }
     if (section) {
@@ -167,7 +167,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       await vscode.commands.executeCommand('vscode.openWith', uri, 'mikedown.editor', { viewColumn });
     } catch (err) {
       MarkdownEditorProvider.pendingSectionReveal.delete(target);
-      void vscode.window.showWarningMessage(`MikeDown could not open ${path.basename(target)}: ${String(err)}`);
+      void vscode.window.showWarningMessage(vscode.l10n.t('MikeDown could not open {0}: {1}', path.basename(target), String(err)));
     }
   }
 
@@ -423,14 +423,16 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     // source: 'slashMenu' — show a dedicated toast with Open Settings /
     // Undo instead of (not in addition to) the generic save toast.
     if (message.source === 'slashMenu') {
+      const openSettings = vscode.l10n.t('Open Settings');
+      const undo = vscode.l10n.t('Undo');
       void vscode.window.showInformationMessage(
-        'Slash commands are turned off. You can turn them back on in MikeDown Settings → Behavior.',
-        'Open Settings',
-        'Undo'
+        vscode.l10n.t('Slash commands are turned off. You can turn them back on in MikeDown Settings → Behavior.'),
+        openSettings,
+        undo
       ).then(selection => {
-        if (selection === 'Open Settings') {
+        if (selection === openSettings) {
           void webviewPanel.webview.postMessage({ type: 'command', command: 'openSettings', tab: 'behavior' });
-        } else if (selection === 'Undo') {
+        } else if (selection === undo) {
           updateSetting(vscode.workspace.getConfiguration('mikedown'), 'slashCommands.enabled', true);
         }
         // Dismissing (selection undefined) does nothing.
@@ -438,7 +440,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     } else if (!(message as any).silent) {
       // "Add to Dictionary" saves silently — a toast on every added word
       // would be noise.
-      void vscode.window.showInformationMessage('MikeDown settings saved.');
+      void vscode.window.showInformationMessage(vscode.l10n.t('MikeDown settings saved.'));
     }
   }
 
@@ -1020,7 +1022,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
           const provider = MarkdownEditorProvider.tagProvider;
           const paths = provider ? provider.getDocsForTag(tag) : [];
           if (paths.length === 0) {
-            void vscode.window.showInformationMessage(`No documents tagged #${tag}.`);
+            void vscode.window.showInformationMessage(vscode.l10n.t('No documents tagged #{0}.', tag));
             break;
           }
           const picks = paths.map(fsPath => {
@@ -1031,8 +1033,8 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
             return { label: path.basename(fsPath), description: rel, fsPath };
           });
           const chosen = await vscode.window.showQuickPick(picks, {
-            title: `Documents tagged #${tag}`,
-            placeHolder: `${picks.length} document${picks.length === 1 ? '' : 's'}`,
+            title: vscode.l10n.t('Documents tagged #{0}', tag),
+            placeHolder: picks.length === 1 ? vscode.l10n.t('1 document') : vscode.l10n.t('{0} documents', picks.length),
             matchOnDescription: true,
           });
           if (chosen) {
@@ -1184,7 +1186,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
           // Refuse path traversal; a wikilink target is a name (optionally with
           // forward-slash subpath), never an escape out of the workspace.
           if (rawTarget.split(/[\\/]/).some(seg => seg === '..')) {
-            void vscode.window.showWarningMessage(`MikeDown: cannot create "${rawTarget}" — invalid path.`);
+            void vscode.window.showWarningMessage(vscode.l10n.t('MikeDown: cannot create "{0}" — invalid path.', rawTarget));
             break;
           }
           const fileName = /\.(md|markdown)$/i.test(rawTarget) ? rawTarget : rawTarget + '.md';
@@ -1208,9 +1210,9 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
             let rel = path.relative(dir, newUri.fsPath).replace(/\\/g, '/');
             if (!rel.startsWith('.')) {rel = './' + rel;}
             void webviewPanel.webview.postMessage({ type: 'wikilinksResolved', results: [{ target: rawTarget, href: rel }] });
-            if (created) {void vscode.window.showInformationMessage(`MikeDown: created ${fileName}`);}
+            if (created) {void vscode.window.showInformationMessage(vscode.l10n.t('MikeDown: created {0}', fileName));}
           } catch {
-            void vscode.window.showErrorMessage(`MikeDown: could not create "${fileName}".`);
+            void vscode.window.showErrorMessage(vscode.l10n.t('MikeDown: could not create "{0}".', fileName));
           }
           break;
         }
@@ -1227,9 +1229,9 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         case 'headingRenameAmbiguous': {
           // The renamed heading's base slug is duplicated — anchors are
           // ambiguous, so we refuse to rewrite and warn instead (v1 scope).
-          const baseName = message.baseName || 'this heading';
+          const baseName = message.baseName || vscode.l10n.t('this heading');
           void vscode.window.showWarningMessage(
-            `"#${baseName}" appears multiple times in this document — links may need manual review after renaming.`
+            vscode.l10n.t('"#{0}" appears multiple times in this document — links may need manual review after renaming.', baseName)
           );
           break;
         }
@@ -1600,14 +1602,24 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     const pref = getSettings().headingRename.updateLinks;
 
     if (pref === 'ask') {
-      const fileWord = fileCount === 1 ? 'file' : 'files';
-      const linkWord = entries.length === 1 ? 'link' : 'links';
+      const links = entries.length;
+      let question: string;
+      if (links === 1) {
+        question = fileCount === 1
+          ? vscode.l10n.t('This heading is referenced by {0} link across {1} file. Update them to the new anchor?', links, fileCount)
+          : vscode.l10n.t('This heading is referenced by {0} link across {1} files. Update them to the new anchor?', links, fileCount);
+      } else {
+        question = fileCount === 1
+          ? vscode.l10n.t('This heading is referenced by {0} links across {1} file. Update them to the new anchor?', links, fileCount)
+          : vscode.l10n.t('This heading is referenced by {0} links across {1} files. Update them to the new anchor?', links, fileCount);
+      }
+      const updateLinks = vscode.l10n.t('Update Links');
       const choice = await vscode.window.showInformationMessage(
-        `This heading is referenced by ${entries.length} ${linkWord} across ${fileCount} ${fileWord}. Update them to the new anchor?`,
+        question,
         { modal: true },
-        'Update Links'
+        updateLinks
       );
-      if (choice !== 'Update Links') {return;}
+      if (choice !== updateLinks) {return;}
     }
     // pref === 'always' falls through and applies silently; 'never' never
     // reaches here (the webview suppresses the message entirely).
@@ -1738,20 +1750,21 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         });
 
         // Show a brief status-bar notification
-        vscode.window.setStatusBarMessage('$(refresh) Document auto-reloaded', 5000);
+        vscode.window.setStatusBarMessage(`$(refresh) ${vscode.l10n.t('Document auto-reloaded')}`, 5000);
       }
       return;
     }
 
     // Document has unsaved changes — prompt the user
+    const reload = vscode.l10n.t('Reload');
     const choice = await vscode.window.showInformationMessage(
-      'The file has been modified externally. Do you want to reload it? Your unsaved changes will be lost.',
+      vscode.l10n.t('The file has been modified externally. Do you want to reload it? Your unsaved changes will be lost.'),
       { modal: false },
-      'Reload',
-      'Keep'
+      reload,
+      vscode.l10n.t('Keep')
     );
 
-    if (choice === 'Reload') {
+    if (choice === reload) {
       // VS Code has already updated the TextDocument from disk; send new content to webview
       void webviewPanel.webview.postMessage({
         type: 'update',
@@ -1768,12 +1781,13 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
    * Callers still reply with their own `error` payload after this returns.
    */
   private async promptSaveDocumentFirstForImage(): Promise<void> {
+    const saveAs = vscode.l10n.t('Save As…');
     const pick = await vscode.window.showWarningMessage(
-      'MikeDown: save the document before pasting an image so the file can be written next to it.',
-      'Save As…',
-      'Cancel'
+      vscode.l10n.t('MikeDown: save the document before pasting an image so the file can be written next to it.'),
+      saveAs,
+      vscode.l10n.t('Cancel')
     );
-    if (pick === 'Save As…') {
+    if (pick === saveAs) {
       await vscode.commands.executeCommand('workbench.action.files.saveAs');
     }
   }
@@ -1789,9 +1803,9 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
   ): Promise<string> {
     if (settings.altText === 'prompt') {
       const prompted = await vscode.window.showInputBox({
-        prompt: 'Alt text for image (leave empty for none)',
+        prompt: vscode.l10n.t('Alt text for image (leave empty for none)'),
         value: '',
-        placeHolder: 'Describe the image for screen readers',
+        placeHolder: vscode.l10n.t('Describe the image for screen readers'),
       });
       return resolveAltText('prompt', filenameNoExt, prompted ?? '');
     }
@@ -1819,7 +1833,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     try {
       await fs.promises.mkdir(targetFolder, { recursive: true });
     } catch (err) {
-      return { error: `Failed to create folder ${targetFolder}: ${(err as Error).message}` };
+      return { error: vscode.l10n.t('Failed to create folder {0}: {1}', targetFolder, (err as Error).message) };
     }
 
     const data = new Uint8Array(buffer);
@@ -1835,7 +1849,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       try {
         await fs.promises.writeFile(resolution.absPath, buffer);
       } catch (err) {
-        return { error: `Failed to write ${resolution.absPath}: ${(err as Error).message}` };
+        return { error: vscode.l10n.t('Failed to write {0}: {1}', resolution.absPath, (err as Error).message) };
       }
     }
 
@@ -1891,7 +1905,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
 
     const sizeMB = buffer.length / (1024 * 1024);
     if (sizeMB > settings.maxSizeMB) {
-      const msg = `Pasted image is ${sizeMB.toFixed(1)} MB, exceeds the ${settings.maxSizeMB} MB limit (mikedown.imagePaste.maxSizeMB).`;
+      const msg = vscode.l10n.t('Pasted image is {0} MB, exceeds the {1} MB limit ({2}).', sizeMB.toFixed(1), settings.maxSizeMB, 'mikedown.imagePaste.maxSizeMB');
       void vscode.window.showErrorMessage(msg);
       reply({ error: msg });
       return;
@@ -1958,7 +1972,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         : vscode.workspace.workspaceFolders?.[0]?.uri;
       const target = await vscode.window.showSaveDialog({
         defaultUri: folder ? vscode.Uri.joinPath(folder, name) : undefined,
-        saveLabel: 'Save',
+        saveLabel: vscode.l10n.t('Save'),
       });
       if (!target) {
         reply({ cancelled: true });
@@ -2004,12 +2018,12 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       result = await vscode.window.showOpenDialog({
         canSelectMany: false,
         filters: {
-          Images: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'avif'],
+          [vscode.l10n.t('Images')]: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'avif'],
         },
         defaultUri: vscode.Uri.file(docDir),
       });
     } catch (err) {
-      const msg = `Failed to open the file picker: ${(err as Error).message}`;
+      const msg = vscode.l10n.t('Failed to open the file picker: {0}', (err as Error).message);
       void vscode.window.showErrorMessage(msg);
       reply({ error: msg });
       return;
@@ -2033,7 +2047,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       try {
         buffer = await fs.promises.readFile(sourceAbsPath);
       } catch (err) {
-        const msg = `Failed to read ${sourceAbsPath}: ${(err as Error).message}`;
+        const msg = vscode.l10n.t('Failed to read {0}: {1}', sourceAbsPath, (err as Error).message);
         void vscode.window.showErrorMessage(msg);
         reply({ error: msg });
         return;
@@ -2085,7 +2099,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     };
 
     if (document.uri.scheme !== 'file') {
-      reply({ error: 'document is not a saved file' });
+      reply({ error: vscode.l10n.t('document is not a saved file') });
       return;
     }
 
@@ -2097,7 +2111,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
 
     const absImagePath = this.resolveSrcToAbsPath(currentSrc, document.uri, webview);
     if (!absImagePath) {
-      reply({ error: 'cannot resolve image to a workspace file (external URLs and data URIs cannot be resized in place)' });
+      reply({ error: vscode.l10n.t('cannot resolve image to a workspace file (external URLs and data URIs cannot be resized in place)') });
       return;
     }
 
@@ -2105,11 +2119,11 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     try {
       buffer = Buffer.from(message.dataBase64 ?? '', 'base64');
     } catch {
-      reply({ error: 'invalid image data' });
+      reply({ error: vscode.l10n.t('invalid image data') });
       return;
     }
     if (buffer.length === 0) {
-      reply({ error: 'empty image data' });
+      reply({ error: vscode.l10n.t('empty image data') });
       return;
     }
 
@@ -2128,7 +2142,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     try {
       await fs.promises.writeFile(targetAbsPath, buffer);
     } catch (err) {
-      const msg = `Failed to write ${targetAbsPath}: ${(err as Error).message}`;
+      const msg = vscode.l10n.t('Failed to write {0}: {1}', targetAbsPath, (err as Error).message);
       void vscode.window.showErrorMessage(msg);
       reply({ error: msg });
       return;
@@ -2140,10 +2154,10 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     const insertPath = formatInsertPath(targetAbsPath, docPath, workspaceRoot, 'relative');
     const webviewUri = webview.asWebviewUri(vscode.Uri.file(targetAbsPath)).toString();
 
-    const fmt = (n: number): string => `${(n / 1024).toFixed(1)} KB`;
+    const fmt = (n: number): string => vscode.l10n.t('{0} KB', (n / 1024).toFixed(1));
     const savedKB = originalSize > 0 ? `${fmt(originalSize)} → ${fmt(buffer.length)}` : fmt(buffer.length);
     vscode.window.setStatusBarMessage(
-      `MikeDown: resized to ${percent}% (${savedKB})`,
+      vscode.l10n.t('MikeDown: resized to {0}% ({1})', percent, savedKB),
       4000
     );
 
@@ -2246,7 +2260,9 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     }
     if (deletedCount > 0) {
       vscode.window.setStatusBarMessage(
-        `MikeDown: removed ${deletedCount} unreferenced image${deletedCount === 1 ? '' : 's'}`,
+        deletedCount === 1
+          ? vscode.l10n.t('MikeDown: removed {0} unreferenced image', deletedCount)
+          : vscode.l10n.t('MikeDown: removed {0} unreferenced images', deletedCount),
         4000
       );
     }
@@ -2487,7 +2503,7 @@ interface WebviewMessage {
 /** Write a global `mikedown.*` setting, surfacing a failure instead of dropping it. */
 function updateSetting(config: vscode.WorkspaceConfiguration, key: string, value: unknown): void {
   config.update(key, value, vscode.ConfigurationTarget.Global).then(undefined, (err: unknown) => {
-    void vscode.window.showErrorMessage(`MikeDown: could not save setting "${key}": ${err instanceof Error ? err.message : String(err)}`);
+    void vscode.window.showErrorMessage(vscode.l10n.t('MikeDown: could not save setting "{0}": {1}', key, err instanceof Error ? err.message : String(err)));
   });
 }
 

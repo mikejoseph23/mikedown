@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import {
   AI_ENGINE_PRESETS,
   AI_TURN_GRANT_MAX_USES,
@@ -211,7 +212,7 @@ export class AiEngineService {
 
   private engine(settings: AiSettings, engineId: string): AiEngineConfig {
     const engine = settings.engines.find((e) => e.id === engineId);
-    if (!engine) {throw makeAiError('unknown', 'That engine is no longer in the AI settings.');}
+    if (!engine) {throw makeAiError('unknown', vscode.l10n.t('That engine is no longer in the AI settings.'));}
     return engine;
   }
 
@@ -324,7 +325,7 @@ export class AiEngineService {
       const adapter = this.adapters.get(engine.kind);
       let entry: ProbeEntry;
       if (!adapter) {
-        entry = { ok: false, error: `Engine kind "${engine.kind}" is not supported by this version.`, at: this.now(), fingerprint: print };
+        entry = { ok: false, error: vscode.l10n.t('Engine kind "{0}" is not supported by this version.', engine.kind), at: this.now(), fingerprint: print };
       } else {
         const controller = new AbortController();
         let timedOut = false;
@@ -333,9 +334,9 @@ export class AiEngineService {
           const apiKey = await this.deps.secrets.resolve(engine);
           const result = await adapter.probe(engine, apiKey, controller.signal);
           entry = { ok: result.ok, latencyMs: result.latencyMs, at: this.now(), fingerprint: print };
-          if (!result.ok) {entry.error = timedOut ? 'No answer (timed out).' : result.error?.message ?? 'No answer.';}
+          if (!result.ok) {entry.error = timedOut ? vscode.l10n.t('No answer (timed out).') : result.error?.message ?? vscode.l10n.t('No answer.');}
         } catch (err) {
-          entry = { ok: false, error: timedOut ? 'No answer (timed out).' : toAiError(err).message, at: this.now(), fingerprint: print };
+          entry = { ok: false, error: timedOut ? vscode.l10n.t('No answer (timed out).') : toAiError(err).message, at: this.now(), fingerprint: print };
         } finally {
           if (timer) {clearTimeout(timer);}
         }
@@ -367,7 +368,7 @@ export class AiEngineService {
     const engine = this.engine(settings, engineId);
     const adapter = this.adapters.get(engine.kind);
     if (!adapter) {
-      this.recordHealth(engine, false, `Engine kind "${engine.kind}" is not supported by this version.`);
+      this.recordHealth(engine, false, vscode.l10n.t('Engine kind "{0}" is not supported by this version.', engine.kind));
       return this.status(settings, engine);
     }
     const started = this.now();
@@ -572,7 +573,7 @@ export class AiEngineService {
     const engine = settings.engines.find((e) => e.id === engineId);
     if (!engine) {return false;}
     if (engineLocality(engine, settings.localNetworks) === 'local') {return true;}
-    if (!settings.allowCloud) {throw makeAiError('cloudBlocked', `${engineName(engine)} is a cloud engine and Allow cloud is off.`);}
+    if (!settings.allowCloud) {throw makeAiError('cloudBlocked', vscode.l10n.t('{0} is a cloud engine and Allow cloud is off.', engineName(engine)));}
     this.onceGrants.delete(engine.id);
     const answer = await this.ensureConsent(engine, feature, sends, this.baseNamesFor(settings, baseIds), turn?.id);
     if (answer === 'allowOnce') {
@@ -708,11 +709,11 @@ export class AiEngineService {
       route = { engineId: resolved.engineId, modelId: resolved.modelId };
     }
     const engine = settings.engines.find((e) => e.id === route.engineId);
-    if (!engine) {throw makeAiError('unknown', 'The routed engine is no longer in the AI settings.');}
-    if (!engine.enabled) {throw makeAiError('unknown', `${engineName(engine)} is turned off.`);}
-    if (!isKnownEngineKind(engine.kind)) {throw makeAiError('unknown', `${engineName(engine)} uses an engine kind this version does not support.`);}
+    if (!engine) {throw makeAiError('unknown', vscode.l10n.t('The routed engine is no longer in the AI settings.'));}
+    if (!engine.enabled) {throw makeAiError('unknown', vscode.l10n.t('{0} is turned off.', engineName(engine)));}
+    if (!isKnownEngineKind(engine.kind)) {throw makeAiError('unknown', vscode.l10n.t('{0} uses an engine kind this version does not support.', engineName(engine)));}
     const model = engine.models.find((m) => m.id === route.modelId);
-    if (!model) {throw makeAiError('modelNotFound', `${engineName(engine)} has no model "${route.modelId}" in the AI settings.`);}
+    if (!model) {throw makeAiError('modelNotFound', vscode.l10n.t('{0} has no model "{1}" in the AI settings.', engineName(engine), route.modelId));}
     return { engine, model };
   }
 
@@ -728,17 +729,17 @@ export class AiEngineService {
     let picked: { engine: AiEngineConfig; model: AiModelConfig; isLocal: boolean } | undefined;
     try {
       const settings = this.deps.readSettings();
-      if (!settings.enabled) {throw makeAiError('unknown', 'AI is turned off in MikeDown settings.');}
+      if (!settings.enabled) {throw makeAiError('unknown', vscode.l10n.t('AI is turned off in MikeDown settings.'));}
       const { engine, model } = this.target(settings, req);
       const isLocal = engineLocality(engine, settings.localNetworks) === 'local';
       picked = { engine, model, isLocal };
       const { turn } = req;
       if (turn?.isLocal !== undefined && turn.isLocal !== isLocal) {
-        throw makeAiError('unknown', `${engineName(engine)} moved between local and cloud during this turn. Ask again.`);
+        throw makeAiError('unknown', vscode.l10n.t('{0} moved between local and cloud during this turn. Ask again.', engineName(engine)));
       }
 
       if (!isLocal) {
-        if (!settings.allowCloud) {throw makeAiError('cloudBlocked', `${engineName(engine)} is a cloud engine and Allow cloud is off.`);}
+        if (!settings.allowCloud) {throw makeAiError('cloudBlocked', vscode.l10n.t('{0} is a cloud engine and Allow cloud is off.', engineName(engine)));}
         // A stored allow, an unused "Allow once" from the consent request (for a turn, this turn's grant), or ask now.
         const answer = this.storedConsent(engine)?.answer === 'allow'
           ? 'allow'
@@ -747,12 +748,12 @@ export class AiEngineService {
             : this.takeOnceGrant(engine) ? 'allow' : await this.ensureConsent(engine, req.feature);
         if (answer !== 'allow' && answer !== 'allowOnce') {
           throw makeAiError('consentDenied', answer === 'never'
-            ? `Sending text to ${engineName(engine)} was turned off for this workspace.`
-            : `Sending text to ${engineName(engine)} was not allowed for this workspace.`);
+            ? vscode.l10n.t('Sending text to {0} was turned off for this workspace.', engineName(engine))
+            : vscode.l10n.t('Sending text to {0} was not allowed for this workspace.', engineName(engine)));
         }
       }
       const adapter = this.adapters.get(engine.kind);
-      if (!adapter) {throw makeAiError('unknown', `Engine kind "${engine.kind}" is not supported by this version.`);}
+      if (!adapter) {throw makeAiError('unknown', vscode.l10n.t('Engine kind "{0}" is not supported by this version.', engine.kind));}
       const apiKey = await this.deps.secrets.resolve(engine);
       if (controller.signal.aborted) {throw makeAiError('cancelled');}
 

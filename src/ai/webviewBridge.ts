@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import { AI_SENDS_TEXT, fromWireCompletionRequest, toAiError, type AiCompletionResult, type AiCompletionTurn, type AiSendsScope, type AiWireCompletionRequest } from '@mikedown/core/ai';
 import type { AiDocBaseStatus, AiDocsIndex, AiDocsSection, AiDocsSectionRef } from '@mikedown/core/ai';
 import type { AiEngineService } from './engineService';
@@ -130,7 +131,7 @@ async function handleDocsMessage(
   const reply = (type: string, body: Record<string, unknown> = {}): void => post({ type, requestId, ...body });
   const error = (code: 'unavailable' | 'badRequest' | 'failed', text: string): void => post({ type: 'docsError', requestId, code, message: text });
   if (!docs || !docs.isEnabled()) {
-    error('unavailable', 'Documentation bases are unavailable: AI is turned off.');
+    error('unavailable', vscode.l10n.t('Documentation bases are unavailable: AI is turned off.'));
     return;
   }
   const host = docs.host;

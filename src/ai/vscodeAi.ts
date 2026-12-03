@@ -195,13 +195,13 @@ export async function saveAiSettingsPatch(patch: Record<string, unknown>): Promi
       await config.update(`ai.${key}`, value, target);
       written.push(key);
     } catch (err) {
-      void vscode.window.showErrorMessage(`MikeDown: could not save setting "ai.${key}": ${err instanceof Error ? err.message : String(err)}`);
+      void vscode.window.showErrorMessage(vscode.l10n.t('MikeDown: could not save setting "{0}": {1}', `ai.${key}`, err instanceof Error ? err.message : String(err)));
     }
   }
   if (keys.includes('allowCloud') && next.allowCloud) {
     const inspected = config.inspect('ai.allowCloud');
     if ((inspected?.workspaceFolderValue ?? inspected?.workspaceValue) === false) {
-      void vscode.window.showWarningMessage('MikeDown: this workspace turns "Allow cloud" off, so cloud AI engines stay blocked here.');
+      void vscode.window.showWarningMessage(vscode.l10n.t('MikeDown: this workspace turns "Allow cloud" off, so cloud AI engines stay blocked here.'));
     }
   }
   return written;

@@ -6,6 +6,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 const item = { text: '', tooltip: '', name: '', command: '', show: vi.fn(), hide: vi.fn(), dispose: vi.fn() };
 vi.mock('vscode', () => ({
+  l10n: {
+    t: (message: string, ...args: unknown[]) =>
+      message.replace(/\{(\d+)\}/g, (m, i: string) => (args[Number(i)] === undefined ? m : String(args[Number(i)]))),
+  },
   StatusBarAlignment: { Left: 1, Right: 2 },
   window: { createStatusBarItem: () => item },
 }));

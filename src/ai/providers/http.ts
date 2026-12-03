@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import {
   aiErrorCodeFromHttp,
   createCompletionStreamReader,
@@ -64,12 +65,12 @@ function isAbortError(err: unknown): boolean {
 /** A thrown fetch or read error as an `AiError`. */
 export function networkError(err: unknown, url: string, timedOut = false): AiError {
   if (isAiError(err)) {return err;}
-  if (timedOut) {return makeAiError('unreachable', `No answer from ${originOf(url)} (timed out).`);}
+  if (timedOut) {return makeAiError('unreachable', vscode.l10n.t('No answer from {0} (timed out).', originOf(url)));}
   if (isAbortError(err)) {return makeAiError('cancelled');}
   // Node's fetch rejects with TypeError('fetch failed') and the socket error as `cause`.
   const cause = (err as { cause?: { code?: unknown; message?: unknown } } | undefined)?.cause;
   const detail = typeof cause?.code === 'string' ? cause.code : typeof cause?.message === 'string' ? cause.message : err instanceof Error ? err.message : String(err);
-  return makeAiError('unreachable', `Could not reach ${originOf(url)} (${detail}).`);
+  return makeAiError('unreachable', vscode.l10n.t('Could not reach {0} ({1}).', originOf(url), detail));
 }
 
 export function originOf(url: string): string {
@@ -136,7 +137,7 @@ export async function requestJson(
     try {
       return JSON.parse(text) as unknown;
     } catch {
-      throw makeAiError('unknown', `${originOf(url)} did not answer with JSON.`);
+      throw makeAiError('unknown', vscode.l10n.t('{0} did not answer with JSON.', originOf(url)));
     }
   } catch (err) {
     throw networkError(err, url, t.timedOut());
@@ -217,7 +218,7 @@ export async function streamCompletion(
       if (whole.text) {onToken(whole.text);}
       return { ...whole, timing: { totalMs: Math.round(now() - sent), outputChars: whole.text.length } };
     }
-    if (!res.body) {throw makeAiError('unknown', `${originOf(url)} sent an empty response.`);}
+    if (!res.body) {throw makeAiError('unknown', vscode.l10n.t('{0} sent an empty response.', originOf(url)));}
 
     const reader = createCompletionStreamReader(kind);
     const decoder = new TextDecoder();
@@ -237,7 +238,7 @@ export async function streamCompletion(
     const outcome = reader.finish();
     if (outcome.error) {throw makeAiError(outcome.error.code, outcome.error.message);}
     if (outcome.finishReason === 'error') {
-      throw makeAiError('unknown', `${originOf(url)} closed the stream before the answer was complete.`);
+      throw makeAiError('unknown', vscode.l10n.t('{0} closed the stream before the answer was complete.', originOf(url)));
     }
     const timing: AiTiming = { totalMs: Math.round(now() - sent), outputChars: reader.outputChars() };
     if (firstAt !== undefined) {timing.firstTokenMs = Math.round(firstAt - sent);}
