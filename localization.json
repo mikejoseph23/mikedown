@@ -1,0 +1,94 @@
+{
+  "_readme": [
+    "Localization manifest read by /iadev:localize. Edit by hand; the skill only adds a language (add) and never marks anything shipped.",
+    "surfaces: one source file each. adapter: resx | json | vscode | xcstrings. target: path template for a locale's file ({dir} {parent} {file} {stem} {ext} {locale} {source}); default per adapter. Optional: placeholders (printf | dotnet | brace | vscode | none), locale_map {\"zh-Hans\": \"zh-CN\"}, group (a name several surfaces share for state and gates), pseudo (false to skip), markup (false when <words> in the strings are never tags).",
+    "languages.<locale>.state: per surface or group: shipped, in progress, parked or none.",
+    "gates: a surface or group may be shipped only when every name listed for it is shipped."
+  ],
+  "source": "en",
+  "surfaces": {
+    "contributions": {
+      "adapter": "vscode",
+      "source": "package.nls.json",
+      "notes": "package.json contributions: command titles in the Command Palette, setting descriptions in VS Code's Settings UI, the extension description on the Marketplace.",
+      "locale_map": {
+        "zh-Hans": "zh-cn",
+        "zh-Hant": "zh-tw",
+        "zh-CN": "zh-cn",
+        "zh-TW": "zh-tw"
+      }
+    },
+    "extension": {
+      "adapter": "vscode",
+      "source": "l10n/bundle.l10n.json",
+      "notes": "The VS Code extension's own text: notifications, quick picks, status bar (vscode.l10n.t in src/) and the webview shell in src/webview (settings sections, the support card). Regenerate with `npm run l10n:export`.",
+      "locale_map": {
+        "zh-Hans": "zh-cn",
+        "zh-Hant": "zh-tw",
+        "zh-CN": "zh-cn",
+        "zh-TW": "zh-tw"
+      }
+    },
+    "editor": {
+      "adapter": "vscode",
+      "source": "packages/core/l10n/bundle.l10n.json",
+      "notes": "The editor UI in packages/core (@mikedown/core): toolbar, menus, sidebar, Settings modal, AI panels. Shipped in the extension and to npm consumers as @mikedown/core/locales/<locale>.json. Regenerate with `npm run l10n:export`.",
+      "locale_map": {
+        "zh-Hans": "zh-cn",
+        "zh-Hant": "zh-tw",
+        "zh-CN": "zh-cn",
+        "zh-TW": "zh-tw"
+      }
+    }
+  },
+  "gates": {},
+  "languages": {
+    "en": {
+      "name": "English",
+      "source": true
+    },
+    "fr": {
+      "name": "French",
+      "state": {
+        "contributions": "none",
+        "extension": "none",
+        "editor": "none"
+      }
+    },
+    "de": {
+      "name": "German",
+      "state": {
+        "contributions": "none",
+        "extension": "none",
+        "editor": "none"
+      }
+    },
+    "es": {
+      "name": "Spanish",
+      "state": {
+        "contributions": "none",
+        "extension": "none",
+        "editor": "none"
+      }
+    },
+    "ja": {
+      "name": "Japanese",
+      "state": {
+        "contributions": "none",
+        "extension": "none",
+        "editor": "none"
+      }
+    },
+    "zh-Hans": {
+      "name": "Chinese (Simplified)",
+      "state": {
+        "contributions": "none",
+        "extension": "none",
+        "editor": "none"
+      }
+    }
+  },
+  "review_dir": "localization/review",
+  "state_dir": "localization/state",
+  "pseudo_locale": "qps-ploc"
+}
