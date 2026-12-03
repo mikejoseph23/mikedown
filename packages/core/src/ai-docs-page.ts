@@ -38,42 +38,42 @@ import type { AiDocBase, AiDocBaseStatus, AiDocRootStatus, AiDocsNavigateBy, AiD
 import { uniqueEngineId } from './ai-settings-model';
 import { ICONS, button, el, keepFocus, nextId, note, switchInput } from './ai-settings-dom';
 import type { MikeDownSettingsSectionContext } from './types';
+import * as l10n from './shared/l10n';
 
 // ── The model ───────────────────────────────────────────────────────────────
 
-export const DOCS_CLOUD_LABEL = 'May be sent to cloud engines';
-export const DOCS_CLOUD_LINE = 'Pages from this base may go to the cloud engines you allow.';
-export const DOCS_NOT_CHECKED_TEXT = 'Not checked yet';
-export const DOCS_ROOT_MISSING_TEXT = 'Root not found';
+// English, tagged for the extractor; shown through `l10n.lookup`.
+export const DOCS_CLOUD_LABEL = l10n.mark('May be sent to cloud engines');
+export const DOCS_CLOUD_LINE = l10n.mark('Pages from this base may go to the cloud engines you allow.');
+export const DOCS_NOT_CHECKED_TEXT = l10n.mark('Not checked yet');
+export const DOCS_ROOT_MISSING_TEXT = l10n.mark('Root not found');
 
-const NAVIGATE_LABELS: Record<AiDocsNavigateBy, string> = { section: 'Section', page: 'Page' };
+const NAVIGATE_LABELS: Record<AiDocsNavigateBy, string> = { section: l10n.mark('Section'), page: l10n.mark('Page') };
 
 export interface DocsHealthChip {
   text: string;
   tone: 'quiet' | 'warn';
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 /** One root's health line: where its home is, and what the walk found. */
 export function docsRootChips(root: AiDocRootStatus): DocsHealthChip[] {
-  if (!root.found) {return [{ text: DOCS_ROOT_MISSING_TEXT, tone: 'warn' }];}
+  if (!root.found) {return [{ text: l10n.lookup(DOCS_ROOT_MISSING_TEXT), tone: 'warn' }];}
   const chips: DocsHealthChip[] = [];
   const hasHome = !!root.home && root.home !== 'map' && !!root.homePath;
-  chips.push({ text: hasHome ? `Home: ${root.homePath}` : DOCS_NO_HOME_TEXT, tone: 'quiet' });
-  chips.push({ text: plural(root.fileCount, 'file'), tone: 'quiet' });
-  if (root.oversizeSkipped > 0) {chips.push({ text: `${root.oversizeSkipped} too large, skipped`, tone: 'quiet' });}
-  if (root.capReached) {chips.push({ text: 'File limit reached', tone: 'warn' });}
-  if (root.notTextSkipped) {chips.push({ text: `${root.notTextSkipped} not UTF-8 text, skipped`, tone: 'quiet' });}
-  if (root.dirCapReached) {chips.push({ text: 'Folder limit reached', tone: 'warn' });}
+  chips.push({ text: hasHome ? l10n.t('Home: {0}', root.homePath) : DOCS_NO_HOME_TEXT, tone: 'quiet' });
+  chips.push({ text: root.fileCount === 1 ? l10n.t('1 file') : l10n.t('{0} files', root.fileCount), tone: 'quiet' });
+  if (root.oversizeSkipped > 0) {chips.push({ text: l10n.t('{0} too large, skipped', root.oversizeSkipped), tone: 'quiet' });}
+  if (root.capReached) {chips.push({ text: l10n.t('File limit reached'), tone: 'warn' });}
+  if (root.notTextSkipped) {chips.push({ text: l10n.t('{0} not UTF-8 text, skipped', root.notTextSkipped), tone: 'quiet' });}
+  if (root.dirCapReached) {chips.push({ text: l10n.t('Folder limit reached'), tone: 'warn' });}
   return chips;
 }
 
 /** What only the base as a whole knows. */
 export function docsBaseChips(status: AiDocBaseStatus): DocsHealthChip[] {
   const chips: DocsHealthChip[] = [];
-  if (status.brokenLinks) {chips.push({ text: plural(status.brokenLinks, 'broken link'), tone: 'warn' });}
-  if (status.timedOut) {chips.push({ text: 'Stopped early: this folder took too long to read', tone: 'warn' });}
+  if (status.brokenLinks) {chips.push({ text: status.brokenLinks === 1 ? l10n.t('1 broken link') : l10n.t('{0} broken links', status.brokenLinks), tone: 'warn' });}
+  if (status.timedOut) {chips.push({ text: l10n.t('Stopped early: this folder took too long to read'), tone: 'warn' });}
   return chips;
 }
 
@@ -96,11 +96,11 @@ export type DocRootFieldCheck = { ok: true; path: string } | { ok: false; messag
 /** Can `raw` join this base? The schema's reasons, then whether another root already has it. */
 export function checkBaseRoot(raw: unknown, inThisBase: readonly string[], others: readonly AiDocBase[]): DocRootFieldCheck {
   const checked = checkDocRoot(raw);
-  if (!checked.ok) {return { ok: false, message: `This path ${checked.reason}.` };}
+  if (!checked.ok) {return { ok: false, message: l10n.t('This path {0}.', checked.reason) };}
   const key = docRootKey(checked.path);
-  if (inThisBase.some((r) => docRootKey(r) === key)) {return { ok: false, message: 'This base already has that folder.' };}
+  if (inThisBase.some((r) => docRootKey(r) === key)) {return { ok: false, message: l10n.t('This base already has that folder.') };}
   const holder = others.find((b) => b.roots.some((r) => docRootKey(r) === key));
-  if (holder) {return { ok: false, message: `That folder is already in “${holder.name}”.` };}
+  if (holder) {return { ok: false, message: l10n.t('That folder is already in “{0}”.', holder.name) };}
   return { ok: true, path: checked.path };
 }
 
@@ -125,17 +125,17 @@ export type DocBaseFormCheck = { ok: true; base: AiDocBase } | { ok: false; erro
  */
 export function checkDocBaseForm(values: DocBaseFormValues, others: readonly AiDocBase[], existing?: AiDocBase): DocBaseFormCheck {
   const errors: DocBaseFormErrors = {};
-  if (values.roots.length === 0) {errors.roots = 'Add at least one folder.';}
+  if (values.roots.length === 0) {errors.roots = l10n.t('Add at least one folder.');}
   for (const [i, root] of values.roots.entries()) {
     const checked = checkBaseRoot(root, values.roots.slice(0, i), others);
     if (!checked.ok) {
-      errors.roots = `${root}: ${checked.message}`;
+      errors.roots = l10n.t('{0}: {1}', root, checked.message);
       break;
     }
   }
   const homeText = values.homeFile.trim();
   const home = homeText ? normalizeDocHomeFile(homeText) : null;
-  if (homeText && !home) {errors.homeFile = 'The home file must be a markdown file name or a path inside the folder, such as HOME.md.';}
+  if (homeText && !home) {errors.homeFile = l10n.t('The home file must be a markdown file name or a path inside the folder, such as HOME.md.');}
   if (errors.roots || errors.homeFile) {return { ok: false, errors };}
 
   const base: AiDocBase = {
@@ -167,7 +167,7 @@ export function revalidateDocBases(bases: readonly AiDocBase[]): { ok: true; bas
   }).docBases;
   if (warnings.length > 0) {
     // The schema's reason, without its position in the array.
-    return { ok: false, reason: `Not saved: ${warnings[0].replace(/^docBases\[\d+\](\.\w+(\[\d+\])?)?\s*/, '')}` };
+    return { ok: false, reason: l10n.t('Not saved: {0}', warnings[0].replace(/^docBases\[\d+\](\.\w+(\[\d+\])?)?\s*/, '')) };
   }
   return { ok: true, bases: parsed };
 }
@@ -259,7 +259,7 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
     checking = true;
     problem = null;
     renderList();
-    deps.announce('Checking bases…');
+    deps.announce(l10n.t('Checking bases…'));
     void enqueue(async () => {
       if (disposed) {return;}
       try {
@@ -267,10 +267,10 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
         if (disposed) {return;}
         entries = list.map((status) => ({ base: status.base, health: status }));
         loaded = true;
-        deps.announce(`Checked ${plural(entries.length, 'base')}.`);
+        deps.announce(entries.length === 1 ? l10n.t('Checked 1 base.') : l10n.t('Checked {0} bases.', entries.length));
       } catch (err) {
         if (disposed) {return;}
-        problem = `Could not read your bases: ${toAiError(err).message}`;
+        problem = l10n.t('Could not read your bases: {0}', toAiError(err).message);
         deps.announce(problem);
       }
       checking = false;
@@ -284,13 +284,13 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
   function mutate(change: (bases: AiDocBase[]) => AiDocBase[]): Promise<string | null> {
     return enqueue(async () => {
       if (disposed) {return null;}
-      if (!loaded) {return 'Your bases could not be read, so nothing was saved. Choose Refresh and try again.';}
+      if (!loaded) {return l10n.t('Your bases could not be read, so nothing was saved. Choose Refresh and try again.');}
       const checked = revalidateDocBases(change(entries.map((e) => e.base)));
       if (!checked.ok) {return checked.reason;}
       try {
         await docs.saveBases(checked.bases);
       } catch (err) {
-        return `Not saved: ${toAiError(err).message}`;
+        return l10n.t('Not saved: {0}', toAiError(err).message);
       }
       if (disposed) {return null;}
       const before = new Map(entries.map((e) => [e.base.id, e]));
@@ -329,15 +329,15 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
       if (loaded && entries.length === 0) {
         const empty = el('div', 'ai-summary-empty');
         empty.append(
-          el('div', 'ai-empty-title', 'No bases yet'),
-          el('div', 'ai-empty-text', 'A base is a folder of markdown the AI can read to answer your questions.'),
-          el('div', 'ai-empty-text', 'Add your docs folder, and chat can cite its pages.'),
+          el('div', 'ai-empty-title', l10n.t('No bases yet')),
+          el('div', 'ai-empty-text', l10n.t('A base is a folder of markdown the AI can read to answer your questions.')),
+          el('div', 'ai-empty-text', l10n.t('Add your docs folder, and chat can cite its pages.')),
         );
         listView.append(empty);
       } else if (entries.length > 0) {
         const group = ctx.makeGroup(...entries.map(buildRow));
         group.setAttribute('role', 'list');
-        group.setAttribute('aria-label', 'Documentation bases');
+        group.setAttribute('aria-label', l10n.t('Documentation bases'));
         listView.append(group);
       }
     });
@@ -345,15 +345,15 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
 
   function buildBar(): HTMLElement {
     const bar = el('div', 'ai-docs-bar');
-    bar.append(el('span', 'ai-docs-status', checking ? 'Checking bases…' : ''));
+    bar.append(el('span', 'ai-docs-status', checking ? l10n.t('Checking bases…') : ''));
     if (entries.length > 0 || !loaded) {
-      const refresh = button('settings-btn', 'Refresh', { html: ICONS.refresh, fk: 'docs:refresh', title: 'Check the folders again' });
+      const refresh = button('settings-btn', l10n.t('Refresh'), { html: ICONS.refresh, fk: 'docs:refresh', title: l10n.t('Check the folders again') });
       // aria-disabled, not disabled: focus stays on it while it looks.
       if (checking) {refresh.setAttribute('aria-disabled', 'true');}
       refresh.addEventListener('click', () => load());
       bar.append(refresh);
     }
-    const add = button('settings-btn settings-btn--secondary', 'Add base', { html: ICONS.plus, fk: 'docs:add' });
+    const add = button('settings-btn settings-btn--secondary', l10n.t('Add base'), { html: ICONS.plus, fk: 'docs:add' });
     if (!loaded) {add.setAttribute('aria-disabled', 'true');}
     add.addEventListener('click', () => { if (loaded) {openForm();} });
     bar.append(add);
@@ -369,19 +369,19 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
     const head = el('div', 'ai-docs-base-head');
     const title = el('div', 'ai-docs-base-title');
     title.append(el('span', 'ai-docs-base-name', base.name));
-    if (base.allowCloud) {title.append(chipNode({ text: 'May go to cloud', tone: 'quiet' }));}
-    if (!health) {title.append(chipNode({ text: DOCS_NOT_CHECKED_TEXT, tone: 'quiet' }));}
+    if (base.allowCloud) {title.append(chipNode({ text: l10n.t('May go to cloud'), tone: 'quiet' }));}
+    if (!health) {title.append(chipNode({ text: l10n.lookup(DOCS_NOT_CHECKED_TEXT), tone: 'quiet' }));}
 
     const actions = el('div', 'ai-docs-base-actions');
-    const edit = button('ai-link-btn', 'Edit', { ariaLabel: `Edit ${base.name}`, fk: `base:${base.id}:edit` });
+    const edit = button('ai-link-btn', l10n.t('Edit'), { ariaLabel: l10n.t('Edit {0}', base.name), fk: `base:${base.id}:edit` });
     edit.addEventListener('click', () => openForm(base));
-    const remove = button('ai-icon-btn ai-delete-btn', '', { html: ICONS.trash, ariaLabel: `Remove ${base.name}`, title: 'Remove from this list', fk: `base:${base.id}:remove` });
+    const remove = button('ai-icon-btn ai-delete-btn', '', { html: ICONS.trash, ariaLabel: l10n.t('Remove {0}', base.name), title: l10n.t('Remove from this list'), fk: `base:${base.id}:remove` });
     remove.addEventListener('click', () => {
       confirmRemoveId = base.id;
       renderList();
       focusFk(`base:${base.id}:confirm-cancel`);
     });
-    const enabled = switchInput(base.enabled, `Use ${base.name}`, `base:${base.id}:enabled`);
+    const enabled = switchInput(base.enabled, l10n.t('Use {0}', base.name), `base:${base.id}:enabled`);
     enabled.addEventListener('change', () => setEnabled(base, enabled.checked));
     actions.append(edit, remove, enabled);
     head.append(title, actions);
@@ -408,19 +408,19 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
       if (disposed) {return;}
       problem = error;
       renderList();
-      deps.announce(error ?? `${base.name} turned ${on ? 'on' : 'off'}.`);
+      deps.announce(error ?? (on ? l10n.t('{0} turned on.', base.name) : l10n.t('{0} turned off.', base.name)));
     });
   }
 
   function buildRemoveConfirm(base: AiDocBase): HTMLElement {
     const box = el('div', 'ai-confirm');
     box.setAttribute('role', 'group');
-    box.setAttribute('aria-label', `Remove ${base.name}?`);
-    const yes = button('settings-btn ai-btn--danger', 'Remove', { fk: `base:${base.id}:confirm-remove` });
-    const no = button('settings-btn', 'Cancel', { fk: `base:${base.id}:confirm-cancel` });
+    box.setAttribute('aria-label', l10n.t('Remove {0}?', base.name));
+    const yes = button('settings-btn ai-btn--danger', l10n.t('Remove'), { fk: `base:${base.id}:confirm-remove` });
+    const no = button('settings-btn', l10n.t('Cancel'), { fk: `base:${base.id}:confirm-cancel` });
     yes.addEventListener('click', () => removeBase(base));
     no.addEventListener('click', () => closeConfirm());
-    box.append(el('span', 'ai-confirm-text', `Remove ${base.name} from this list? The folders and files on disk are not touched.`), yes, no);
+    box.append(el('span', 'ai-confirm-text', l10n.t('Remove {0} from this list? The folders and files on disk are not touched.', base.name)), yes, no);
     return box;
   }
 
@@ -443,7 +443,7 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
         focusFk(`base:${base.id}:remove`);
         return;
       }
-      deps.announce(`Removed ${base.name} from this list. No files were touched.`);
+      deps.announce(l10n.t('Removed {0} from this list. No files were touched.', base.name));
       const next = entries[Math.min(index, entries.length - 1)];
       focusFk(next ? `base:${next.base.id}:edit` : 'docs:add');
     });
@@ -452,7 +452,7 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
   // ── Advanced ──────────────────────────────────────────────────────────────
 
   const advancedPanelId = nextId('ai-docs-advanced');
-  const advancedToggle = button('ai-disclosure ai-docs-advanced-toggle', 'Advanced', { html: ICONS.chevron, fk: 'docs:advanced' });
+  const advancedToggle = button('ai-disclosure ai-docs-advanced-toggle', l10n.t('Advanced'), { html: ICONS.chevron, fk: 'docs:advanced' });
   advancedToggle.setAttribute('aria-expanded', 'false');
   advancedToggle.setAttribute('aria-controls', advancedPanelId);
   const advancedPanel = el('div', 'ai-advanced ai-docs-advanced');
@@ -486,30 +486,30 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
   function buildAdvanced(): void {
     const draft = () => deps.getDraft();
     const hops = numberRow(
-      'Max hops',
-      `Rounds of picking pages before the answer, ${AI_DOCS_MAX_HOPS_MIN} to ${AI_DOCS_MAX_HOPS_MAX}.`,
+      l10n.t('Max hops'),
+      l10n.t('Rounds of picking pages before the answer, {0} to {1}.', AI_DOCS_MAX_HOPS_MIN, AI_DOCS_MAX_HOPS_MAX),
       () => draft().docs.maxHops,
       (n) => deps.setDraft(withDocsOptions(draft(), { maxHops: n })),
       AI_DOCS_MAX_HOPS_MIN, AI_DOCS_MAX_HOPS_MAX, 'docs:hops',
     );
     const share = numberRow(
-      'Source share',
-      `How much of the model’s context the pages may take, ${AI_DOCS_SOURCE_SHARE_MIN} to ${AI_DOCS_SOURCE_SHARE_MAX}%.`,
+      l10n.t('Source share'),
+      l10n.t('How much of the model’s context the pages may take, {0} to {1}%.', AI_DOCS_SOURCE_SHARE_MIN, AI_DOCS_SOURCE_SHARE_MAX),
       () => draft().docs.sourceShare,
       (n) => deps.setDraft(withDocsOptions(draft(), { sourceShare: n })),
       AI_DOCS_SOURCE_SHARE_MIN, AI_DOCS_SOURCE_SHARE_MAX, 'docs:share',
     );
     const by = ctx.makeSelectRow<AiDocsNavigateBy>(
-      'Navigate by',
-      'What the AI asks to read: one section, or a whole page.',
+      l10n.t('Navigate by'),
+      l10n.t('What the AI asks to read: one section, or a whole page.'),
       draft().docs.navigateBy,
-      AI_DOCS_NAVIGATE_BY.map((value) => ({ value, label: NAVIGATE_LABELS[value] })),
+      AI_DOCS_NAVIGATE_BY.map((value) => ({ value, label: l10n.lookup(NAVIGATE_LABELS[value]) })),
     );
     by.select.classList.add('settings-input--small', 'ai-docs-select');
     by.select.dataset.fk = 'docs:navigate-by';
-    by.select.setAttribute('aria-label', 'Navigate by');
+    by.select.setAttribute('aria-label', l10n.t('Navigate by'));
     by.select.addEventListener('change', () => deps.setDraft(withDocsOptions(draft(), { navigateBy: by.select.value as AiDocsNavigateBy })));
-    advancedPanel.append(ctx.makeGroup(hops, share, by.row), el('div', 'settings-desc', 'These save when you choose Done.'));
+    advancedPanel.append(ctx.makeGroup(hops, share, by.row), el('div', 'settings-desc', l10n.t('These save when you choose Done.')));
   }
 
   // ── Add and edit ──────────────────────────────────────────────────────────
@@ -571,7 +571,7 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
     const { existing, values } = state;
     const box = el('div', 'ai-docs-form');
     box.setAttribute('role', 'group');
-    const heading = el('div', 'ai-subhead', existing ? `Edit ${existing.name}` : 'Add a base');
+    const heading = el('div', 'ai-subhead', existing ? l10n.t('Edit {0}', existing.name) : l10n.t('Add a base'));
     heading.id = nextId('ai-docs-form-title');
     box.setAttribute('aria-labelledby', heading.id);
 
@@ -581,9 +581,9 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
     nameInput.value = values.name;
     nameInput.dataset.fk = 'form:name';
     nameInput.spellcheck = false;
-    nameInput.placeholder = 'Team docs';
+    nameInput.placeholder = l10n.t('Team docs');
     nameInput.addEventListener('input', () => { values.name = nameInput.value; });
-    const nameRow = labelRow('Name', 'Shown in the chat and when asking before a cloud request.', 'inline', nameInput);
+    const nameRow = labelRow(l10n.t('Name'), l10n.t('Shown in the chat and when asking before a cloud request.'), 'inline', nameInput);
     nameRow.append(nameInput);
 
     // Folders
@@ -591,7 +591,7 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
     rootsError.id = nextId('ai-docs-roots-error');
     rootsError.setAttribute('aria-live', 'polite');
     const rootsList = el('ul', 'ai-docs-form-roots');
-    rootsList.setAttribute('aria-label', 'Folders in this base');
+    rootsList.setAttribute('aria-label', l10n.t('Folders in this base'));
 
     function setRootsError(text: string): void {
       rootsError.textContent = text;
@@ -604,7 +604,7 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
           const item = el('li', 'ai-docs-form-root');
           const pathNode = el('span', 'ai-docs-path ai-mono', root);
           pathNode.title = root;
-          const remove = button('ai-icon-btn', '', { html: ICONS.close, ariaLabel: `Take ${root} out of this base`, title: 'Take out of this base', fk: `form:root-remove:${root}` });
+          const remove = button('ai-icon-btn', '', { html: ICONS.close, ariaLabel: l10n.t('Take {0} out of this base', root), title: l10n.t('Take out of this base'), fk: `form:root-remove:${root}` });
           remove.addEventListener('click', () => {
             const at = values.roots.indexOf(root);
             values.roots = values.roots.filter((r) => r !== root);
@@ -631,7 +631,7 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
         nameInput.value = values.name;
       }
       renderRoots();
-      deps.announce(`Added ${checked.path}.`);
+      deps.announce(l10n.t('Added {0}.', checked.path));
       return true;
     }
 
@@ -648,8 +648,8 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
     }
 
     const adders = el('div', 'ai-docs-form-adders');
-    if (docs.addWorkspaceFolder) {adders.append(pickerButton('Add this workspace folder', 'form:workspace', () => docs.addWorkspaceFolder!()));}
-    if (docs.pickFolder) {adders.append(pickerButton('Choose folder…', 'form:pick', () => docs.pickFolder!()));}
+    if (docs.addWorkspaceFolder) {adders.append(pickerButton(l10n.t('Add this workspace folder'), 'form:workspace', () => docs.addWorkspaceFolder!()));}
+    if (docs.pickFolder) {adders.append(pickerButton(l10n.t('Choose folder…'), 'form:pick', () => docs.pickFolder!()));}
     // Desktop has to pick: the picker is what opens a folder to the app. Elsewhere a path can be typed, for a folder outside the workspace.
     let pathLine: HTMLElement | null = null;
     if (!docs.pickFolder) {
@@ -659,9 +659,9 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
       pathInput.dataset.fk = 'form:path';
       pathInput.spellcheck = false;
       pathInput.placeholder = '/full/path/to/docs';
-      pathInput.setAttribute('aria-label', 'Folder path');
+      pathInput.setAttribute('aria-label', l10n.t('Folder path'));
       pathInput.setAttribute('aria-describedby', rootsError.id);
-      const addPath = button('settings-btn settings-btn--secondary', 'Add', { ariaLabel: 'Add this path', fk: 'form:add-path' });
+      const addPath = button('settings-btn settings-btn--secondary', l10n.t('Add'), { ariaLabel: l10n.t('Add this path'), fk: 'form:add-path' });
       const submitPath = () => {
         if (addRoot(pathInput.value)) {
           pathInput.value = '';
@@ -683,7 +683,7 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
       pathLine.append(pathInput, addPath);
     }
     const firstAddKey = docs.addWorkspaceFolder ? 'form:workspace' : docs.pickFolder ? 'form:pick' : 'form:path';
-    const rootsRow = ctx.makeRow('Folders', 'Every markdown file under these folders can be read. Symlinks are skipped.');
+    const rootsRow = ctx.makeRow(l10n.t('Folders'), l10n.t('Every markdown file under these folders can be read. Symlinks are skipped.'));
     rootsRow.append(rootsList);
     if (adders.childElementCount > 0) {rootsRow.append(adders);}
     if (pathLine) {rootsRow.append(pathLine);}
@@ -706,21 +706,21 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
       homeError.textContent = '';
       homeInput.removeAttribute('aria-invalid');
     });
-    const homeRow = labelRow('Home file', 'Optional. The page to start from in each folder. Otherwise INDEX.md, then README.md.', 'inline', homeInput);
+    const homeRow = labelRow(l10n.t('Home file'), l10n.t('Optional. The page to start from in each folder. Otherwise INDEX.md, then README.md.'), 'inline', homeInput);
     homeRow.append(homeInput, homeError);
 
     // Cloud
-    const cloud = switchInput(values.allowCloud, DOCS_CLOUD_LABEL, 'form:cloud');
+    const cloud = switchInput(values.allowCloud, l10n.lookup(DOCS_CLOUD_LABEL), 'form:cloud');
     cloud.addEventListener('change', () => { values.allowCloud = cloud.checked; });
-    const cloudRow = labelRow(DOCS_CLOUD_LABEL, DOCS_CLOUD_LINE, 'inline', cloud);
+    const cloudRow = labelRow(l10n.lookup(DOCS_CLOUD_LABEL), l10n.lookup(DOCS_CLOUD_LINE), 'inline', cloud);
     cloudRow.append(cloud);
 
     // Actions
     const formError = el('div', 'ai-docs-form-error');
     formError.setAttribute('aria-live', 'polite');
     state.showError = (text) => formError.replaceChildren(note('error', text, 'ai-result'));
-    const save = button('settings-btn settings-btn--primary', existing ? 'Save' : 'Add base', { fk: 'form:save' });
-    const cancel = button('settings-btn', 'Cancel', { fk: 'form:cancel' });
+    const save = button('settings-btn settings-btn--primary', existing ? l10n.t('Save') : l10n.t('Add base'), { fk: 'form:save' });
+    const cancel = button('settings-btn', l10n.t('Cancel'), { fk: 'form:cancel' });
     save.addEventListener('click', () => submit());
     cancel.addEventListener('click', () => back());
     const actions = el('div', 'ai-docs-form-actions');
@@ -750,7 +750,7 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
           // Cancelled while it was saving: the save still happened, or it did not.
           problem = error;
           renderList();
-          deps.announce(error ?? `Saved ${base.name || lastPathSegment(base.roots[0])}.`);
+          deps.announce(error ?? l10n.t('Saved {0}.', base.name || lastPathSegment(base.roots[0])));
           return;
         }
         state.saving = false;
@@ -762,7 +762,7 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
           return;
         }
         const name = base.name || lastPathSegment(base.roots[0]);
-        deps.announce(existing ? `Saved ${name}.` : `Added ${name}. Choose Refresh to check it.`);
+        deps.announce(existing ? l10n.t('Saved {0}.', name) : l10n.t('Added {0}. Choose Refresh to check it.', name));
         const saved = existing?.id ?? entries[entries.length - 1]?.base.id;
         closeForm(saved ? `base:${saved}:edit` : 'docs:add');
       });
@@ -817,8 +817,8 @@ export function createDocsBasesSection(ctx: MikeDownSettingsSectionContext, deps
     back,
     hasUnsavedForm: formDirty,
     flagUnsavedForm() {
-      form?.showError('Save this base or cancel it before you choose Done.');
-      deps.announce('Save this base or cancel it before you choose Done.');
+      form?.showError(l10n.t('Save this base or cancel it before you choose Done.'));
+      deps.announce(l10n.t('Save this base or cancel it before you choose Done.'));
       focusFk('form:save');
     },
     focus() {

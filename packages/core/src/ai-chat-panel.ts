@@ -26,6 +26,7 @@ import type {
 } from './ai';
 import { renderPreviewMarkdown } from './ai-markdown-preview';
 import { ICONS, button, el, experimentalBadge, nextId, note } from './ai-settings-dom';
+import * as l10n from './shared/l10n';
 
 export type AiChatScope = 'document' | 'bases';
 
@@ -73,9 +74,10 @@ export interface AiChatPanelHandle {
   refresh(): void;
 }
 
-export const AI_CHAT_SECRET_NOTICE = 'Your question looks like it holds a key, so nothing was sent. Take the key out and ask again.';
-export const AI_CHAT_BUSY_NOTICE = 'The last request is still finishing. Try again in a moment.';
-export const AI_CHAT_NO_BASES = 'No documentation base is active. Turn one on or add one, or ask about this document instead.';
+// English, tagged for the extractor; shown through `l10n.lookup`.
+export const AI_CHAT_SECRET_NOTICE = l10n.mark('Your question looks like it holds a key, so nothing was sent. Take the key out and ask again.');
+export const AI_CHAT_BUSY_NOTICE = l10n.mark('The last request is still finishing. Try again in a moment.');
+export const AI_CHAT_NO_BASES = l10n.mark('No documentation base is active. Turn one on or add one, or ask about this document instead.');
 
 const STREAM_THROTTLE_MS = 80;
 const CONFIRM_MS = 1600;
@@ -93,28 +95,35 @@ function svgIcon(body: string): string {
   return `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 }
 
-const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
-
 /** The line under a question while it runs: "Reading 2 pages... hop 2 of 3". */
 export function chatProgressLine(progress: DocsTurnProgress, scope: AiChatScope): string {
-  const hop = progress.hop !== undefined ? ` hop ${progress.hop} of ${progress.maxHops}` : '';
+  const hops = progress.hop !== undefined;
+  const { hop, maxHops, pages } = progress;
   switch (progress.phase) {
     case 'navigate':
-      return progress.pages > 0
-        ? `Reading ${plural(progress.pages, 'page')}...${hop}`
-        : `Looking through the ${scope === 'document' ? 'outline' : 'index'}...${hop}`;
+      if (pages === 1) {
+        return hops ? l10n.t('Reading 1 page... hop {0} of {1}', hop, maxHops) : l10n.t('Reading 1 page...');
+      }
+      if (pages > 0) {
+        return hops ? l10n.t('Reading {0} pages... hop {1} of {2}', pages, hop, maxHops) : l10n.t('Reading {0} pages...', pages);
+      }
+      if (scope === 'document') {
+        return hops ? l10n.t('Looking through the outline... hop {0} of {1}', hop, maxHops) : l10n.t('Looking through the outline...');
+      }
+      return hops ? l10n.t('Looking through the index... hop {0} of {1}', hop, maxHops) : l10n.t('Looking through the index...');
     case 'keyword':
-      return 'Searching for matching sections...';
+      return l10n.t('Searching for matching sections...');
     case 'answer':
-      return progress.pages > 0 ? `Answering from ${plural(progress.pages, 'section')}...` : 'Answering...';
+      if (pages === 1) {return l10n.t('Answering from 1 section...');}
+      return pages > 0 ? l10n.t('Answering from {0} sections...', pages) : l10n.t('Answering...');
   }
 }
 
 /** "Base X is local-only", or the same for several. */
 export function chatLocalOnlyTitle(bases: ReadonlyArray<{ name: string }>): string {
   const names = bases.map((b) => b.name);
-  if (names.length === 1) {return `Base ${names[0]} is local-only`;}
-  return `Bases ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} are local-only`;
+  if (names.length === 1) {return l10n.t('Base {0} is local-only', names[0]);}
+  return l10n.t('Bases {0} and {1} are local-only', names.slice(0, -1).join(', '), names[names.length - 1]);
 }
 
 // ── Plain-text export ───────────────────────────────────────────────────────
@@ -231,11 +240,11 @@ function exportTurn(turn: Turn, engineName: EngineName): AiChatExportTurn {
     case 'baseLocalOnly':
       return { ...base, status: 'not sent', notes: [chatLocalOnlyTitle(outcome.bases)] };
     case 'noActiveBases':
-      return { ...base, status: 'not sent', notes: [AI_CHAT_NO_BASES] };
+      return { ...base, status: 'not sent', notes: [l10n.lookup(AI_CHAT_NO_BASES)] };
     case 'questionHasSecret':
-      return { ...base, status: 'not sent', notes: [AI_CHAT_SECRET_NOTICE] };
+      return { ...base, status: 'not sent', notes: [l10n.lookup(AI_CHAT_SECRET_NOTICE)] };
     case 'busy':
-      return { ...base, status: 'not sent', notes: [AI_CHAT_BUSY_NOTICE] };
+      return { ...base, status: 'not sent', notes: [l10n.lookup(AI_CHAT_BUSY_NOTICE)] };
   }
 }
 
@@ -282,19 +291,19 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
   root.setAttribute('aria-labelledby', titleId);
 
   const header = el('div', 'ai-chat-header');
-  const title = el('h2', 'ai-chat-title', 'Chat');
+  const title = el('h2', 'ai-chat-title', l10n.t('Chat'));
   title.id = titleId;
   const headerStatus = makeStatus();
-  const copyAllBtn = button('ai-chat-icon', '', { html: ICON_COPY, ariaLabel: 'Copy conversation', title: 'Copy conversation', fk: 'chat:copy-all' });
-  const saveBtn = button('ai-chat-icon', '', { html: ICON_SAVE, ariaLabel: 'Save conversation', title: 'Save conversation', fk: 'chat:save' });
-  const closeBtn = button('ai-chat-icon', '', { html: ICONS.close, ariaLabel: 'Close chat (clears this conversation)', title: 'Close (clears this conversation)', fk: 'chat:close' });
+  const copyAllBtn = button('ai-chat-icon', '', { html: ICON_COPY, ariaLabel: l10n.t('Copy conversation'), title: l10n.t('Copy conversation'), fk: 'chat:copy-all' });
+  const saveBtn = button('ai-chat-icon', '', { html: ICON_SAVE, ariaLabel: l10n.t('Save conversation'), title: l10n.t('Save conversation'), fk: 'chat:save' });
+  const closeBtn = button('ai-chat-icon', '', { html: ICONS.close, ariaLabel: l10n.t('Close chat (clears this conversation)'), title: l10n.t('Close (clears this conversation)'), fk: 'chat:close' });
   header.append(title, experimentalBadge(), el('span', 'ai-chat-spacer'), headerStatus.element, copyAllBtn, ...(opts.saveTextFile ? [saveBtn] : []), closeBtn);
 
   const log = el('div', 'ai-chat-log');
   log.setAttribute('role', 'log');
   log.setAttribute('aria-live', 'polite');
   log.tabIndex = 0;
-  log.setAttribute('aria-label', 'Conversation');
+  log.setAttribute('aria-label', l10n.t('Conversation'));
 
   const empty = el('div', 'ai-chat-empty');
   const emptyTitle = el('div', 'ai-chat-empty-title');
@@ -306,10 +315,10 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
   const offNote = el('div', 'ai-chat-off');
   const picker = el('div', 'ai-chat-scope');
   picker.setAttribute('role', 'radiogroup');
-  picker.setAttribute('aria-label', 'What to ask about');
+  picker.setAttribute('aria-label', l10n.t('What to ask about'));
   const radioName = nextId('ai-chat-scope');
   const radios = new Map<AiChatScope, HTMLInputElement>();
-  for (const [value, label] of [['document', 'This document'], ['bases', 'Active bases']] as const) {
+  for (const [value, label] of [['document', l10n.t('This document')], ['bases', l10n.t('Active bases')]] as const) {
     const option = el('label', 'ai-chat-seg');
     const radio = el('input');
     radio.type = 'radio';
@@ -329,9 +338,9 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
   const box = el('div', 'ai-chat-box');
   const input = el('textarea', 'ai-chat-input');
   input.rows = 1;
-  input.setAttribute('aria-label', 'Your question');
-  const sendBtn = button('ai-chat-send', '', { html: ICON_SEND, ariaLabel: 'Send', title: 'Send (Enter)', fk: 'chat:send' });
-  const cancelBtn = button('ai-chat-send ai-chat-send--cancel', '', { html: ICON_STOP, ariaLabel: 'Cancel', title: 'Cancel (Esc)', fk: 'chat:cancel' });
+  input.setAttribute('aria-label', l10n.t('Your question'));
+  const sendBtn = button('ai-chat-send', '', { html: ICON_SEND, ariaLabel: l10n.t('Send'), title: l10n.t('Send (Enter)'), fk: 'chat:send' });
+  const cancelBtn = button('ai-chat-send ai-chat-send--cancel', '', { html: ICON_STOP, ariaLabel: l10n.t('Cancel'), title: l10n.t('Cancel (Esc)'), fk: 'chat:cancel' });
   cancelBtn.hidden = true;
   box.append(input, sendBtn, cancelBtn);
   composer.append(offNote, picker, basesLine, box);
@@ -361,9 +370,9 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
       return;
     }
     basesLine.title = '';
-    basesLine.append(el('span', '', 'No base is active. '));
+    basesLine.append(el('span', '', l10n.t('No base is active.') + ' '));
     if (opts.openBases) {
-      const manage = button('ai-chat-link', 'Manage bases…', { fk: 'chat:manage-bases' });
+      const manage = button('ai-chat-link', l10n.t('Manage bases…'), { fk: 'chat:manage-bases' });
       manage.addEventListener('click', () => opts.openBases?.());
       basesLine.append(manage);
     }
@@ -379,15 +388,15 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
     if (off) {basesLine.hidden = true;}
     const busy = current !== null;
     input.disabled = !!off;
-    input.placeholder = off ? '' : scope === 'bases' ? 'Ask your documentation…' : 'Ask about this document…';
+    input.placeholder = off ? '' : scope === 'bases' ? l10n.t('Ask your documentation…') : l10n.t('Ask about this document…');
     sendBtn.hidden = busy;
     cancelBtn.hidden = !busy;
     sendBtn.disabled = !!off || input.value.trim() === '';
     for (const radio of radios.values()) {radio.disabled = busy;}
-    emptyTitle.textContent = scope === 'bases' ? 'Ask your documentation' : 'Ask about this document';
+    emptyTitle.textContent = scope === 'bases' ? l10n.t('Ask your documentation') : l10n.t('Ask about this document');
     emptyText.textContent = scope === 'bases'
-      ? 'Answers come from the active bases, with citations you can open.'
-      : 'Answers come from the text in this editor, as it is right now.';
+      ? l10n.t('Answers come from the active bases, with citations you can open.')
+      : l10n.t('Answers come from the text in this editor, as it is right now.');
     empty.hidden = turns.length > 0;
     copyAllBtn.hidden = turns.length === 0;
     saveBtn.hidden = turns.length === 0;
@@ -433,7 +442,7 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
     let node: HTMLElement;
     if (opts.openFile) {
       node = button('ai-chat-chip', '', {});
-      node.setAttribute('aria-label', `Open source ${sent.n}: ${label}`);
+      node.setAttribute('aria-label', l10n.t('Open source {0}: {1}', sent.n, label));
       node.addEventListener('click', () => { void openCitation(sent, status); });
     } else {
       node = el('span', 'ai-chat-chip');
@@ -452,7 +461,7 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
       file = docsSectionFile(sent.section, sent.baseId, statuses);
     }
     if (!file || !opts.openFile) {
-      status.show(`Could not open ${sent.section.relPath}: its base is no longer set up.`, 'error');
+      status.show(l10n.t('Could not open {0}: its base is no longer set up.', sent.section.relPath), 'error');
       return;
     }
     const slug = docsSectionSlug(sent.section);
@@ -523,17 +532,17 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
     }
     const row = el('div', 'ai-chat-actions');
     if (opts.canInsert()) {
-      const insert = button('ai-chat-action', 'Insert at cursor', { fk: 'chat:insert' });
+      const insert = button('ai-chat-action', l10n.t('Insert at cursor'), { fk: 'chat:insert' });
       insert.addEventListener('click', () => {
         const sources = turn.scope === 'bases' ? answer.sent : [];
         const location = docsDocumentLocation(opts.documentFolder?.() ?? null, statuses, answer.sent.map((s) => s.baseId));
         const { markdown, policy } = prepareInsertMarkdown(answer.answer, sources, location);
-        if (opts.insertAtCursor(markdown, policy)) {status.show('Inserted');}
-        else {status.show('Could not insert here.', 'error');}
+        if (opts.insertAtCursor(markdown, policy)) {status.show(l10n.t('Inserted'));}
+        else {status.show(l10n.t('Could not insert here.'), 'error');}
       });
       row.append(insert);
     }
-    const copy = button('ai-chat-action', 'Copy', { fk: 'chat:copy' });
+    const copy = button('ai-chat-action', l10n.t('Copy'), { fk: 'chat:copy' });
     copy.addEventListener('click', () => {
       const one = exportTurn(turn, engineName);
       const sources = one.sources && one.sources.length > 0 ? `\n\n${one.sources.join('\n')}` : '';
@@ -542,14 +551,16 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
     row.append(copy);
     const requestId = answer.run.requestId;
     if (requestId && opts.openActivity && opts.activityOn?.()) {
-      const activity = button('ai-chat-link', 'Activity', { fk: 'chat:activity', title: 'View this request in AI Activity' });
+      const activity = button('ai-chat-link', l10n.t('Activity'), { fk: 'chat:activity', title: l10n.t('View this request in AI Activity') });
       activity.addEventListener('click', () => opts.openActivity?.(requestId));
       row.append(activity);
     }
     row.append(status.element, el('span', 'ai-chat-spacer'));
     if (turn.route) {
       const pill = el('span', 'ai-chat-route');
-      pill.title = `${engineName(turn.route.engineId)} · ${turn.route.modelId}${turn.route.isLocal ? ' (local)' : ' (cloud)'}`;
+      pill.title = turn.route.isLocal
+        ? l10n.t('{0} · {1} (local)', engineName(turn.route.engineId), turn.route.modelId)
+        : l10n.t('{0} · {1} (cloud)', engineName(turn.route.engineId), turn.route.modelId);
       const icon = el('span', 'ai-chat-route-icon');
       icon.innerHTML = turn.route.isLocal ? ICONS.local : ICONS.cloud;
       pill.append(icon, el('span', 'ai-chat-route-name', turn.route.modelId));
@@ -582,22 +593,24 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
         renderAnswered(turn, outcome);
         return;
       case 'baseLocalOnly': {
-        const onCloud = outcome.route ? `${engineName(outcome.route.engineId)} is a cloud engine, so` : 'This route may not stay on this machine, so';
+        const notSent = outcome.route
+          ? l10n.t('{0} is a cloud engine, so nothing was sent.', engineName(outcome.route.engineId))
+          : l10n.t('This route may not stay on this machine, so nothing was sent.');
         const actions = [
-          ...(opts.openRouting ? [{ label: 'Pick a local engine', fk: 'chat:pick-local', run: () => opts.openRouting?.() }] : []),
-          ...(opts.openBases ? [{ label: "Open the base's switch", fk: 'chat:base-switch', run: () => opts.openBases?.() }] : []),
+          ...(opts.openRouting ? [{ label: l10n.t('Pick a local engine'), fk: 'chat:pick-local', run: () => opts.openRouting?.() }] : []),
+          ...(opts.openBases ? [{ label: l10n.t("Open the base's switch"), fk: 'chat:base-switch', run: () => opts.openBases?.() }] : []),
         ];
-        renderNotice(body, 'warning', `${onCloud} nothing was sent.`, actions, chatLocalOnlyTitle(outcome.bases));
+        renderNotice(body, 'warning', notSent, actions, chatLocalOnlyTitle(outcome.bases));
         return;
       }
       case 'noActiveBases':
-        renderNotice(body, 'info', AI_CHAT_NO_BASES, opts.openBases ? [{ label: 'Manage bases…', fk: 'chat:manage-bases', run: () => opts.openBases?.() }] : []);
+        renderNotice(body, 'info', l10n.lookup(AI_CHAT_NO_BASES), opts.openBases ? [{ label: l10n.t('Manage bases…'), fk: 'chat:manage-bases', run: () => opts.openBases?.() }] : []);
         return;
       case 'questionHasSecret':
-        renderNotice(body, 'warning', AI_CHAT_SECRET_NOTICE);
+        renderNotice(body, 'warning', l10n.lookup(AI_CHAT_SECRET_NOTICE));
         return;
       case 'busy':
-        renderNotice(body, 'info', AI_CHAT_BUSY_NOTICE);
+        renderNotice(body, 'info', l10n.lookup(AI_CHAT_BUSY_NOTICE));
         return;
       case 'cancelled':
         if (turn.partial) {
@@ -605,10 +618,10 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
           renderPreviewMarkdown(text, turn.partial);
           body.append(text);
         }
-        body.append(el('div', 'ai-chat-note', 'Cancelled'));
+        body.append(el('div', 'ai-chat-note', l10n.t('Cancelled')));
         return;
       case 'error': {
-        const actions = opts.openRouting ? [{ label: 'Open engines', fk: 'chat:engines', run: () => opts.openRouting?.() }] : [];
+        const actions = opts.openRouting ? [{ label: l10n.t('Open engines'), fk: 'chat:engines', run: () => opts.openRouting?.() }] : [];
         renderNotice(body, 'error', errorText(outcome.error, turn.route, engineName), actions);
         return;
       }
@@ -627,7 +640,7 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
       question,
       running: true,
       partial: '',
-      progress: 'Starting...',
+      progress: l10n.t('Starting...'),
       route: null,
       outcome: null,
       node,
@@ -739,9 +752,9 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
   async function copyText(text: string, status: ReturnType<typeof inlineStatus>): Promise<void> {
     try {
       await navigator.clipboard.writeText(text);
-      status.show('Copied');
+      status.show(l10n.t('Copied'));
     } catch {
-      status.show('Could not copy.', 'error');
+      status.show(l10n.t('Could not copy.'), 'error');
     }
   }
 
@@ -750,7 +763,7 @@ export function mountAiChatPanel(container: HTMLElement, opts: AiChatPanelOption
   copyAllBtn.addEventListener('click', () => { void copyText(exportAll(), headerStatus); });
   saveBtn.addEventListener('click', () => {
     Promise.resolve(opts.saveTextFile?.(chatExportFileName(), exportAll())).catch(() => {
-      if (!destroyed) {headerStatus.show('Could not save.', 'error');}
+      if (!destroyed) {headerStatus.show(l10n.t('Could not save.'), 'error');}
     });
   });
 

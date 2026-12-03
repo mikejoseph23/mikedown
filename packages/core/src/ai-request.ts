@@ -50,6 +50,7 @@ import {
   type AiThinkingLevel,
   type AiThinkingOptions,
 } from './ai';
+import * as l10n from './shared/l10n';
 import { aiActivityResponse, type AiActivityEntry, type AiActivityLog } from './ai-activity';
 import type {
   AiCompletionRequest,
@@ -376,7 +377,7 @@ export async function resolveAiTurnRoute(ctx: AiRunContext, req: AiTurnRouteRequ
         if (reply === 'never') {ctx.consent[resolved.engineId] = false;}
       }
     }
-    throw makeAiError('unknown', 'No engine answered.');
+    throw makeAiError('unknown', l10n.t('No engine answered.'));
   } catch (err) {
     endAiTurn(ctx, turnId);
     throw err;
@@ -492,7 +493,7 @@ export async function runAiCompletion(ctx: AiRunContext, req: AiRunRequest, even
       throw route && !e.engineId && e.code !== 'cancelled' ? { ...e, engineId: route.engineId } : e;
     }
   }
-  throw makeAiError('unknown', 'No engine answered.');
+  throw makeAiError('unknown', l10n.t('No engine answered.'));
 }
 
 /**
@@ -502,10 +503,10 @@ export async function runAiCompletion(ctx: AiRunContext, req: AiRunRequest, even
  */
 export function aiFeatureOffNotice(ai: MikeDownAiHost | undefined, settings: AiSettings, feature: string): string | null {
   if (!ai) {return null;}
-  if (!settings.enabled) {return 'AI is turned off. Turn it on in the AI settings.';}
+  if (!settings.enabled) {return l10n.t('AI is turned off. Turn it on in the AI settings.');}
   const resolved = resolveAiFeature(settings.features, feature);
   if (resolved.enabled) {return null;}
-  return `${resolved.definition?.label ?? feature} is turned off in the AI settings.`;
+  return l10n.t('{0} is turned off in the AI settings.', resolved.definition?.label ?? feature);
 }
 
 export type AiFeatureAvailability =

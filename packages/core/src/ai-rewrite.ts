@@ -108,6 +108,7 @@ import {
   translateLanguageChoices,
 } from './ai-prefs';
 import { getPortal } from './portal';
+import * as l10n from './shared/l10n';
 import { aiRewriteHighlightKey, cmRewriteRange, setCmRewriteRange, type Range } from './ai-rewrite-highlight';
 
 export { AiRewriteHighlight, aiRewriteHighlightKey, cmAiRewriteHighlight } from './ai-rewrite-highlight';
@@ -677,9 +678,9 @@ export type AiTitleEffect = 'frontmatter' | 'h1' | 'insertH1';
 
 /** The one-line hint under the candidates, naming the effect before the click. */
 export const AI_TITLE_EFFECT_HINTS: Record<AiTitleEffect, string> = {
-  frontmatter: 'Sets title: in Properties',
-  h1: 'Replaces the H1',
-  insertH1: 'Inserts an H1',
+  frontmatter: l10n.mark('Sets title: in Properties'),
+  h1: l10n.mark('Replaces the H1'),
+  insertH1: l10n.mark('Inserts an H1'),
 };
 
 /** True when the frontmatter YAML has a top-level `title:` key. */
@@ -829,12 +830,12 @@ export function isMacPlatform(): boolean {
 // ── Grouped variants ────────────────────────────────────────────────────────
 
 const GROUP_LABELS: Record<AiRewriteGroup, string> = {
-  length: 'Length',
-  tone: 'Tone',
-  audience: 'Audience',
-  translate: 'Translate',
-  explain: 'Explain',
-  custom: 'Custom',
+  length: l10n.mark('Length'),
+  tone: l10n.mark('Tone'),
+  audience: l10n.mark('Audience'),
+  translate: l10n.mark('Translate'),
+  explain: l10n.mark('Explain'),
+  custom: l10n.mark('Custom'),
 };
 
 export interface AiRewriteMenuGroup {
@@ -849,7 +850,7 @@ export function aiRewriteMenuGroups(): AiRewriteMenuGroup[] {
   for (const v of AI_REWRITE_VARIANTS) {
     let g = groups.find((x) => x.group === v.group);
     if (!g) {
-      g = { group: v.group, label: GROUP_LABELS[v.group], variants: [] };
+      g = { group: v.group, label: l10n.lookup(GROUP_LABELS[v.group]), variants: [] };
       groups.push(g);
     }
     g.variants.push(v);
@@ -860,17 +861,65 @@ export function aiRewriteMenuGroups(): AiRewriteMenuGroup[] {
 /** Variants whose result is checked for dropped links, code, list items and the like. */
 const STRUCTURE_CHECKED = new Set<AiRewriteVariant>(['translate', 'simpler', 'formal', 'casual', 'expand']);
 
-const STRUCTURE_NOUNS: Record<StructureMismatch['kind'], [string, string]> = {
-  heading: ['heading', 'headings'],
-  fencedCodeBlock: ['code block', 'code blocks'],
-  inlineCode: ['inline code span', 'inline code spans'],
-  link: ['link', 'links'],
-  image: ['image', 'images'],
-  listItem: ['list item', 'list items'],
-  tableRow: ['table row', 'table rows'],
-  wikilink: ['wikilink', 'wikilinks'],
-  footnote: ['footnote reference', 'footnote references'],
-};
+/** One kind's phrases, whole so a translator can reorder them; built on call (never at load). */
+interface StructurePhrases {
+  missingOne: string;
+  missingMany(n: number): string;
+  extraOne: string;
+  extraMany(n: number): string;
+  /** "links point somewhere else" for links and images, "headings differ" for the rest. */
+  changed: string;
+}
+
+function structurePhrases(kind: StructureMismatch['kind']): StructurePhrases {
+  switch (kind) {
+    case 'heading': return {
+      missingOne: l10n.t('1 heading missing in the result'), missingMany: (n) => l10n.t('{0} headings missing in the result', n),
+      extraOne: l10n.t('1 extra heading in the result'), extraMany: (n) => l10n.t('{0} extra headings in the result', n),
+      changed: l10n.t('headings differ in the result'),
+    };
+    case 'fencedCodeBlock': return {
+      missingOne: l10n.t('1 code block missing in the result'), missingMany: (n) => l10n.t('{0} code blocks missing in the result', n),
+      extraOne: l10n.t('1 extra code block in the result'), extraMany: (n) => l10n.t('{0} extra code blocks in the result', n),
+      changed: l10n.t('code blocks differ in the result'),
+    };
+    case 'inlineCode': return {
+      missingOne: l10n.t('1 inline code span missing in the result'), missingMany: (n) => l10n.t('{0} inline code spans missing in the result', n),
+      extraOne: l10n.t('1 extra inline code span in the result'), extraMany: (n) => l10n.t('{0} extra inline code spans in the result', n),
+      changed: l10n.t('inline code spans differ in the result'),
+    };
+    case 'link': return {
+      missingOne: l10n.t('1 link missing in the result'), missingMany: (n) => l10n.t('{0} links missing in the result', n),
+      extraOne: l10n.t('1 extra link in the result'), extraMany: (n) => l10n.t('{0} extra links in the result', n),
+      changed: l10n.t('links point somewhere else in the result'),
+    };
+    case 'image': return {
+      missingOne: l10n.t('1 image missing in the result'), missingMany: (n) => l10n.t('{0} images missing in the result', n),
+      extraOne: l10n.t('1 extra image in the result'), extraMany: (n) => l10n.t('{0} extra images in the result', n),
+      changed: l10n.t('images point somewhere else in the result'),
+    };
+    case 'listItem': return {
+      missingOne: l10n.t('1 list item missing in the result'), missingMany: (n) => l10n.t('{0} list items missing in the result', n),
+      extraOne: l10n.t('1 extra list item in the result'), extraMany: (n) => l10n.t('{0} extra list items in the result', n),
+      changed: l10n.t('list items differ in the result'),
+    };
+    case 'tableRow': return {
+      missingOne: l10n.t('1 table row missing in the result'), missingMany: (n) => l10n.t('{0} table rows missing in the result', n),
+      extraOne: l10n.t('1 extra table row in the result'), extraMany: (n) => l10n.t('{0} extra table rows in the result', n),
+      changed: l10n.t('table rows differ in the result'),
+    };
+    case 'wikilink': return {
+      missingOne: l10n.t('1 wikilink missing in the result'), missingMany: (n) => l10n.t('{0} wikilinks missing in the result', n),
+      extraOne: l10n.t('1 extra wikilink in the result'), extraMany: (n) => l10n.t('{0} extra wikilinks in the result', n),
+      changed: l10n.t('wikilinks differ in the result'),
+    };
+    case 'footnote': return {
+      missingOne: l10n.t('1 footnote reference missing in the result'), missingMany: (n) => l10n.t('{0} footnote references missing in the result', n),
+      extraOne: l10n.t('1 extra footnote reference in the result'), extraMany: (n) => l10n.t('{0} extra footnote references in the result', n),
+      changed: l10n.t('footnote references differ in the result'),
+    };
+  }
+}
 
 /**
  * The warning line for a structure diff ("Check: 1 link missing in the
@@ -890,15 +939,13 @@ export function structureWarningText(diff: StructureDiff): string {
   }
   const parts: string[] = [];
   for (const [kind, m] of byKind) {
-    const [one, many] = STRUCTURE_NOUNS[kind];
+    const phrases = structurePhrases(kind);
     const d = m.original - m.result;
-    const noun = Math.abs(d) === 1 ? one : many;
-    if (d > 0) {parts.push(`${d} ${noun} missing in the result`);}
-    else if (d < 0) {parts.push(`${-d} extra ${noun} in the result`);}
-    else if (kind === 'link' || kind === 'image') {parts.push(`${many} point somewhere else in the result`);}
-    else {parts.push(`${many} differ in the result`);}
+    if (d > 0) {parts.push(d === 1 ? phrases.missingOne : phrases.missingMany(d));}
+    else if (d < 0) {parts.push(d === -1 ? phrases.extraOne : phrases.extraMany(-d));}
+    else {parts.push(phrases.changed);}
   }
-  return `Check: ${parts.join('; ')}`;
+  return l10n.t('Check: {0}', parts.join('; '));
 }
 
 /**
@@ -937,9 +984,9 @@ export function budgetTranslation(body: string, contextTokens: number): { text: 
 export function coverageNoteText(job: 'summary' | 'titles' | 'translate', coverage: number): string {
   if (coverage >= 1) {return '';}
   const pct = coveragePercent(coverage);
-  if (job === 'translate') {return `Translates the first ${pct}% of the document; the rest did not fit the model's context and stays as it is.`;}
-  if (job === 'titles') {return `Based on the first ${pct}% of the document and all of its headings; the rest did not fit the model's context.`;}
-  return `Covers the first ${pct}% of the document; the rest did not fit the model's context.`;
+  if (job === 'translate') {return l10n.t('Translates the first {0}% of the document; the rest did not fit the model\'s context and stays as it is.', pct);}
+  if (job === 'titles') {return l10n.t('Based on the first {0}% of the document and all of its headings; the rest did not fit the model\'s context.', pct);}
+  return l10n.t('Covers the first {0}% of the document; the rest did not fit the model\'s context.', pct);
 }
 
 // ── Popover ─────────────────────────────────────────────────────────────────
@@ -1020,8 +1067,8 @@ type OutputMode = 'replace' | 'readOnly' | 'replaceDocument' | 'insert' | 'choos
 /** What the popover is running: a rewrite variant, a summary, or title suggestions. */
 type Job = 'rewrite' | 'summary' | 'titles';
 
-const SUMMARY_KIND_LABELS: Record<AiSummaryKind, string> = { tldr: 'TL;DR', outline: 'Outline' };
-const REPAIR_NOTE = 'Fixing the answer format…';
+const SUMMARY_KIND_LABELS: Record<AiSummaryKind, string> = { tldr: l10n.mark('TL;DR'), outline: l10n.mark('Outline') };
+const REPAIR_NOTE = l10n.mark('Fixing the answer format…');
 
 /** True when `params` holds what `def` needs. */
 function hasParam(def: AiRewriteVariantDefinition | undefined, params: AiRewriteParams): boolean {
@@ -1033,7 +1080,7 @@ function hasParam(def: AiRewriteVariantDefinition | undefined, params: AiRewrite
 const plainLabel = (label: string): string => label.replace(/…$/, '');
 
 /** The dial's segment label: `thinkingChoices` labels, Medium shortened to fit the header. */
-const thinkingSegmentLabel = (label: string): string => (label === 'Medium' ? 'Med' : label);
+const thinkingSegmentLabel = (label: string): string => (label === 'Medium' ? l10n.t('Med') : label);
 
 /** The level a route ran with: what the request sent, else the model's own. */
 function thinkingInEffect(t: AiRunThinking | null): AiThinkingLevel | null {
@@ -1161,16 +1208,16 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
   function build(): HTMLElement {
     const box = el('div', 'mikedown-ai-rewrite');
     box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', 'Rewrite with AI');
+    box.setAttribute('aria-label', l10n.t('Rewrite with AI'));
     box.tabIndex = -1;
 
     const head = el('div', 'ai-rw-head');
     const spark = el('span', 'ai-rw-spark');
     spark.innerHTML = SPARK;
-    titleEl = el('span', 'ai-rw-title', 'Rewrite');
+    titleEl = el('span', 'ai-rw-title', l10n.t('Rewrite'));
     thinkEl = el('div', 'ai-rw-think');
     thinkEl.setAttribute('role', 'radiogroup');
-    thinkEl.setAttribute('aria-label', 'Thinking');
+    thinkEl.setAttribute('aria-label', l10n.t('Thinking'));
     thinkEl.hidden = true;
     // Arrow keys move between levels (roving focus); Enter or Space picks, which runs again.
     thinkEl.addEventListener('keydown', onThinkingKey);
@@ -1181,12 +1228,12 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     // TL;DR ⇄ Outline for a summary; picking the other one runs again.
     kindEl = el('div', 'ai-rw-kind');
     kindEl.setAttribute('role', 'group');
-    kindEl.setAttribute('aria-label', 'Summary kind');
+    kindEl.setAttribute('aria-label', l10n.t('Summary kind'));
     kindEl.hidden = true;
     for (const k of ['tldr', 'outline'] as const) {
-      const seg = button('ai-rw-kind-seg', SUMMARY_KIND_LABELS[k], () => pickKind(k));
+      const seg = button('ai-rw-kind-seg', l10n.lookup(SUMMARY_KIND_LABELS[k]), () => pickKind(k));
       seg.dataset.kind = k;
-      seg.title = k === 'tldr' ? 'A short TL;DR of the document (runs again)' : 'An outline of the document (runs again)';
+      seg.title = k === 'tldr' ? l10n.t('A short TL;DR of the document (runs again)') : l10n.t('An outline of the document (runs again)');
       kindEl.append(seg);
     }
     // The title and the thinking dial; the engine badge is in the footer, where it has room.
@@ -1197,7 +1244,7 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     chooseEl = el('div', 'ai-rw-choose');
     menuEl = el('div', 'ai-rw-menu');
     menuEl.setAttribute('role', 'menu');
-    menuEl.setAttribute('aria-label', 'Rewrite options');
+    menuEl.setAttribute('aria-label', l10n.t('Rewrite options'));
     for (const g of aiRewriteMenuGroups()) {
       if (g.group === 'custom') {continue;}
       const section = el('div', 'ai-rw-group');
@@ -1221,10 +1268,10 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     formEl = el('form', 'ai-rw-form');
     inputEl = el('input', 'ai-rw-input');
     inputEl.type = 'text';
-    inputEl.placeholder = 'Describe a change, e.g. "make it friendlier"';
-    inputEl.setAttribute('aria-label', 'Custom rewrite instruction');
+    inputEl.placeholder = l10n.t('Describe a change, e.g. "make it friendlier"');
+    inputEl.setAttribute('aria-label', l10n.t('Custom rewrite instruction'));
     inputEl.maxLength = 1000;
-    const go = button('ai-rw-btn ai-rw-btn--primary', 'Rewrite', () => submitCustom());
+    const go = button('ai-rw-btn ai-rw-btn--primary', l10n.t('Rewrite'), () => submitCustom());
     formEl.append(inputEl, go);
     formEl.addEventListener('submit', (e) => { e.preventDefault(); submitCustom(); });
     pickerEl = el('div', 'ai-rw-picker');
@@ -1233,13 +1280,13 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     bodyEl = el('div', 'ai-rw-body');
     const oldPane = el('div', 'ai-rw-pane ai-rw-pane--old');
     oldTextEl = el('div', 'ai-rw-text');
-    oldPane.append(el('div', 'ai-rw-label', 'Original'), oldTextEl);
+    oldPane.append(el('div', 'ai-rw-label', l10n.t('Original')), oldTextEl);
     newPaneEl = el('div', 'ai-rw-pane ai-rw-pane--new');
     const newText = el('div', 'ai-rw-text');
     outEl = el('div', 'ai-rw-out');
     caretEl = el('span', 'ai-rw-caret');
     newText.append(outEl);
-    newLabelEl = el('div', 'ai-rw-label', 'Rewrite');
+    newLabelEl = el('div', 'ai-rw-label', l10n.t('Rewrite'));
     newPaneEl.append(newLabelEl, newText);
     bodyEl.append(oldPane, newPaneEl);
 
@@ -1247,7 +1294,7 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     titlesBoxEl = el('div', 'ai-rw-titles-box');
     titlesEl = el('div', 'ai-rw-titles');
     titlesEl.setAttribute('role', 'menu');
-    titlesEl.setAttribute('aria-label', 'Suggested titles');
+    titlesEl.setAttribute('aria-label', l10n.t('Suggested titles'));
     titleHintEl = el('div', 'ai-rw-titles-hint');
     titlesBoxEl.append(titlesEl, titleHintEl);
 
@@ -1259,9 +1306,9 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     warnEl = el('div', 'ai-rw-warn');
 
     footEl = el('div', 'ai-rw-foot');
-    acceptBtn = button('ai-rw-btn ai-rw-btn--primary', 'Accept', () => accept());
-    retryBtn = button('ai-rw-btn', 'Retry', () => rerun());
-    copyBtn = button('ai-rw-btn', 'Copy', () => copy());
+    acceptBtn = button('ai-rw-btn ai-rw-btn--primary', l10n.t('Accept'), () => accept());
+    retryBtn = button('ai-rw-btn', l10n.t('Retry'), () => rerun());
+    copyBtn = button('ai-rw-btn', l10n.t('Copy'), () => copy());
     noteEl = el('span', 'ai-rw-note');
     // "2.4 s · 38 tok/s", beside the badge once the answer is in.
     statsEl = el('span', 'ai-rw-stats');
@@ -1313,14 +1360,14 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     const head = el('div', 'ai-rw-picker-head');
     const back = button('ai-rw-icon-btn ai-rw-back', '', () => closePicker());
     back.innerHTML = BACK;
-    back.setAttribute('aria-label', 'Back (Esc)');
-    back.title = 'Back (Esc)';
+    back.setAttribute('aria-label', l10n.t('Back (Esc)'));
+    back.title = l10n.t('Back (Esc)');
     back.hidden = docOnly;
-    head.append(back, el('span', 'ai-rw-picker-title', picker === 'language' ? 'Translate to' : 'Reading level'));
+    head.append(back, el('span', 'ai-rw-picker-title', picker === 'language' ? l10n.t('Translate to') : l10n.t('Reading level')));
 
     const list = el('div', 'ai-rw-picker-list');
     list.setAttribute('role', 'menu');
-    list.setAttribute('aria-label', picker === 'language' ? 'Language' : 'Audience');
+    list.setAttribute('aria-label', picker === 'language' ? l10n.t('Language') : l10n.t('Audience'));
     const parts: HTMLElement[] = [head, list];
 
     if (picker === 'language') {
@@ -1334,10 +1381,10 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
       otherForm.hidden = true;
       const otherInput = el('input', 'ai-rw-input');
       otherInput.type = 'text';
-      otherInput.placeholder = 'Language, e.g. Swahili';
-      otherInput.setAttribute('aria-label', 'Other language');
+      otherInput.placeholder = l10n.t('Language, e.g. Swahili');
+      otherInput.setAttribute('aria-label', l10n.t('Other language'));
       otherInput.maxLength = 60;
-      otherForm.append(otherInput, button('ai-rw-btn ai-rw-btn--primary', 'Translate', () => pickLanguage(otherInput.value)));
+      otherForm.append(otherInput, button('ai-rw-btn ai-rw-btn--primary', l10n.t('Translate'), () => pickLanguage(otherInput.value)));
       otherForm.addEventListener('submit', (e) => { e.preventDefault(); pickLanguage(otherInput.value); });
       const other = button('ai-rw-option ai-rw-option--other', '', () => {
         otherForm.hidden = false;
@@ -1347,7 +1394,7 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
       });
       other.setAttribute('role', 'menuitem');
       other.setAttribute('aria-expanded', 'false');
-      other.append(el('span', 'ai-rw-option-check'), el('span', 'ai-rw-option-label', 'Other…'));
+      other.append(el('span', 'ai-rw-option-check'), el('span', 'ai-rw-option-label', l10n.t('Other…')));
       list.append(other);
       parts.push(otherForm);
 
@@ -1358,8 +1405,8 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
         box.checked = wholeDocument;
         box.disabled = docOnly;
         box.addEventListener('change', () => { wholeDocument = box.checked; });
-        toggle.append(box, el('span', '', 'Whole document'));
-        toggle.title = docOnly ? 'Nothing is selected, so the whole document is translated.' : 'Translate the whole document instead of the selection (frontmatter is kept).';
+        toggle.append(box, el('span', '', l10n.t('Whole document')));
+        toggle.title = docOnly ? l10n.t('Nothing is selected, so the whole document is translated.') : l10n.t('Translate the whole document instead of the selection (frontmatter is kept).');
         const foot = el('div', 'ai-rw-picker-foot');
         foot.append(toggle);
         parts.push(foot);
@@ -1423,19 +1470,21 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
   // ── Rendering ──────────────────────────────────────────────────────────
 
   function headTitle(): string {
-    if (job === 'summary') {return summaryJob?.kind === 'outline' ? 'Outline' : 'Summary';}
-    if (job === 'titles') {return 'Suggest titles';}
-    if (unavailable) {return 'Rewrite';}
-    if (phase === 'choose') {return picker === 'language' ? 'Translate' : picker === 'audience' ? 'Reading level' : 'Rewrite';}
-    if (variant === 'explain') {return 'Explain';}
-    if (variant === 'custom') {return 'Rewrite · Custom';}
+    if (job === 'summary') {return summaryJob?.kind === 'outline' ? l10n.t('Outline') : l10n.t('Summary');}
+    if (job === 'titles') {return l10n.t('Suggest titles');}
+    if (unavailable) {return l10n.t('Rewrite');}
+    if (phase === 'choose') {return picker === 'language' ? l10n.t('Translate') : picker === 'audience' ? l10n.t('Reading level') : l10n.t('Rewrite');}
+    if (variant === 'explain') {return l10n.t('Explain');}
+    if (variant === 'custom') {return l10n.t('Rewrite · Custom');}
     if (variant === 'translate') {
-      return `Translate · ${params.language ?? ''}${target?.scope === 'document' ? ' · Whole document' : ''}`;
+      return target?.scope === 'document'
+        ? l10n.t('Translate · {0} · Whole document', params.language ?? '')
+        : l10n.t('Translate · {0}', params.language ?? '');
     }
     if (variant === 'readingLevel') {
-      return `Reading level · ${(params.audience && getAiAudience(params.audience)?.label) ?? ''}`;
+      return l10n.t('Reading level · {0}', (params.audience && getAiAudience(params.audience)?.label) ?? '');
     }
-    return `Rewrite · ${plainLabel(getAiRewriteVariant(variant)?.label ?? '')}`;
+    return l10n.t('Rewrite · {0}', plainLabel(getAiRewriteVariant(variant)?.label ?? ''));
   }
 
   /**
@@ -1449,12 +1498,12 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     if (choices.length === 0) {return;}
     const current = thinkingSelected(thinking);
     const focused = thinkEl.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.level : undefined;
-    const label = el('span', 'ai-rw-think-label', 'Thinking');
+    const label = el('span', 'ai-rw-think-label', l10n.t('Thinking'));
     label.setAttribute('aria-hidden', 'true');
     // The AI menu's Thinking row: Default first (MikeDown picks per task, else the model's own setting), then the kind's levels.
     const options = [
-      { level: THINKING_DEFAULT, label: 'Default', title: 'Thinking: picked for the task' },
-      ...choices.map((c) => ({ level: c.level as string, label: thinkingSegmentLabel(c.label), title: `Thinking: ${c.label}` })),
+      { level: THINKING_DEFAULT, label: l10n.t('Default'), title: l10n.t('Thinking: picked for the task (runs again)') },
+      ...choices.map((c) => ({ level: c.level as string, label: thinkingSegmentLabel(c.label), title: l10n.t('Thinking: {0} (runs again)', c.label) })),
     ];
     const stop = focused && options.some((o) => o.level === focused) ? focused : current;
     const segments = options.map((o) => {
@@ -1462,19 +1511,19 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
       seg.dataset.level = o.level;
       seg.setAttribute('role', 'radio');
       seg.setAttribute('aria-checked', o.level === current ? 'true' : 'false');
-      seg.setAttribute('aria-label', o.level === THINKING_DEFAULT ? 'Default' : choices.find((c) => c.level === o.level)?.label ?? o.label);
+      seg.setAttribute('aria-label', o.level === THINKING_DEFAULT ? l10n.t('Default') : choices.find((c) => c.level === o.level)?.label ?? o.label);
       seg.tabIndex = o.level === stop ? 0 : -1;
-      seg.title = `${o.title} (runs again)`;
+      seg.title = o.title;
       return seg;
     });
     const effective = thinkingInEffect(thinking);
     thinkEl.title = thinking?.sent && thinking.auto
-      ? `Thinking: Default, ${choices.find((c) => c.level === thinking?.sent)?.label ?? thinking.sent} for this task`
+      ? l10n.t('Thinking: Default, {0} for this task', choices.find((c) => c.level === thinking?.sent)?.label ?? thinking.sent)
       : thinking?.sent
-      ? `Thinking: ${choices.find((c) => c.level === thinking?.sent)?.label ?? thinking.sent}`
+      ? l10n.t('Thinking: {0}', choices.find((c) => c.level === thinking?.sent)?.label ?? thinking.sent)
       : effective
-        ? `Thinking: the model's setting (${choices.find((c) => c.level === effective)?.label ?? effective})`
-        : 'Thinking: the model\'s default';
+        ? l10n.t('Thinking: the model\'s setting ({0})', choices.find((c) => c.level === effective)?.label ?? effective)
+        : l10n.t('Thinking: the model\'s default');
     thinkEl.replaceChildren(label, ...segments);
     if (focused) {segments.find((b) => b.dataset.level === focused)?.focus({ preventScroll: true });}
   }
@@ -1507,9 +1556,9 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
       // What leaves the machine, unless the host's title already says it.
       const j = jobSends();
       const what = whatIsSent(j.feature, j.sends);
-      if (!title.includes(what)) {title = `${title} ${served ? 'Sent' : 'Sends'} ${what}.`;}
+      if (!title.includes(what)) {title = served ? l10n.t('{0} Sent {1}.', title, what) : l10n.t('{0} Sends {1}.', title, what);}
     }
-    badgeEl.title = levelLabel ? `${title} Thinking: ${levelLabel.toLowerCase()}.` : title;
+    badgeEl.title = levelLabel ? l10n.t('{0} Thinking: {1}.', title, levelLabel.toLowerCase()) : title;
     const glyph = el('span', 'ai-rw-badge-glyph');
     glyph.innerHTML = b.where === 'cloud' ? CLOUD : LOCAL;
     // "local · oMLX · Qwen3 30B": locality and engine never shrink, only the model name ellipsizes.
@@ -1521,7 +1570,7 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
       text.append(el('span', 'ai-rw-badge-engine', capitalizeFirst(b.text)));
     }
     const parts: Node[] = [glyph, text];
-    if (b.fallback) {parts.push(el('span', 'ai-rw-badge-fallback', '(fallback)'));}
+    if (b.fallback) {parts.push(el('span', 'ai-rw-badge-fallback', l10n.t('(fallback)')));}
     badgeEl.replaceChildren(...parts);
   }
 
@@ -1544,9 +1593,9 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
       const name = deps.badge(route, null, false)?.text.split(' · ')[1];
       outEl.replaceChildren();
       placeCaret();
-      outEl.dataset.placeholder = repairing ? REPAIR_NOTE
-        : job === 'titles' && raw ? 'Suggesting titles…'
-          : name ? `Waiting for ${name}…` : 'Waiting for the engine…';
+      outEl.dataset.placeholder = repairing ? l10n.lookup(REPAIR_NOTE)
+        : job === 'titles' && raw ? l10n.t('Suggesting titles…')
+          : name ? l10n.t('Waiting for {0}…', name) : l10n.t('Waiting for the engine…');
     } else {
       delete outEl.dataset.placeholder;
     }
@@ -1581,9 +1630,9 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     // Explain (nothing is replaced) nor a whole document (too long).
     root.dataset.layout = mode === 'replace' && target.multiline ? 'split' : 'single';
     root.setAttribute('aria-busy', phase === 'running' ? 'true' : 'false');
-    root.setAttribute('aria-label', job === 'summary' ? 'Summarize with AI'
-      : job === 'titles' ? 'Suggest titles with AI'
-        : variant === 'explain' && phase !== 'choose' ? 'Explain with AI' : 'Rewrite with AI');
+    root.setAttribute('aria-label', job === 'summary' ? l10n.t('Summarize with AI')
+      : job === 'titles' ? l10n.t('Suggest titles with AI')
+        : variant === 'explain' && phase !== 'choose' ? l10n.t('Explain with AI') : l10n.t('Rewrite with AI'));
     titleEl.textContent = headTitle();
     // The full title on hover: a long one is cut short with an ellipsis.
     if (variant === 'custom' && instruction && phase !== 'choose') {titleEl.title = instruction;} else {titleEl.title = titleEl.textContent;}
@@ -1599,24 +1648,24 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     }
     errorEl.hidden = phase !== 'error';
     footEl.hidden = phase === 'choose' || phase === 'error';
-    newLabelEl.textContent = mode === 'readOnly' ? 'Explanation' : variant === 'translate' ? 'Translation' : 'Rewrite';
+    newLabelEl.textContent = mode === 'readOnly' ? l10n.t('Explanation') : variant === 'translate' ? l10n.t('Translation') : l10n.t('Rewrite');
     renderBadge();
     renderOut();
 
     const ready = phase === 'done' && !!finalText.trim();
     acceptBtn.hidden = phase === 'error' || mode === 'choose';
     acceptBtn.setAttribute('aria-disabled', ready ? 'false' : 'true');
-    acceptBtn.textContent = mode === 'readOnly' ? 'Insert below'
-      : mode === 'insert' ? 'Insert'
-        : mode === 'replaceDocument' ? 'Replace document' : 'Accept';
+    acceptBtn.textContent = mode === 'readOnly' ? l10n.t('Insert below')
+      : mode === 'insert' ? l10n.t('Insert')
+        : mode === 'replaceDocument' ? l10n.t('Replace document') : l10n.t('Accept');
     acceptBtn.title = mode === 'readOnly'
-      ? 'Insert the explanation as a quote below the selection'
-      : mode === 'insert' ? 'Insert at the cursor (Enter)'
-        : mode === 'replaceDocument' ? 'Replace the document body; frontmatter is kept (Enter)' : 'Replace the selection (Enter)';
+      ? l10n.t('Insert the explanation as a quote below the selection')
+      : mode === 'insert' ? l10n.t('Insert at the cursor (Enter)')
+        : mode === 'replaceDocument' ? l10n.t('Replace the document body; frontmatter is kept (Enter)') : l10n.t('Replace the selection (Enter)');
     copyBtn.hidden = phase === 'error' || mode === 'choose';
     copyBtn.setAttribute('aria-disabled', (phase === 'done' ? finalText : rewriteVisibleText(raw)).trim() ? 'false' : 'true');
     retryBtn.hidden = phase === 'error';
-    noteEl.textContent = repairing ? REPAIR_NOTE : note;
+    noteEl.textContent = repairing ? l10n.lookup(REPAIR_NOTE) : note;
     statsEl.hidden = !(phase === 'done' && stats);
     if (phase === 'done' && stats) {
       statsEl.textContent = aiResultStatsText(stats);
@@ -1629,7 +1678,7 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     coverageEl.hidden = !covText;
     coverageEl.textContent = covText;
     // Esc closes; the button names it (there is no visible hint).
-    const closeLabel = mode === 'readOnly' ? 'Close (Esc)' : 'Cancel (Esc)';
+    const closeLabel = mode === 'readOnly' ? l10n.t('Close (Esc)') : l10n.t('Cancel (Esc)');
     closeBtn.setAttribute('aria-label', closeLabel);
     closeBtn.title = closeLabel;
 
@@ -1653,7 +1702,7 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
 
   /** The copy an error shows: an override, the router's "No engine can rewrite", or the code's (naming the engine). */
   function copyFor(e: AiError): AiErrorCopy {
-    if (unavailable) {return { title: 'No engine can rewrite right now', message: e.message, action: 'openSettings' as const };}
+    if (unavailable) {return { title: l10n.t('No engine can rewrite right now'), message: e.message, action: 'openSettings' as const };}
     const engine = errorEngine(e);
     // The model the request went to, for "LM Studio couldn't load <model>".
     const model = route && (!e.engineId || route.engineId === e.engineId) ? route.modelId : undefined;
@@ -1672,21 +1721,26 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     if (detail && e.code === 'modelLoadFailed') {
       // The server's own words are long and technical: one click away.
       const more = el('details', 'ai-rw-error-more');
-      more.append(el('summary', undefined, 'Details'), el('div', 'ai-rw-error-detail', detail));
+      more.append(el('summary', undefined, l10n.t('Details')), el('div', 'ai-rw-error-detail', detail));
       textBox.append(more);
     } else if (detail && e.code !== 'unknown') {
       textBox.append(el('div', 'ai-rw-error-detail', detail));
     }
     if (e.code === 'contextOverflow' && target) {
-      const what = target.scope === 'selection' ? 'The selection' : 'The document';
       const size = job === 'summary' ? summaryJob?.markdown.length ?? 0
         : job === 'titles' ? titleJob?.markdown.length ?? 0 : target.text.length;
-      textBox.append(el('div', 'ai-rw-error-detail', `${what} is ${size.toLocaleString()} characters.`));
+      const sizeText = target.scope === 'selection'
+        ? l10n.t('The selection is {0} characters.', size.toLocaleString())
+        : l10n.t('The document is {0} characters.', size.toLocaleString());
+      textBox.append(el('div', 'ai-rw-error-detail', sizeText));
     }
     const actions = el('div', 'ai-rw-error-actions');
     // An engine problem opens that engine's page, by name (F9).
     const onEngine = (copyText.action === 'openEngine' || copyText.action === 'chooseModel') && !!e.engineId;
-    const settingsLabel = copyText.action === 'chooseModel' ? 'Choose model' : onEngine ? `Open ${errorEngine(e) ?? 'engine'}` : 'Open AI settings';
+    const failedEngine = onEngine ? errorEngine(e) : null;
+    const settingsLabel = copyText.action === 'chooseModel' ? l10n.t('Choose model')
+      : onEngine ? (failedEngine ? l10n.t('Open {0}', failedEngine) : l10n.t('Open engine'))
+        : l10n.t('Open AI settings');
     const primary = copyText.action === 'openSettings' || copyText.action === 'chooseModel' || onEngine;
     const settingsBtn = button(`ai-rw-btn${primary ? ' ai-rw-btn--primary' : ''}`, settingsLabel, () => {
       close({ refocus: false });
@@ -1694,9 +1748,9 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     });
     actions.append(settingsBtn);
     if (!unavailable && copyText.action !== 'shortenSelection' && e.code !== 'cloudBlocked') {
-      actions.append(button(`ai-rw-btn${copyText.action === 'retry' ? ' ai-rw-btn--primary' : ''}`, e.code === 'badOutput' ? 'Try again' : 'Retry', () => rerun()));
+      actions.append(button(`ai-rw-btn${copyText.action === 'retry' ? ' ai-rw-btn--primary' : ''}`, e.code === 'badOutput' ? l10n.t('Try again') : l10n.t('Retry'), () => rerun()));
     }
-    actions.append(button('ai-rw-btn', 'Close', () => close()));
+    actions.append(button('ai-rw-btn', l10n.t('Close'), () => close()));
     errorEl.replaceChildren(iconEl, textBox, actions);
   }
 
@@ -1822,9 +1876,9 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     rememberThinkingLevel(level);
     // Checked at once; the route's answer confirms it.
     thinking = { ...thinking, sent: level, auto: false };
-    const label = level ? thinkingChoices(thinking.kind).find((c) => c.level === level)?.label ?? level : 'Default';
+    const label = level ? thinkingChoices(thinking.kind).find((c) => c.level === level)?.label ?? level : l10n.t('Default');
     rerun();
-    liveEl.textContent = `Thinking: ${label}`;
+    liveEl.textContent = l10n.t('Thinking: {0}', label);
   }
 
   /** Run the current job again (Retry, Try again, the thinking dial). */
@@ -1896,7 +1950,7 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
   function finishNote(outcome: AiRunOutcome): string {
     const reason = outcome.result.finishReason;
     if (reason === 'length') {return aiLengthLimitCopy({ thinking: aiRunThinkingOn(outcome.thinking), empty: false }).message;}
-    return reason === 'error' ? 'The stream ended early.' : '';
+    return reason === 'error' ? l10n.t('The stream ended early.') : '';
   }
 
   /** An answer with no text that stopped at the length limit: the error says why. */
@@ -1973,7 +2027,9 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
       note = finishNote(outcome);
       render();
       position();
-      liveEl.textContent = `${kind === 'outline' ? 'Outline' : 'Summary'} ready. Press Enter to insert or Escape to cancel.`;
+      liveEl.textContent = kind === 'outline'
+        ? l10n.t('Outline ready. Press Enter to insert or Escape to cancel.')
+        : l10n.t('Summary ready. Press Enter to insert or Escape to cancel.');
       acceptBtn.focus({ preventScroll: true });
     }, runFailed(seq));
   }
@@ -2044,7 +2100,10 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
       renderTitles();
       render();
       position();
-      liveEl.textContent = `${titles.length} ${titles.length === 1 ? 'title' : 'titles'} ready. ${AI_TITLE_EFFECT_HINTS[tj.effect]}. Escape cancels.`;
+      const hint = l10n.lookup(AI_TITLE_EFFECT_HINTS[tj.effect]);
+      liveEl.textContent = titles.length === 1
+        ? l10n.t('1 title ready. {0}. Escape cancels.', hint)
+        : l10n.t('{0} titles ready. {1}. Escape cancels.', titles.length, hint);
       titlesEl.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
     }).catch(runFailed(seq));
   }
@@ -2056,7 +2115,7 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
       b.append(el('span', 'ai-rw-option-label', title));
       return b;
     }));
-    titleHintEl.textContent = titleJob ? AI_TITLE_EFFECT_HINTS[titleJob.effect] : '';
+    titleHintEl.textContent = titleJob ? l10n.lookup(AI_TITLE_EFFECT_HINTS[titleJob.effect]) : '';
   }
 
   function pickTitle(title: string): void {
@@ -2130,7 +2189,7 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
           errorCopy = aiLengthLimitCopy({ thinking: aiRunThinkingOn(outcome.thinking), empty: true });
           error = makeAiError('badOutput', errorCopy.message);
         } else {
-          error = { code: 'unknown', message: 'The engine sent back no text.' };
+          error = { code: 'unknown', message: l10n.t('The engine sent back no text.') };
         }
       } else {
         phase = 'done';
@@ -2143,9 +2202,11 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
       }
       render();
       position();
-      liveEl.textContent = phase !== 'done' ? 'Rewrite failed.'
-        : readOnly ? 'Explanation ready. Insert below adds it to the document; Escape closes.'
-          : `${variant === 'translate' ? 'Translation' : 'Rewrite'} ready. Press Enter to accept or Escape to cancel.${warning ? ` ${warning.text}.` : ''}`;
+      liveEl.textContent = phase !== 'done' ? l10n.t('Rewrite failed.')
+        : readOnly ? l10n.t('Explanation ready. Insert below adds it to the document; Escape closes.')
+          : variant === 'translate'
+            ? (warning ? l10n.t('Translation ready. Press Enter to accept or Escape to cancel. {0}.', warning.text) : l10n.t('Translation ready. Press Enter to accept or Escape to cancel.'))
+            : (warning ? l10n.t('Rewrite ready. Press Enter to accept or Escape to cancel. {0}.', warning.text) : l10n.t('Rewrite ready. Press Enter to accept or Escape to cancel.'));
       if (phase === 'done') {
         // Explain leaves the keyboard on the popover so Enter cannot insert by accident.
         (readOnly ? root : acceptBtn).focus({ preventScroll: true });
@@ -2170,9 +2231,9 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     if (!text) {return;}
     void navigator.clipboard?.writeText(text).then(() => {
       if (!root) {return;}
-      copyBtn.textContent = 'Copied';
+      copyBtn.textContent = l10n.t('Copied');
       window.clearTimeout(copiedTimer);
-      copiedTimer = window.setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+      copiedTimer = window.setTimeout(() => { copyBtn.textContent = l10n.t('Copy'); }, 1200);
     }, () => { /* clipboard refused */ });
   }
 

@@ -25,6 +25,7 @@ import type { AiActivityEntry, AiActivityLog, AiActivityStatus } from './ai-acti
 import type { AiRunThinking } from './ai-request';
 import { ICONS, button, el, experimentalBadge, nextId, note } from './ai-settings-dom';
 import type { MikeDownSettingsSectionContext } from './types';
+import * as l10n from './shared/l10n';
 
 export interface AiActivityPanelOptions {
   /** The editor's one log (the same one `runAiCompletion` records into). */
@@ -44,19 +45,22 @@ export interface AiActivityPanelHandle {
   refresh(): void;
 }
 
+// The copy below is English, tagged for the extractor and shown through `l10n.lookup`.
+// The plain-text export (`formatActivityExport`) is a record and stays in English.
+
 /** The one line under the header, always there. */
-export const AI_ACTIVITY_BANNER = 'This record stays in memory: nothing here is stored or sent anywhere, and turning AI Activity off clears it.';
+export const AI_ACTIVITY_BANNER = l10n.mark('This record stays in memory: nothing here is stored or sent anywhere, and turning AI Activity off clears it.');
 
 /** The empty state, while requests are recorded and there are none yet. */
 export const AI_ACTIVITY_EMPTY = {
-  title: 'No AI requests yet',
-  text: 'Each request an AI feature makes from this window shows up here, with the exact messages sent and the raw response that came back.',
+  title: l10n.mark('No AI requests yet'),
+  text: l10n.mark('Each request an AI feature makes from this window shows up here, with the exact messages sent and the raw response that came back.'),
 };
 
 /** The empty state with the setting off. */
 export const AI_ACTIVITY_OFF = {
-  title: 'AI Activity is off',
-  text: 'Requests are not recorded, and earlier ones were cleared. To record them, turn on AI Activity in the AI tab of Settings and save.',
+  title: l10n.mark('AI Activity is off'),
+  text: l10n.mark('Requests are not recorded, and earlier ones were cleared. To record them, turn on AI Activity in the AI tab of Settings and save.'),
 };
 
 /** Streaming tokens fire far more often than a person can read. */
@@ -67,11 +71,11 @@ const CONFIRM_MS = 1600;
 const NARROW_PX = 720;
 
 const STATUS_LABELS: Record<AiActivityStatus, string> = {
-  streaming: 'Streaming',
-  ok: 'OK',
-  error: 'Failed',
-  cancelled: 'Cancelled',
-  fallback: 'Fallback',
+  streaming: l10n.mark('Streaming'),
+  ok: l10n.mark('OK'),
+  error: l10n.mark('Failed'),
+  cancelled: l10n.mark('Cancelled'),
+  fallback: l10n.mark('Fallback'),
 };
 
 // ── Text helpers ────────────────────────────────────────────────────────────
@@ -91,10 +95,10 @@ function clockTime(ms: number): string {
 }
 
 function formatDuration(ms: number): string {
-  if (ms < 1000) {return `${Math.round(ms)} ms`;}
-  if (ms < 60_000) {return `${(ms / 1000).toFixed(1)} s`;}
+  if (ms < 1000) {return l10n.t('{0} ms', Math.round(ms));}
+  if (ms < 60_000) {return l10n.t('{0} s', (ms / 1000).toFixed(1));}
   const seconds = Math.round(ms / 1000);
-  return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+  return l10n.t('{0} min {1} s', Math.floor(seconds / 60), seconds % 60);
 }
 
 function entryDuration(entry: AiActivityEntry): number | null {
@@ -102,10 +106,13 @@ function entryDuration(entry: AiActivityEntry): number | null {
 }
 
 /** Jobs that get their own name, most because they run under another feature (`rewrite`). */
-const JOB_LABELS: Partial<Record<string, string>> = { explain: 'Explain', translate: 'Translate', navigate: 'Chat: navigate', answer: 'Chat: answer', ghostText: 'Inline suggestions' };
+const JOB_LABELS: Partial<Record<string, string>> = {
+  explain: l10n.mark('Explain'), translate: l10n.mark('Translate'), navigate: l10n.mark('Chat: navigate'), answer: l10n.mark('Chat: answer'), ghostText: l10n.mark('Inline suggestions'),
+};
 
 function featureLabel(entry: AiActivityEntry): string {
-  return (entry.job ? JOB_LABELS[entry.job] : undefined) ?? getAiFeature(entry.feature)?.label ?? entry.feature;
+  const job = entry.job ? JOB_LABELS[entry.job] : undefined;
+  return (job !== undefined ? l10n.lookup(job) : undefined) ?? getAiFeature(entry.feature)?.label ?? entry.feature;
 }
 
 /** Where the request went: the route, or what a tier-1 host reported once it finished. */
@@ -116,27 +123,32 @@ function routeOf(entry: AiActivityEntry): { engine: string | null; model: string
   return { engine: null, model: null, isLocal: null };
 }
 
-const NO_ROUTE_LABEL = 'Chosen by the app';
+const NO_ROUTE_LABEL = l10n.mark('Chosen by the app');
 
 function routeLabel(entry: AiActivityEntry): string {
   const { engine, model } = routeOf(entry);
-  if (!engine) {return NO_ROUTE_LABEL;}
+  if (!engine) {return l10n.lookup(NO_ROUTE_LABEL);}
   return model ? `${engine} · ${model}` : engine;
 }
 
 function tokensLabel(entry: AiActivityEntry): string {
   const { promptTokens, completionTokens } = entry.response.usage ?? {};
-  const parts: string[] = [];
-  if (promptTokens !== undefined) {parts.push(`${promptTokens} in`);}
-  if (completionTokens !== undefined) {parts.push(`${completionTokens} out`);}
-  return parts.join(' · ');
+  if (promptTokens !== undefined && completionTokens !== undefined) {return l10n.t('{0} in · {1} out', promptTokens, completionTokens);}
+  if (promptTokens !== undefined) {return l10n.t('{0} in', promptTokens);}
+  if (completionTokens !== undefined) {return l10n.t('{0} out', completionTokens);}
+  return '';
 }
 
-function thinkingLabel(thinking: AiRunThinking | null): string | null {
+/** The thinking level in words. `ui` false: the export's English. */
+function thinkingLabel(thinking: AiRunThinking | null, ui = false): string | null {
   if (!thinking) {return null;}
   const level = thinking.sent ?? thinking.configured;
-  const name = level ? level.charAt(0).toUpperCase() + level.slice(1) : 'Model default';
-  return thinking.auto ? `${name} (this task's default)` : name;
+  if (!ui) {
+    const name = level ? level.charAt(0).toUpperCase() + level.slice(1) : 'Model default';
+    return thinking.auto ? `${name} (this task's default)` : name;
+  }
+  const name = level ? level.charAt(0).toUpperCase() + level.slice(1) : l10n.t('Model default');
+  return thinking.auto ? l10n.t('{0} (this task\'s default)', name) : name;
 }
 
 /** A message's text, verbatim. An image part is named, not embedded. */
@@ -147,22 +159,30 @@ function messageText(message: AiMessage): string {
     .join('\n');
 }
 
-const plural = (n: number, word: string): string => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
+const characters = (n: number): string => (n === 1 ? l10n.t('1 character') : l10n.t('{0} characters', n.toLocaleString()));
+const messageCount = (n: number): string => (n === 1 ? l10n.t('1 message') : l10n.t('{0} messages', n.toLocaleString()));
 
-/** A documentation chat request's ids, as rows. Ids only: nothing a secrets scan left out can get here as text. */
-function docsDetailRows(entry: AiActivityEntry): Array<{ label: string; value: string; raw?: boolean }> {
+/**
+ * A documentation chat request's ids, as rows. Ids only: nothing a secrets
+ * scan left out can get here as text. Labels stay English (the export's, and
+ * the rows' `data-meta`); `metaList` translates them. `ui` false: the
+ * export's English values.
+ */
+function docsDetailRows(entry: AiActivityEntry, ui = false): Array<{ label: string; value: string; raw?: boolean }> {
   const { docs } = entry;
   if (!docs) {return [];}
   const ids = (list: readonly string[], count = list.length): string => {
     const more = count - list.length;
-    return more > 0 ? `${list.join(', ')}${list.length > 0 ? ', ' : ''}and ${more} more` : list.join(', ');
+    if (more <= 0) {return list.join(', ');}
+    if (!ui) {return `${list.join(', ')}${list.length > 0 ? ', ' : ''}and ${more} more`;}
+    return list.length > 0 ? l10n.t('{0}, and {1} more', list.join(', '), more) : l10n.t('and {0} more', more);
   };
   const rows: Array<{ label: string; value: string; raw?: boolean }> = [];
-  if (docs.hop !== undefined) {rows.push({ label: 'Hop', value: String(docs.hop) });}
-  rows.push({ label: 'Pages', value: docs.pages.length > 0 ? ids(docs.pages) : 'None', raw: true });
-  if (docs.droppedCount > 0) {rows.push({ label: 'Dropped ids', value: ids(docs.droppedIds, docs.droppedCount), raw: true });}
-  if (docs.leftOutIds && docs.leftOutIds.length > 0) {rows.push({ label: 'Left out (key)', value: ids(docs.leftOutIds), raw: true });}
-  if (docs.cutIds && docs.cutIds.length > 0) {rows.push({ label: 'Did not fit', value: ids(docs.cutIds), raw: true });}
+  if (docs.hop !== undefined) {rows.push({ label: l10n.mark('Hop'), value: String(docs.hop) });}
+  rows.push({ label: l10n.mark('Pages'), value: docs.pages.length > 0 ? ids(docs.pages) : ui ? l10n.t('None') : 'None', raw: true });
+  if (docs.droppedCount > 0) {rows.push({ label: l10n.mark('Dropped ids'), value: ids(docs.droppedIds, docs.droppedCount), raw: true });}
+  if (docs.leftOutIds && docs.leftOutIds.length > 0) {rows.push({ label: l10n.mark('Left out (key)'), value: ids(docs.leftOutIds), raw: true });}
+  if (docs.cutIds && docs.cutIds.length > 0) {rows.push({ label: l10n.mark('Did not fit'), value: ids(docs.cutIds), raw: true });}
   return rows;
 }
 
@@ -237,7 +257,7 @@ function setAttr(node: Element, name: string, value: string): void {
 function localityPill(isLocal: boolean, extraClass = ''): HTMLElement {
   const pill = el('span', `ai-pill ai-pill--${isLocal ? 'local' : 'cloud'}${extraClass ? ` ${extraClass}` : ''}`);
   pill.innerHTML = isLocal ? ICONS.local : ICONS.cloud;
-  pill.append(el('span', '', isLocal ? 'local' : 'cloud'));
+  pill.append(el('span', '', isLocal ? l10n.t('local') : l10n.t('cloud')));
   return pill;
 }
 
@@ -247,13 +267,13 @@ function actionButton(action: string, label: string): HTMLButtonElement {
   return b;
 }
 
-/** A label and value list (the footers under Sent and Received). */
+/** A label and value list (the footers under Sent and Received). Labels are English (`l10n.mark`), translated here; `data-meta` keeps the English. */
 function metaList(rows: ReadonlyArray<{ label: string; value: string; raw?: boolean }>): HTMLElement {
   const list = el('dl', 'ai-activity-meta');
   for (const row of rows) {
     const value = el('dd', row.raw ? 'is-raw' : '', row.value);
     value.dataset.meta = row.label;
-    list.append(el('dt', '', row.label), value);
+    list.append(el('dt', '', l10n.lookup(row.label)), value);
   }
   return list;
 }
@@ -338,29 +358,29 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
   root.tabIndex = -1;
 
   const header = el('div', 'ai-page-header');
-  const backBtn = button('ai-page-back', 'Back', { html: ICONS.back, fk: 'activity:back' });
+  const backBtn = button('ai-page-back', l10n.t('Back'), { html: ICONS.back, fk: 'activity:back' });
   backBtn.addEventListener('click', () => back());
-  const title = el('h2', 'ai-page-title', 'AI Activity');
+  const title = el('h2', 'ai-page-title', l10n.t('AI Activity'));
   title.id = nextId('ai-activity-title');
   const titleLine = el('div', 'ai-page-title-line');
   titleLine.append(title, experimentalBadge());
   const headerActions = el('div', 'ai-activity-header-actions');
   const headerStatus = inlineStatus();
-  const saveAllBtn = actionButton('save-all', 'Save all');
+  const saveAllBtn = actionButton('save-all', l10n.t('Save all'));
   saveAllBtn.hidden = !canSave;
   saveAllBtn.addEventListener('click', () => { void saveAll(); });
-  const clearBtn = actionButton('clear', 'Clear all');
+  const clearBtn = actionButton('clear', l10n.t('Clear all'));
   clearBtn.addEventListener('click', () => log.clear());
   headerActions.append(headerStatus.element, saveAllBtn, clearBtn);
   header.append(backBtn, titleLine, headerActions);
 
-  const banner = el('p', 'ai-activity-banner', AI_ACTIVITY_BANNER);
+  const banner = el('p', 'ai-activity-banner', l10n.lookup(AI_ACTIVITY_BANNER));
 
   const body = el('div', 'ai-activity-body');
   const master = el('div', 'ai-activity-master');
   const listHead = el('div', 'ai-activity-list-head');
   const listId = nextId('ai-activity-list-label');
-  const listLabel = el('span', 'ai-activity-list-label', 'Requests');
+  const listLabel = el('span', 'ai-activity-list-label', l10n.t('Requests'));
   listLabel.id = listId;
   const listCount = el('span', 'ai-activity-list-count');
   listHead.append(listLabel, listCount);
@@ -370,7 +390,7 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
   master.append(listHead, list);
   const detailPane = el('section', 'ai-activity-detail');
   detailPane.tabIndex = 0;
-  detailPane.setAttribute('aria-label', 'Selected request');
+  detailPane.setAttribute('aria-label', l10n.t('Selected request'));
   body.append(master, detailPane);
 
   const empty = el('div', 'ai-activity-empty');
@@ -414,7 +434,7 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
     if (refs.entry === entry) {return;}
     refs.entry = entry;
     const status = aiActivityStatus(entry);
-    const statusText = entry.retried ? 'Failed, retried' : STATUS_LABELS[status];
+    const statusText = entry.retried ? l10n.t('Failed, retried') : l10n.lookup(STATUS_LABELS[status]);
     const route = routeLabel(entry);
     const { isLocal } = routeOf(entry);
     const duration = entryDuration(entry);
@@ -467,7 +487,7 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
     if (before > 0 && added.length > 0) {
       list.scrollTop = before + added.reduce((sum, row) => sum + row.offsetHeight, 0);
     }
-    setText(listCount, entries.length === 0 ? '' : `${entries.length} of the last ${AI_ACTIVITY_LIMIT}`);
+    setText(listCount, entries.length === 0 ? '' : l10n.t('{0} of the last {1}', entries.length, AI_ACTIVITY_LIMIT));
   }
 
   function markSelected(): void {
@@ -561,7 +581,7 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
 
   function renderRoute(node: HTMLElement, entry: AiActivityEntry): void {
     const { engine, model, isLocal } = routeOf(entry);
-    const parts: HTMLElement[] = [el('span', 'ai-activity-route-engine', engine ?? NO_ROUTE_LABEL)];
+    const parts: HTMLElement[] = [el('span', 'ai-activity-route-engine', engine ?? l10n.lookup(NO_ROUTE_LABEL))];
     if (model) {parts.push(el('span', 'ai-activity-route-model', model));}
     if (isLocal !== null) {parts.push(localityPill(isLocal));}
     node.replaceChildren(...parts);
@@ -570,18 +590,18 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
   function detailNotes(entry: AiActivityEntry): HTMLElement[] {
     const out: HTMLElement[] = [];
     if (entry.error) {out.push(note(entry.error.code === 'cancelled' ? 'info' : 'error', entry.error.message));}
-    if (entry.retried) {out.push(note('info', 'This engine could not be reached, so the request went to another engine. That attempt is the next request in the list.'));}
-    if (!entry.error && entry.route?.viaFallback) {out.push(note('info', 'The preferred engine was passed over, so a fallback engine handled this request.'));}
+    if (entry.retried) {out.push(note('info', l10n.t('This engine could not be reached, so the request went to another engine. That attempt is the next request in the list.')));}
+    if (!entry.error && entry.route?.viaFallback) {out.push(note('info', l10n.t('The preferred engine was passed over, so a fallback engine handled this request.')));}
     return out;
   }
 
   function requestRows(entry: AiActivityEntry): Array<{ label: string; value: string; raw?: boolean }> {
     const { format, maxTokens, temperature, requestOverrides } = entry.request;
     const out: Array<{ label: string; value: string; raw?: boolean }> = [];
-    if (format) {out.push({ label: 'Format', value: format });}
-    if (maxTokens !== undefined) {out.push({ label: 'Max tokens', value: maxTokens.toLocaleString() });}
-    if (temperature !== undefined) {out.push({ label: 'Temperature', value: String(temperature) });}
-    if (requestOverrides) {out.push({ label: 'Overrides', value: JSON.stringify(requestOverrides), raw: true });}
+    if (format) {out.push({ label: l10n.mark('Format'), value: format });}
+    if (maxTokens !== undefined) {out.push({ label: l10n.mark('Max tokens'), value: maxTokens.toLocaleString() });}
+    if (temperature !== undefined) {out.push({ label: l10n.mark('Temperature'), value: String(temperature) });}
+    if (requestOverrides) {out.push({ label: l10n.mark('Overrides'), value: JSON.stringify(requestOverrides), raw: true });}
     return out;
   }
 
@@ -590,25 +610,33 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
     if (entry.endedAt === null) {return [];}
     const { usage, finishReason, timing, served } = entry.response;
     const out: Array<{ label: string; value: string }> = [];
-    const usageParts: string[] = [];
-    if (usage?.promptTokens !== undefined) {usageParts.push(`${usage.promptTokens.toLocaleString()} prompt`);}
-    if (usage?.completionTokens !== undefined) {usageParts.push(`${usage.completionTokens.toLocaleString()} completion`);}
-    if (usageParts.length > 0) {out.push({ label: 'Usage', value: `${usageParts.join(' · ')} tokens` });}
-    if (finishReason) {out.push({ label: 'Finish reason', value: finishReason });}
+    const prompt = usage?.promptTokens;
+    const completion = usage?.completionTokens;
+    const usageText = prompt !== undefined && completion !== undefined
+      ? l10n.t('{0} prompt · {1} completion tokens', prompt.toLocaleString(), completion.toLocaleString())
+      : prompt !== undefined ? l10n.t('{0} prompt tokens', prompt.toLocaleString())
+        : completion !== undefined ? l10n.t('{0} completion tokens', completion.toLocaleString()) : '';
+    if (usageText) {out.push({ label: l10n.mark('Usage'), value: usageText });}
+    if (finishReason) {out.push({ label: l10n.mark('Finish reason'), value: finishReason });}
     const total = timing?.totalMs ?? entryDuration(entry);
     if (total !== null) {
       const first = timing?.firstTokenMs;
-      out.push({ label: 'Timing', value: first === undefined ? formatDuration(total) : `${formatDuration(total)} total · first token at ${formatDuration(first)}` });
+      out.push({ label: l10n.mark('Timing'), value: first === undefined ? formatDuration(total) : l10n.t('{0} total · first token at {1}', formatDuration(total), formatDuration(first)) });
     }
-    if (served) {out.push({ label: 'Served by', value: `${served.engineName} · ${served.modelId} (${served.isLocal ? 'local' : 'cloud'})` });}
-    if (entry.error) {out.push({ label: 'Error code', value: entry.error.code });}
+    if (served) {
+      out.push({
+        label: l10n.mark('Served by'),
+        value: served.isLocal ? l10n.t('{0} · {1} (local)', served.engineName, served.modelId) : l10n.t('{0} · {1} (cloud)', served.engineName, served.modelId),
+      });
+    }
+    if (entry.error) {out.push({ label: l10n.mark('Error code'), value: entry.error.code });}
     return out;
   }
 
   function receivedSummaryText(entry: AiActivityEntry): string {
-    const size = plural(entry.response.text.length, 'character');
-    if (entry.endedAt === null) {return entry.response.text ? `Streaming · ${size}` : 'Waiting for the first token';}
-    return entry.response.text ? size : 'Nothing received';
+    const size = characters(entry.response.text.length);
+    if (entry.endedAt === null) {return entry.response.text ? l10n.t('Streaming · {0}', size) : l10n.t('Waiting for the first token');}
+    return entry.response.text ? size : l10n.t('Nothing received');
   }
 
   function buildDetail(entry: AiActivityEntry): DetailRefs {
@@ -623,11 +651,11 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
 
     const actions = el('div', 'ai-activity-detail-actions');
     const copyStatus = inlineStatus();
-    const copyBtn = actionButton('copy', 'Copy');
+    const copyBtn = actionButton('copy', l10n.t('Copy'));
     copyBtn.addEventListener('click', () => copySelected(copyStatus));
     actions.append(copyStatus.element, copyBtn);
     if (canSave) {
-      const saveBtn = actionButton('save', 'Save this request');
+      const saveBtn = actionButton('save', l10n.t('Save this request'));
       saveBtn.addEventListener('click', () => { void saveSelected(saveBtn, copyStatus); });
       actions.append(saveBtn);
     }
@@ -635,31 +663,31 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
 
     const route = el('div', 'ai-activity-route');
     renderRoute(route, entry);
-    const facts = [`Task: ${entry.task}`, `Started ${clockTime(entry.startedAt)}`];
-    const thinking = thinkingLabel(entry.thinking);
-    if (thinking) {facts.unshift(`Thinking: ${thinking}`);}
-    if (entry.attempt === 2) {facts.push('Second attempt');}
+    const facts = [l10n.t('Task: {0}', entry.task), l10n.t('Started {0}', clockTime(entry.startedAt))];
+    const thinking = thinkingLabel(entry.thinking, true);
+    if (thinking) {facts.unshift(l10n.t('Thinking: {0}', thinking));}
+    if (entry.attempt === 2) {facts.push(l10n.t('Second attempt'));}
     head.append(titleRow, route, el('div', 'ai-activity-thinking', facts.join(' · ')));
 
     const notes = el('div', 'ai-activity-notes');
     const docs = el('div', 'ai-activity-docs');
 
-    const sent = buildSection('sent', 'Sent');
+    const sent = buildSection('sent', l10n.t('Sent'));
     const totalChars = entry.request.messages.reduce((sum, m) => sum + messageText(m).length, 0);
-    sent.summary.textContent = `${plural(entry.request.messages.length, 'message')} · ${plural(totalChars, 'character')}`;
+    sent.summary.textContent = l10n.t('{0} · {1}', messageCount(entry.request.messages.length), characters(totalChars));
     for (const message of entry.request.messages) {
       const text = messageText(message);
       const block = el('div', 'ai-activity-block ai-activity-message');
       block.dataset.role = message.role;
       const caption = el('div', 'ai-activity-block-caption');
-      caption.append(el('span', 'ai-activity-message-role', message.role), el('span', 'ai-activity-block-size', plural(text.length, 'character')));
+      caption.append(el('span', 'ai-activity-message-role', message.role), el('span', 'ai-activity-block-size', characters(text.length)));
       block.append(caption, el('pre', 'ai-activity-text ai-activity-message-text', text));
       sent.content.append(block);
     }
     const requestMeta = requestRows(entry);
     if (requestMeta.length > 0) {sent.content.append(metaList(requestMeta));}
 
-    const received = buildSection('received', 'Received');
+    const received = buildSection('received', l10n.t('Received'));
     const receivedBlock = el('div', 'ai-activity-block ai-activity-received');
     const receivedPre = el('pre', 'ai-activity-text ai-activity-received-text');
     // One text node for the life of the pane: appending to it keeps a text selection.
@@ -697,14 +725,14 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
     setText(refs.receivedSummary, receivedSummaryText(entry));
     // A hop's page list arrives after its reply was acted on, so after the request ended.
     if (first || previous.docs !== entry.docs) {
-      const rows = docsDetailRows(entry);
+      const rows = docsDetailRows(entry, true);
       refs.docs.replaceChildren(...(rows.length > 0 ? [metaList(rows)] : []));
     }
     const ended = first || previous.endedAt !== entry.endedAt || previous.error !== entry.error || previous.retried !== entry.retried || previous.response.served !== entry.response.served;
     if (!ended) {return;}
     const status = aiActivityStatus(entry);
     refs.status.dataset.status = status;
-    setText(refs.statusWord, entry.retried ? 'Failed, retried' : STATUS_LABELS[status]);
+    setText(refs.statusWord, entry.retried ? l10n.t('Failed, retried') : l10n.lookup(STATUS_LABELS[status]));
     renderRoute(refs.route, entry);
     refs.notes.replaceChildren(...detailNotes(entry));
     const meta = resultRows(entry);
@@ -736,12 +764,12 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
       written = navigator.clipboard.writeText(formatActivityExport([entry]));
     } catch {
       // No clipboard API in this context.
-      status.show('Could not copy', 'error', CONFIRM_MS * 2);
+      status.show(l10n.t('Could not copy'), 'error', CONFIRM_MS * 2);
       return;
     }
     written.then(
-      () => { if (!destroyed) {status.show('Copied', 'ok', CONFIRM_MS);} },
-      () => { if (!destroyed) {status.show('Could not copy', 'error', CONFIRM_MS * 2);} },
+      () => { if (!destroyed) {status.show(l10n.t('Copied'), 'ok', CONFIRM_MS);} },
+      () => { if (!destroyed) {status.show(l10n.t('Could not copy'), 'error', CONFIRM_MS * 2);} },
     );
   }
 
@@ -752,8 +780,7 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
       await opts.saveTextFile?.(activityExportFileName(), formatActivityExport(entries));
     } catch (err) {
       if (destroyed) {return;}
-      const reason = err instanceof Error && err.message ? `: ${err.message}` : '';
-      status.show(`Could not save${reason}`, 'error');
+      status.show(err instanceof Error && err.message ? l10n.t('Could not save: {0}', err.message) : l10n.t('Could not save'), 'error');
     }
   }
 
@@ -793,8 +820,8 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
     empty.hidden = !isEmpty;
     if (isEmpty) {
       const copy = log.enabled ? AI_ACTIVITY_EMPTY : AI_ACTIVITY_OFF;
-      setText(emptyTitle, copy.title);
-      setText(emptyText, copy.text);
+      setText(emptyTitle, l10n.lookup(copy.title));
+      setText(emptyText, l10n.lookup(copy.text));
       view = 'list';
       applyLayout();
     }
@@ -860,7 +887,7 @@ export function mountAiActivityPanel(container: HTMLElement, ctx: MikeDownSettin
   function applyLayout(): void {
     root.classList.toggle('is-narrow', narrow);
     root.dataset.view = narrow ? view : 'both';
-    backBtn.setAttribute('aria-label', narrow && view === 'detail' ? 'Back to the list' : 'Back');
+    backBtn.setAttribute('aria-label', narrow && view === 'detail' ? l10n.t('Back to the list') : l10n.t('Back'));
   }
 
   function measure(width: number): void {
