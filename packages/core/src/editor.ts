@@ -4700,8 +4700,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     if (!s) {return null;}
     return {
       where: by.isLocal ? 'local' : 'cloud',
-      text: s.text.replace(/^AI: /, ''),
-      title: served ? s.title.replace(/ Click (for AI settings|to choose a model)\.$/, '') : aiPendingBadgeTitle(aiUi, by, s.text.replace(/^AI: (local|cloud) · /, ''), about),
+      text: s.badge ?? s.text,
+      title: served ? (s.detail ?? s.title) : aiPendingBadgeTitle(aiUi, by, s.name || s.text, about),
       fallback: viaFallback,
     };
   }

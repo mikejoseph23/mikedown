@@ -633,6 +633,12 @@ export interface AiIndicatorState {
   fallback: boolean;
   /** The serving engine's pinned locality disagrees with its address. */
   warn: boolean;
+  /** For a served request, `text` without its "AI:" lead: "local · oMLX · Qwen". The popover's badge. */
+  badge?: string;
+  /** For a served request, the engine and model alone: "oMLX · Qwen". */
+  name?: string;
+  /** For a served request, `title` without the closing "Click for AI settings." */
+  detail?: string;
 }
 
 /**
@@ -721,8 +727,17 @@ export function aiIndicatorState(input: AiIndicatorInput): AiIndicatorState | nu
         ? l10n.t('Last request served by {0} · {1}, a cloud engine, through the fallback route.', l.engine, l.model)
         : l10n.t('Last request served by {0} · {1}, a cloud engine.', l.engine, l.model));
     const mismatch = l.warn ? ` ${l10n.t('Its pinned locality disagrees with its address.')}` : '';
-    const title = `${servedBy}${cloudSentNote(settings, served)}${mismatch} ${l10n.lookup(AI_CHIP_CLICK_SETTINGS)}`;
-    return { text, tone: where, title, fallback: viaFallback, warn: l.warn };
+    const detail = `${servedBy}${cloudSentNote(settings, served)}${mismatch}`;
+    const title = `${detail} ${l10n.lookup(AI_CHIP_CLICK_SETTINGS)}`;
+    // The same pieces without the "AI:" lead, for callers that show them elsewhere
+    // (they must not cut the lead off `text`: it is translated as one phrase).
+    const suffix = viaFallback ? ` ${l10n.t('(fallback)')}` : '';
+    const whereWord = served.isLocal
+      ? l10n.t({ message: 'local', comment: ['Badge on an AI request: it ran on a local engine'] })
+      : l10n.t({ message: 'cloud', comment: ['Badge on an AI request: it ran on a cloud engine'] });
+    const name = [l.engine, l.model].filter(Boolean).join(' · ') + suffix;
+    const badge = [whereWord, l.engine, l.model].filter(Boolean).join(' · ') + suffix;
+    return { text, tone: where, title, fallback: viaFallback, warn: l.warn, badge, name, detail };
   }
   if (tier === 1) {
     return { text: l10n.t('AI: on'), tone: 'on', title: `${l10n.t('AI features are on.')} ${l10n.lookup(AI_CHIP_CLICK_SETTINGS)}`, fallback: false, warn: false };

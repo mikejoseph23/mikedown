@@ -1378,9 +1378,10 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     if (picker === 'language') {
       const { recents, languages } = translateLanguageChoices();
       // The last language used is the default: checked and focused.
-      recents.forEach((lang, i) => list.append(pickerOption(lang, i === 0, () => pickLanguage(lang))));
+      // The English name is what is remembered and sent in the prompt; only the row is translated.
+      recents.forEach((lang, i) => list.append(pickerOption(l10n.lookup(lang), i === 0, () => pickLanguage(lang))));
       if (recents.length) {list.append(pickerSeparator());}
-      for (const lang of languages) {list.append(pickerOption(lang, false, () => pickLanguage(lang)));}
+      for (const lang of languages) {list.append(pickerOption(l10n.lookup(lang), false, () => pickLanguage(lang)));}
       list.append(pickerSeparator());
       const otherForm = el('form', 'ai-rw-form ai-rw-other');
       otherForm.hidden = true;
@@ -1483,8 +1484,8 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     if (variant === 'custom') {return l10n.t('Rewrite · Custom');}
     if (variant === 'translate') {
       return target?.scope === 'document'
-        ? l10n.t('Translate · {0} · Whole document', params.language ?? '')
-        : l10n.t('Translate · {0}', params.language ?? '');
+        ? l10n.t('Translate · {0} · Whole document', l10n.lookup(params.language ?? ''))
+        : l10n.t('Translate · {0}', l10n.lookup(params.language ?? ''));
     }
     if (variant === 'readingLevel') {
       return l10n.t('Reading level · {0}', (params.audience && getAiAudience(params.audience)?.label) ?? '');
