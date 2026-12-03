@@ -247,6 +247,21 @@ createMikeDownEditor(el, { host, spellcheckDictionaryUrl: '/assets/mikedown-dict
 
 Without `spellcheckDictionaryUrl`, spell check stays off and nothing is fetched. In an Angular app, add `{ "glob": "**/*", "input": "node_modules/@mikedown/core/dist/dictionaries", "output": "assets/mikedown-dictionaries" }` to the `assets` array in `angular.json`.
 
+## Languages
+
+The editor's own text (toolbar, menus, sidebar, Settings, AI panels) is English unless you give it a bundle. Bundles ship as `@mikedown/core/locales/<locale>.json`: `fr`, `de`, `es`, `ja` and `zh-cn` (drafts until a native speaker has reviewed them), plus `en`, which lists every string.
+
+```ts
+import { createMikeDownEditor, setMikeDownStrings } from '@mikedown/core';
+import fr from '@mikedown/core/locales/fr.json';
+
+setMikeDownStrings(fr);                                  // once, before the first editor
+createMikeDownEditor(el, { host });
+// or: createMikeDownEditor(el, { host, strings: fr });  // same thing
+```
+
+One language per page: the bundle is shared by every editor on it, and `setMikeDownStrings(null)` goes back to English. Set it before you create an editor; UI that is already built keeps its text. A string the bundle lacks falls back to English. With a wrapper (React, Vue, Angular, the web component from npm) call `setMikeDownStrings` once at startup; the wrappers have no prop for it. Text that goes into the document (a new table's headers, dates) and anything sent to a model are not translated.
+
 ## Shortcuts
 
 The core binds `Mod-/` (Cmd on macOS, Ctrl elsewhere) to the source toggle in both the rich editor and source mode. A host that binds the shortcut itself, such as the VS Code keybinding, passes `hostOwnsShortcuts: true` so one keystroke never toggles twice. The same goes for `Mod-Alt-K`, which opens the AI rewrite popover when the host has an `ai` group (VS Code binds it as `mikedown.ai.rewrite`).

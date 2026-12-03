@@ -20,6 +20,7 @@ npm run test:wrappers       # every wrapper's own test script (web-component, re
 npm run test:consumers      # scaffold real consumer apps (Vite, Next, Nuxt, Angular...) and build them against the packed packages; --only <target> for one; `-- --from-registry` tests the published packages from npm instead
 npm run dev:site            # website/ dev server (Vite, port 5180, base /mikedown/)
 npm run build:site          # build website/ (Vite pages, then the Angular demo)
+npm run l10n:export         # collect l10n.t / vscode.l10n.t strings into the two English bundles; l10n:check fails if they are stale
 npm run lint                # eslint on src/**/*.ts
 npm run format              # prettier
 npm run test:unit           # vitest (jsdom) — pure logic + DOM utilities
@@ -122,6 +123,17 @@ Extension:
 2. Upload the `.vsix` to the Marketplace by hand, then commit `Release X.Y.Z` and tag `vX.Y.Z`.
 
 The order (npm first) only matters when the extension or Desktop needs a new core version: publish core, then bump the pin in Desktop and the downstream apps (LymeStarter, Quantico Creek). CI (`.github/workflows/ci.yml`) runs lint, `test:unit`, `test:edge` and `test:packages`; it does not publish.
+
+## Localization
+
+Every string a user sees goes through a translation call with the English text as its key; text sent to a model, text inserted into the document, logs and ids do not.
+
+- Extension host (`src/`, not `src/webview/`): `vscode.l10n.t('Saved {0}', name)`. Nothing at module load (make it a function or a getter).
+- Editor core and webview shell (`packages/core/src/`, `src/webview/`): `import * as l10n from './shared/l10n'`, then `l10n.t('Bold')`. Always through the `l10n` namespace, always a string literal (no template `${}`: use `{0}`), one whole sentence per string, a full string per plural form. Never `l10n.t` at module load: tag a module-level table with `l10n.mark('...')` and translate at render with `l10n.lookup(text)`.
+- Never branch on translated text (compare ids or codes, not labels or messages).
+- After adding or changing a string run `npm run l10n:export` and commit the bundles: `l10n/bundle.l10n.json` (extension and webview shell) and `packages/core/l10n/bundle.l10n.json` (core). A unit test fails when they are stale, and the script rejects a call it cannot read. A new contribution string in `package.json` is a `%key%` with its text in `package.nls.json`.
+- Translations (`fr`, `de`, `es`, `ja`, `zh-cn`) are drafted and reviewed with `/iadev:localize`: manifest `localization.json`, terms in `localization-glossary.md`, review sheets in `localization/review/`. Don't edit a locale file by hand, and never change an English string to make translating easier.
+- At runtime `src/l10nStrings.ts` reads the core bundle for `vscode.env.language`, merges the extension's over it and hands it to the webview as a JSON data block; other hosts call `setMikeDownStrings` (or pass `strings`) with `@mikedown/core/locales/<locale>.json`. Desktop and the website are not localized yet.
 
 ## Settings rule
 

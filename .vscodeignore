@@ -11,6 +11,10 @@ src/**
 packages/**
 !packages/core/src/styles/*.css
 !packages/core/l10n/bundle.l10n.*.json
+**/*.qps-ploc.json
+localization/**
+localization.json
+localization-glossary.md
 out/**
 !out/webview/editor-main.js
 test/**
