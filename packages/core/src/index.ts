@@ -69,5 +69,8 @@ export type { ToolbarItemId, ToolbarLayoutToken } from './toolbar-ids';
 export { DEFAULT_TOOLBAR_LAYOUT, normalizeToolbarLayout } from './toolbar-layout';
 export type { ToolbarLayout } from './toolbar-layout';
 
+export { setMikeDownStrings } from './shared/l10n';
+export type { L10nBundle } from './shared/l10n';
+
 export { bindMikeDownValue } from './binding';
 export type { MikeDownBinding, MikeDownBindingOptions, BindingTheme } from './binding';

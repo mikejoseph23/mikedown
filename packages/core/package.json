@@ -8,7 +8,7 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsup && node scripts/build-css.mjs && node scripts/build-dictionaries.mjs",
+    "build": "tsup && node scripts/build-css.mjs && node scripts/build-dictionaries.mjs && node scripts/build-l10n.mjs",
     "build:css": "node scripts/build-css.mjs",
     "demo": "npm run build && vite . --port 5199 --open /demo/",
     "prepack": "npm run build"
@@ -41,6 +41,7 @@
       "import": "./dist/shared/*.js",
       "default": "./dist/shared/*.js"
     },
+    "./locales/*.json": "./dist/locales/*.json",
     "./package.json": "./package.json"
   },
   "sideEffects": [

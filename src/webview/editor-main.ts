@@ -230,7 +230,7 @@
  * and the ai* and docs* replies above (aiEngines also arrives as a push).
  */
 
-import { createMikeDownEditor } from '../../packages/core/src/index';
+import { createMikeDownEditor, setMikeDownStrings } from '../../packages/core/src/index';
 // One bundle under a strict CSP: the AI UI goes in it and is there synchronously.
 import '../../packages/core/src/ai-ui-eager';
 import type { MikeDownSettings } from '../../packages/core/src/types';
@@ -252,6 +252,17 @@ const state = defaultVsCodeSettingsState();
 /** Ask the host to open the "A note from Mike" card (it replies with a manual `showSupportCard`). */
 function requestSupportCard(): void {
   vscode.postMessage({ type: 'supportAction', action: 'open' });
+}
+
+// The UI's language: the extension writes the strings for VS Code's display
+// language into a JSON data block (nothing for English). Set before any UI is built.
+const l10nBlock = document.getElementById('mikedown-l10n');
+if (l10nBlock?.textContent) {
+  try {
+    setMikeDownStrings(JSON.parse(l10nBlock.textContent));
+  } catch {
+    // A bundle that does not parse leaves the UI in English.
+  }
 }
 
 const editorRoot = document.getElementById('editor-root');

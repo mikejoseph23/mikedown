@@ -3,6 +3,7 @@
  * factory options and the editor handle. The host adapter lives in host.ts.
  */
 
+import type { L10nBundle } from './shared/l10n';
 import type { Editor } from '@tiptap/core';
 import type { AiEngineStatus, AiServedBy, AiSettings } from './ai/types';
 import type { ToolbarLayout } from './toolbar-layout';
@@ -239,6 +240,12 @@ export interface MikeDownOptions {
    * Embedded form fields pass false, since a field is not a page landmark.
    */
   landmark?: boolean;
+  /**
+   * The UI's language: a bundle from `@mikedown/core/locales/<locale>.json`.
+   * Same as calling `setMikeDownStrings` first; it applies to every editor on
+   * the page. Default: English.
+   */
+  strings?: L10nBundle | null;
 }
 
 // ── Handle ────────────────────────────────────────────────────────────────────

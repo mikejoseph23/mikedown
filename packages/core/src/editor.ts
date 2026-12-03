@@ -11,6 +11,7 @@
  * parse/serialize; CodeMirror 6 is the source view (Cmd+/).
  */
 import { Editor, Extension, mergeAttributes } from '@tiptap/core';
+import * as l10n from './shared/l10n';
 import { Selection, TextSelection, EditorState as PmEditorState } from '@tiptap/pm/state';
 import { undoDepth as pmUndoDepth, closeHistory } from '@tiptap/pm/history';
 import { StarterKit } from '@tiptap/starter-kit';
@@ -408,6 +409,8 @@ function selectAllDocument(editor: Editor): void {
 
 
 export function createMikeDownEditor(container: HTMLElement, options: MikeDownOptions): MikeDownEditorHandle {
+  // Before any UI is built: every label below goes through l10n.t.
+  if (options.strings !== undefined) {l10n.setMikeDownStrings(options.strings);}
   const host: MikeDownHost = options.host;
   /** True when the host binds Mod-/ itself (VS Code keybinding). */
   const hostOwnsShortcuts = options.hostOwnsShortcuts === true;

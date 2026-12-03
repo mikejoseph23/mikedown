@@ -10,6 +10,7 @@ src/**
 !src/webview/vscode-theme.css
 packages/**
 !packages/core/src/styles/*.css
+!packages/core/l10n/bundle.l10n.*.json
 out/**
 !out/webview/editor-main.js
 test/**

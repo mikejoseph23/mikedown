@@ -36,6 +36,7 @@ import type { AiStatusBar } from './ai/statusBar';
 import { handleAiMessage, isAiWebviewMessage } from './ai/webviewBridge';
 import { isDocsBaseFile, type DocsHost } from './ai/docsHost';
 import { saveAiSettingsPatch } from './ai/vscodeAi';
+import { editorStrings, stringsAsJsonScript } from './l10nStrings';
 
 /**
  * MikeDown custom text editor provider.
@@ -2409,6 +2410,7 @@ ${cssLinks}
 <body data-dictionary-base="${dictionaryBaseUri}"${process.env.MIKEDOWN_TEST_HOOKS === '1' ? ' data-test-hooks="1"' : ''}>
   <!-- createMikeDownEditor builds the toolbar, sidebar, editor and source view inside #editor-root -->
   <div id="editor-root"></div>
+  ${stringsAsJsonScript(editorStrings(this.context.extensionPath))}
   <script src="${scriptUri.toString()}"></script>
 </body>
 </html>`;
