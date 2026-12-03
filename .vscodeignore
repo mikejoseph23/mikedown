@@ -10,7 +10,7 @@ src/**
 !src/webview/vscode-theme.css
 packages/**
 !packages/core/src/styles/*.css
-!packages/core/l10n/bundle.l10n.*.json
+!packages/core/l10n/bundle.l10n.[!q]*.json
 **/*.qps-ploc.json
 localization/**
 localization.json

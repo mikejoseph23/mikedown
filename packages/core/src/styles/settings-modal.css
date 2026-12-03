@@ -91,7 +91,11 @@
 }
 
 :is(.mikedown-root, .mikedown-portal) .settings-nav {
-  width: 140px;
+  /* 140px for the English tab names; a longer name in another language
+     ("Tastenkombinationen", "Barra de herramientas") widens the rail. */
+  width: max-content;
+  min-width: 140px;
+  max-width: 240px;
   flex-shrink: 0;
   padding: 10px 8px;
   border-right: 1px solid var(--settings-divider);
@@ -583,6 +587,8 @@
   :is(.mikedown-root, .mikedown-portal) .settings-body { flex-direction: column; }
   :is(.mikedown-root, .mikedown-portal) .settings-nav {
     width: auto;
+    min-width: 0;
+    max-width: none;
     flex-direction: row;
     padding: 6px 8px;
     border-right: none;

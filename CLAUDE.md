@@ -133,7 +133,7 @@ Every string a user sees goes through a translation call with the English text a
 - Never branch on translated text (compare ids or codes, not labels or messages).
 - After adding or changing a string run `npm run l10n:export` and commit the bundles: `l10n/bundle.l10n.json` (extension and webview shell) and `packages/core/l10n/bundle.l10n.json` (core). A unit test fails when they are stale, and the script rejects a call it cannot read. A new contribution string in `package.json` is a `%key%` with its text in `package.nls.json`.
 - Translations (`fr`, `de`, `es`, `ja`, `zh-cn`) are drafted and reviewed with `/iadev:localize`: manifest `localization.json`, terms in `localization-glossary.md`, review sheets in `localization/review/`. Don't edit a locale file by hand, and never change an English string to make translating easier.
-- At runtime `src/l10nStrings.ts` reads the core bundle for `vscode.env.language`, merges the extension's over it and hands it to the webview as a JSON data block; other hosts call `setMikeDownStrings` (or pass `strings`) with `@mikedown/core/locales/<locale>.json`. Desktop and the website are not localized yet.
+- At runtime `src/l10nStrings.ts` reads the core bundle for `vscode.env.language`, merges it over the extension's and hands it to the webview as a JSON data block; other hosts call `setMikeDownStrings` (or pass `strings`) with `@mikedown/core/locales/<locale>.json`. Desktop and the website are not localized yet.
 
 ## Settings rule
 

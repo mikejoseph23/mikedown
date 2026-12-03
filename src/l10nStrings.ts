@@ -5,8 +5,9 @@
  * VS Code loads `l10n/bundle.l10n.<language>.json` for `vscode.l10n.t` by
  * itself. The editor (packages/core) keeps its own bundle beside its sources,
  * `packages/core/l10n/bundle.l10n.<language>.json`; this module reads the one
- * for `vscode.env.language` and merges the extension's bundle over it (the
- * webview shell in src/webview/ takes its strings from the extension's).
+ * for `vscode.env.language` and merges it over the extension's bundle (the
+ * webview shell in src/webview/ takes its strings from the extension's; where
+ * both have the same English, the editor's own translation is the one shown).
  * English, or a language with no bundle, gives `null` and the UI stays as
  * written.
  */
@@ -47,7 +48,7 @@ export function editorStrings(extensionPath: string): L10nBundle | null {
   if (cached && cached.language === language) {return cached.strings;}
   const core = readCoreBundle(extensionPath, language);
   const extension = vscode.l10n.bundle as L10nBundle | undefined;
-  const strings = core || extension ? { ...(core ?? {}), ...(extension ?? {}) } : null;
+  const strings = core || extension ? { ...(extension ?? {}), ...(core ?? {}) } : null;
   configureCoreL10n({ contents: core });
   cached = { language, strings };
   return strings;

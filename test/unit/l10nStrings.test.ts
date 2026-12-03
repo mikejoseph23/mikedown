@@ -32,9 +32,9 @@ describe('editorStrings', () => {
     expect(stringsAsJsonScript(null)).toBe('');
   });
 
-  it("reads the core bundle for VS Code's language and puts the extension's strings over it", async () => {
+  it("reads the core bundle for VS Code's language and puts it over the extension's strings", async () => {
     const { editorStrings } = await load('fr', { Shared: "de l'extension", 'Saved {0}': '{0} enregistré' });
-    expect(editorStrings(dir)).toEqual({ Bold: 'Gras', Shared: "de l'extension", 'Saved {0}': '{0} enregistré' });
+    expect(editorStrings(dir)).toEqual({ Bold: 'Gras', Shared: 'du cœur', 'Saved {0}': '{0} enregistré' });
   });
 
   it('matches a regional language exactly (zh-cn), then by its base language (fr-ca)', async () => {

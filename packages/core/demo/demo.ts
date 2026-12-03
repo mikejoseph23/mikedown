@@ -1,10 +1,16 @@
 // Demo: two editors side by side on a Material-like page, running against the
 // BUILT package (dist/index.js, dist/styles.css), no framework.
 // Query parameters drive editor A for screenshots: ?theme=dark&base=14&open=settings
-import { createMikeDownEditor } from '../dist/index.js';
+// ?lang=de loads dist/locales/de.json (fr, de, es, ja, zh-cn) before the editors are built.
+import { createMikeDownEditor, setMikeDownStrings } from '../dist/index.js';
 import type { MikeDownHost } from '../dist/index.js';
 
 const params = new URLSearchParams(location.search);
+const lang = params.get('lang');
+if (lang && /^[a-z-]+$/i.test(lang)) {
+  const reply = await fetch(`../dist/locales/${lang.toLowerCase()}.json`);
+  if (reply.ok) {setMikeDownStrings(await reply.json());}
+}
 const theme = (params.get('theme') ?? 'light') as 'light' | 'dark' | 'auto';
 const base = params.get('base') ?? '16';
 
