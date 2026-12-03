@@ -17,6 +17,7 @@ import type { AiIndicatorState, AiIndicatorTone } from './ai-settings-model';
 import { hasDescendants, hiddenByFolds, nearestVisibleIndex } from './outlineFold';
 import type { PropertySuggestions } from './ai/prompts/properties';
 import type { PropertySuggestionPick } from './propertySuggestions';
+import * as l10n from './shared/l10n';
 
 export type OutlineVisibilityPref = 'always' | 'never';
 export type OutlinePosition = 'left' | 'right';
@@ -347,7 +348,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     const outlineSection = document.createElement('section');
     outlineSection.className = 'sidebar-section outline-section';
     outlineSection.dataset.section = 'outline';
-    outlineSection.appendChild(buildSectionHeader('Outline', 'outline', /* withClose */ true, /* withPin */ true));
+    outlineSection.appendChild(buildSectionHeader(l10n.t('Outline'), 'outline', /* withClose */ true, /* withPin */ true));
     outlineListEl = document.createElement('nav');
     outlineListEl.className = 'sidebar-section-body outline-list';
     outlineListEl.setAttribute('role', 'navigation');
@@ -358,7 +359,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     backlinksSectionEl = document.createElement('section');
     backlinksSectionEl.className = 'sidebar-section backlinks-section';
     backlinksSectionEl.dataset.section = 'backlinks';
-    const blHeader = buildSectionHeader('Backlinks', 'backlinks');
+    const blHeader = buildSectionHeader(l10n.t('Backlinks'), 'backlinks');
     backlinksCountEl = document.createElement('span');
     backlinksCountEl.className = 'section-count';
     backlinksCountEl.hidden = true;
@@ -378,7 +379,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     tagsSectionEl.className = 'sidebar-section tags-section';
     tagsSectionEl.dataset.section = 'tags';
     tagsSectionEl.hidden = !tagsSectionEnabled;
-    const tagsHeader = buildSectionHeader('Tags', 'tags');
+    const tagsHeader = buildSectionHeader(l10n.t('Tags'), 'tags');
     tagsCountEl = document.createElement('span');
     tagsCountEl.className = 'section-count';
     tagsCountEl.hidden = true;
@@ -395,11 +396,11 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     propertiesSectionEl = document.createElement('section');
     propertiesSectionEl.className = 'sidebar-section properties-section';
     propertiesSectionEl.dataset.section = 'properties';
-    const propsHeader = buildSectionHeader('Properties', 'properties');
+    const propsHeader = buildSectionHeader(l10n.t('Properties'), 'properties');
     suggestBtnEl = document.createElement('button');
     suggestBtnEl.type = 'button';
     suggestBtnEl.className = 'properties-suggest-btn';
-    suggestBtnEl.setAttribute('aria-label', 'Suggest properties with AI');
+    suggestBtnEl.setAttribute('aria-label', l10n.t('Suggest properties with AI'));
     suggestBtnEl.innerHTML = SPARKLE_SVG;
     suggestBtnEl.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -454,7 +455,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     handle.className = 'outline-resize-handle';
     handle.setAttribute('role', 'separator');
     handle.setAttribute('aria-orientation', 'vertical');
-    handle.setAttribute('aria-label', 'Resize sidebar');
+    handle.setAttribute('aria-label', l10n.t('Resize sidebar'));
     root.appendChild(handle);
 
     renderBacklinksEmpty();
@@ -489,8 +490,8 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       foldAll.type = 'button';
       foldAll.className = 'outline-fold-all';
       foldAll.style.marginLeft = 'auto';
-      foldAll.title = 'Fold all';
-      foldAll.setAttribute('aria-label', 'Fold all outline headings');
+      foldAll.title = l10n.t('Fold all');
+      foldAll.setAttribute('aria-label', l10n.t('Fold all outline headings'));
       foldAll.innerHTML = FOLD_ALL_SVG;
       foldAll.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -501,8 +502,8 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       const unfoldAll = document.createElement('button');
       unfoldAll.type = 'button';
       unfoldAll.className = 'outline-unfold-all';
-      unfoldAll.title = 'Unfold all';
-      unfoldAll.setAttribute('aria-label', 'Unfold all outline headings');
+      unfoldAll.title = l10n.t('Unfold all');
+      unfoldAll.setAttribute('aria-label', l10n.t('Unfold all outline headings'));
       unfoldAll.innerHTML = UNFOLD_ALL_SVG;
       unfoldAll.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -540,8 +541,8 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       const close = document.createElement('button');
       close.type = 'button';
       close.className = 'outline-close';
-      close.setAttribute('aria-label', 'Close sidebar');
-      close.title = 'Hide sidebar';
+      close.setAttribute('aria-label', l10n.t('Close sidebar'));
+      close.title = l10n.t('Hide sidebar');
       close.textContent = '×';
       header.appendChild(close);
       close.addEventListener('click', (ev) => {
@@ -656,8 +657,8 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     pinButtonEl.setAttribute('aria-pressed', pinned ? 'true' : 'false');
     pinButtonEl.innerHTML = pinned ? PIN_SVG_ON : PIN_SVG_OFF;
     pinButtonEl.title = pinned
-      ? 'Pinned open — click to unpin (also updates the default for new documents)'
-      : 'Click to pin sidebar open (also updates the default for new documents)';
+      ? l10n.t('Pinned open — click to unpin (also updates the default for new documents)')
+      : l10n.t('Click to pin sidebar open (also updates the default for new documents)');
     pinButtonEl.setAttribute('aria-label', pinButtonEl.title);
   }
 
@@ -675,7 +676,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     // The arrow points to the *other* side — i.e. where clicking will move the sidebar.
     const movingTo: OutlinePosition = position === 'right' ? 'left' : 'right';
     positionToggleEl.innerHTML = movingTo === 'left' ? SIDEBAR_ARROW_LEFT : SIDEBAR_ARROW_RIGHT;
-    positionToggleEl.title = `Move sidebar to ${movingTo}`;
+    positionToggleEl.title = movingTo === 'left' ? l10n.t('Move sidebar to left') : l10n.t('Move sidebar to right');
     positionToggleEl.setAttribute('aria-label', positionToggleEl.title);
   }
 
@@ -907,7 +908,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     if (headings.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'outline-empty';
-      empty.textContent = 'No headings yet';
+      empty.textContent = l10n.t('No headings yet');
       outlineListEl.appendChild(empty);
       return;
     }
@@ -979,8 +980,8 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       if (!fold) {return;}
       const text = row.querySelector('.outline-item')?.textContent || '';
       fold.setAttribute('aria-expanded', folded[i] ? 'false' : 'true');
-      fold.setAttribute('aria-label', `${folded[i] ? 'Unfold' : 'Fold'} ${text}`);
-      fold.title = folded[i] ? 'Unfold' : 'Fold';
+      fold.setAttribute('aria-label', folded[i] ? l10n.t('Unfold {0}', text) : l10n.t('Fold {0}', text));
+      fold.title = folded[i] ? l10n.t('Unfold') : l10n.t('Fold');
     });
   }
 
@@ -1194,8 +1195,8 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     row.type = 'button';
     row.className = 'backlinks-item';
     row.title = item.lineText
-      ? `${item.displayPath} (line ${item.line})\n${item.lineText}`
-      : `${item.displayPath} (line ${item.line})`;
+      ? l10n.t('{0} (line {1})', item.displayPath, item.line) + `\n${item.lineText}`
+      : l10n.t('{0} (line {1})', item.displayPath, item.line);
     row.textContent = item.displayPath;
     attachBacklinkOpenHandlers(row, item);
     return row;
@@ -1223,7 +1224,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     count.textContent = `(${items.length})`;
 
     header.append(chevron, path, count);
-    header.title = `${items[0].displayPath} — ${items.length} links`;
+    header.title = l10n.t('{0} — {1} links', items[0].displayPath, items.length);
 
     const children = document.createElement('div');
     children.className = 'backlinks-group-children';
@@ -1232,11 +1233,13 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       const child = document.createElement('button');
       child.type = 'button';
       child.className = 'backlinks-child';
-      const text = item.lineText ? `L${item.line}: ${item.lineText}` : `Line ${item.line}`;
+      const text = item.lineText
+        ? l10n.t({ message: 'L{0}: {1}', args: [item.line, item.lineText], comment: ['Backlink: L is short for line, then the line number and its text'] })
+        : l10n.t('Line {0}', item.line);
       child.textContent = text;
       child.title = item.lineText
-        ? `${item.displayPath} (line ${item.line})\n${item.lineText}`
-        : `${item.displayPath} (line ${item.line})`;
+        ? l10n.t('{0} (line {1})', item.displayPath, item.line) + `\n${item.lineText}`
+        : l10n.t('{0} (line {1})', item.displayPath, item.line);
       attachBacklinkOpenHandlers(child, item);
       children.appendChild(child);
     }
@@ -1275,7 +1278,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     if (sorted.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'tags-empty';
-      empty.textContent = 'No tags.';
+      empty.textContent = l10n.t('No tags.');
       tagsListEl.appendChild(empty);
       return;
     }
@@ -1284,7 +1287,9 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       row.type = 'button';
       row.className = 'tags-item';
       row.dataset.tag = t.tag;
-      row.title = `Find documents tagged #${t.tag} (${t.count} document${t.count === 1 ? '' : 's'})`;
+      row.title = t.count === 1
+        ? l10n.t('Find documents tagged #{0} (1 document)', t.tag)
+        : l10n.t('Find documents tagged #{0} ({1} documents)', t.tag, t.count);
       const name = document.createElement('span');
       name.className = 'tags-item-name';
       name.textContent = `#${t.tag}`;
@@ -1304,7 +1309,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     backlinksListEl.replaceChildren();
     const empty = document.createElement('div');
     empty.className = 'backlinks-empty';
-    empty.textContent = 'No backlinks.';
+    empty.textContent = l10n.t('No backlinks.');
     backlinksListEl.appendChild(empty);
   }
 
@@ -1331,7 +1336,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     const running = a.state === 'enabled' && suggestState === 'running';
     btn.classList.toggle('is-running', running);
     btn.setAttribute('aria-busy', running ? 'true' : 'false');
-    btn.title = a.state === 'disabled' ? a.reason : running ? 'Suggesting properties…' : 'Suggest properties with AI';
+    btn.title = a.state === 'disabled' ? a.reason : running ? l10n.t('Suggesting properties…') : l10n.t('Suggest properties with AI');
   }
 
   /** Show the sidebar with Properties expanded, so a run started elsewhere is visible. */
@@ -1396,7 +1401,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       const text = document.createElement('span');
       text.className = 'properties-suggest-reason';
       text.textContent = suggestReason;
-      why.append(text, textButton('Dismiss', () => {
+      why.append(text, textButton(l10n.t('Dismiss'), () => {
         suggestReason = '';
         renderSuggestions();
         suggestBtnEl?.focus();
@@ -1409,15 +1414,15 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       const bar = document.createElement('div');
       bar.className = 'properties-suggest-progress';
       bar.setAttribute('role', 'progressbar');
-      bar.setAttribute('aria-label', 'Suggesting properties');
+      bar.setAttribute('aria-label', l10n.t('Suggesting properties'));
       const status = document.createElement('div');
       status.className = 'properties-suggest-status';
       status.setAttribute('role', 'status');
       const text = document.createElement('span');
       text.className = 'properties-suggest-message';
-      text.textContent = suggestMessage || 'Suggesting…';
+      text.textContent = suggestMessage || l10n.t('Suggesting…');
       text.title = text.textContent;
-      status.append(text, textButton('Cancel', () => {
+      status.append(text, textButton(l10n.t('Cancel'), () => {
         closeSuggestions();
         cancelSuggestionsCb?.();
       }));
@@ -1429,10 +1434,10 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       const msg = document.createElement('div');
       msg.className = 'properties-suggest-error';
       msg.setAttribute('role', 'alert');
-      msg.textContent = suggestMessage || 'The suggestions could not be made.';
+      msg.textContent = suggestMessage || l10n.t('The suggestions could not be made.');
       const actions = document.createElement('div');
       actions.className = 'properties-suggest-actions';
-      actions.append(textButton('Try again', () => suggestCb?.()), textButton('Dismiss', closeSuggestions));
+      actions.append(textButton(l10n.t('Try again'), () => suggestCb?.()), textButton(l10n.t('Dismiss'), closeSuggestions));
       row.append(msg, actions);
       return;
     }
@@ -1444,8 +1449,8 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       none.setAttribute('role', 'status');
       const text = document.createElement('span');
       text.className = 'properties-suggest-message';
-      text.textContent = 'No new suggestions.';
-      none.append(text, textButton('Dismiss', closeSuggestions));
+      text.textContent = l10n.t('No new suggestions.');
+      none.append(text, textButton(l10n.t('Dismiss'), closeSuggestions));
       row.appendChild(none);
       return;
     }
@@ -1453,13 +1458,13 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     const chips = document.createElement('div');
     chips.className = 'properties-suggest-chips';
     chips.setAttribute('role', 'group');
-    chips.setAttribute('aria-label', 'Suggested properties');
+    chips.setAttribute('aria-label', l10n.t('Suggested properties'));
     if (s.title) {chips.appendChild(buildSuggestionChip({ kind: 'title', value: s.title }));}
     if (s.description) {chips.appendChild(buildSuggestionChip({ kind: 'description', value: s.description }));}
     for (const t of s.tags) {chips.appendChild(buildSuggestionChip({ kind: 'tag', tag: t.tag }, !t.known));}
     const actions = document.createElement('div');
     actions.className = 'properties-suggest-actions';
-    actions.appendChild(textButton('Dismiss all', closeSuggestions));
+    actions.appendChild(textButton(l10n.t('Dismiss all'), closeSuggestions));
     row.append(chips);
     // The answer was cut off: say so next to what did arrive.
     if (suggestMessage) {
@@ -1511,19 +1516,21 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       if (isNew) {
         const mark = document.createElement('span');
         mark.className = 'properties-suggest-new';
-        mark.textContent = 'new';
+        mark.textContent = l10n.t({ message: 'new', comment: ['Badge on a suggested tag that no document uses yet'] });
         apply.append(mark);
       }
-      apply.title = `Add #${pick.tag} to tags${isNew ? ' (a new tag in this workspace)' : ''}`;
-      apply.setAttribute('aria-label', `Add tag ${pick.tag}${isNew ? ', new' : ''}`);
+      apply.title = isNew
+        ? l10n.t('Add #{0} to tags (a new tag in this workspace)', pick.tag)
+        : l10n.t('Add #{0} to tags', pick.tag);
+      apply.setAttribute('aria-label', isNew ? l10n.t('Add tag {0}, new', pick.tag) : l10n.t('Add tag {0}', pick.tag));
     } else {
       const key = document.createElement('span');
       key.className = 'properties-suggest-key';
       key.textContent = pick.kind;
       label.textContent = pick.value;
       apply.append(key, label);
-      apply.title = `Set ${pick.kind}: ${pick.value}`;
-      apply.setAttribute('aria-label', `Set ${pick.kind} to ${pick.value}`);
+      apply.title = l10n.t('Set {0}: {1}', pick.kind, pick.value);
+      apply.setAttribute('aria-label', l10n.t('Set {0} to {1}', pick.kind, pick.value));
     }
     apply.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -1538,8 +1545,8 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     x.type = 'button';
     x.className = 'properties-pill-x';
     x.textContent = '×';
-    x.title = 'Dismiss';
-    x.setAttribute('aria-label', pick.kind === 'tag' ? `Dismiss tag ${pick.tag}` : `Dismiss ${pick.kind}`);
+    x.title = l10n.t('Dismiss');
+    x.setAttribute('aria-label', pick.kind === 'tag' ? l10n.t('Dismiss tag {0}', pick.tag) : l10n.t('Dismiss {0}', pick.kind));
     x.addEventListener('click', (ev) => {
       ev.stopPropagation();
       const at = chipIndex(chip);
@@ -1563,7 +1570,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     if (currentProperties.length === 0 && !propertiesEditable) {
       const empty = document.createElement('div');
       empty.className = 'properties-empty';
-      empty.textContent = 'No properties.';
+      empty.textContent = l10n.t('No properties.');
       propertiesListEl.appendChild(empty);
     }
 
@@ -1634,7 +1641,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       const del = document.createElement('button');
       del.type = 'button';
       del.className = 'properties-delete';
-      del.title = `Delete "${entry.key}"`;
+      del.title = l10n.t('Delete "{0}"', entry.key);
       del.setAttribute('aria-label', del.title);
       del.textContent = '×';
       del.addEventListener('click', (ev) => {
@@ -1664,7 +1671,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       label.textContent = tag; // the `#` is supplied by CSS ::before
       label.title = `#${tag}`;
       pill.classList.add('tag');
-      pill.title = `Find documents tagged #${tag}`;
+      pill.title = l10n.t('Find documents tagged #{0}', tag);
       pill.addEventListener('click', (ev) => {
         ev.stopPropagation();
         openTagCb?.(tag);
@@ -1683,7 +1690,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
       x.type = 'button';
       x.className = 'properties-pill-x';
       x.textContent = '×';
-      x.title = `Remove "${text}"`;
+      x.title = l10n.t('Remove "{0}"', text);
       x.setAttribute('aria-label', x.title);
       x.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -1700,8 +1707,8 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'properties-pill-add';
-    btn.title = 'Add item';
-    btn.setAttribute('aria-label', 'Add item');
+    btn.title = l10n.t('Add item');
+    btn.setAttribute('aria-label', l10n.t('Add item'));
     btn.textContent = '+';
     btn.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -1717,7 +1724,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'properties-add-trigger';
-    trigger.textContent = '+ Add property';
+    trigger.textContent = l10n.t('+ Add property');
     trigger.addEventListener('click', (ev) => {
       ev.stopPropagation();
       beginAddProperty(row);
@@ -1827,7 +1834,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     const input = document.createElement('input');
     input.type = 'text';
     input.className = 'properties-input properties-input-pill';
-    input.placeholder = 'value';
+    input.placeholder = l10n.t({ message: 'value', comment: ['Placeholder: a frontmatter property value'] });
     input.style.width = '60px';
     wrap.appendChild(input);
     triggerEl.replaceWith(wrap);
@@ -1858,7 +1865,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     const keyInput = document.createElement('input');
     keyInput.type = 'text';
     keyInput.className = 'properties-input properties-input-key';
-    keyInput.placeholder = 'key';
+    keyInput.placeholder = l10n.t({ message: 'key', comment: ['Placeholder: a frontmatter property name'] });
     rowEl.appendChild(keyInput);
 
     const sep = document.createElement('span');
@@ -1869,7 +1876,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     const valueInput = document.createElement('input');
     valueInput.type = 'text';
     valueInput.className = 'properties-input';
-    valueInput.placeholder = 'value';
+    valueInput.placeholder = l10n.t({ message: 'value', comment: ['Placeholder: a frontmatter property value'] });
     rowEl.appendChild(valueInput);
 
     keyInput.focus();
@@ -1956,11 +1963,11 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     const cc = docPlainText.length;
     const rt = readingMinutes(wc);
     const modPart = docMtimeMs !== null
-      ? `Modified ${formatRelativeTime(docMtimeMs)}`
-      : 'Modified —';
-    const wordsLabel = wc === 1 ? 'word' : 'words';
-    const charsLabel = cc === 1 ? 'char' : 'chars';
-    const metricsPart = `${wc.toLocaleString()} ${wordsLabel} · ${cc.toLocaleString()} ${charsLabel} · ${rt} min read`;
+      ? l10n.t('Modified {0}', formatRelativeTime(docMtimeMs))
+      : l10n.t('Modified —');
+    const wordsPart = wc === 1 ? l10n.t('1 word') : l10n.t('{0} words', wc.toLocaleString());
+    const charsPart = cc === 1 ? l10n.t('1 char') : l10n.t('{0} chars', cc.toLocaleString());
+    const metricsPart = [wordsPart, charsPart, l10n.t('{0} min read', rt)].join(' · ');
 
     // Keep keyboard focus on the support link / × across re-renders (the 60s
     // tick and every edit rebuild the rows).
@@ -2068,7 +2075,7 @@ export function createOutlineSidebar(opts: InitOptions): OutlineSidebar {
     chip.classList.toggle('is-fallback', state.fallback);
     chip.classList.toggle('is-warn', state.warn);
     chip.title = state.title;
-    chip.setAttribute('aria-label', `${state.text}. Open AI settings`);
+    chip.setAttribute('aria-label', l10n.t('{0}. Open AI settings', state.text));
     const glyph = document.createElement('span');
     glyph.className = 'sidebar-ai-glyph';
     glyph.setAttribute('aria-hidden', 'true');

@@ -56,13 +56,14 @@ import {
   type ToolbarItemDef,
 } from './toolbar-registry';
 import { layoutToolbarOverflow } from './toolbar-overflow';
+import * as l10n from './shared/l10n';
 
 /** Items that stay put in edit mode: Text Format (first), Settings and More (the way back in). */
 export const TOOLBAR_FIXED_ITEMS: ReadonlySet<string> = new Set(['textFormat', 'settings', 'more']);
 
 /** Read out once when edit mode opens. */
-export const TOOLBAR_EDIT_INSTRUCTIONS =
-  'Customizing the toolbar. Use arrow keys to choose an item, Space to pick it up and move it, Delete to remove it, Escape or Done to finish.';
+export const TOOLBAR_EDIT_INSTRUCTIONS = l10n.mark(
+  'Customizing the toolbar. Use arrow keys to choose an item, Space to pick it up and move it, Delete to remove it, Escape or Done to finish.');
 
 /** Pixels the pointer must travel before a press becomes a drag. */
 export const TOOLBAR_DRAG_THRESHOLD = 4;
@@ -220,8 +221,8 @@ function previewOf(token: string, el: HTMLElement | null): HTMLElement {
 }
 
 function labelOf(token: string, defs: readonly ToolbarItemDef[]): string {
-  if (token === TOOLBAR_SEPARATOR) {return 'Separator';}
-  if (token === TOOLBAR_SPACER) {return 'Flexible Space';}
+  if (token === TOOLBAR_SEPARATOR) {return l10n.t('Separator');}
+  if (token === TOOLBAR_SPACER) {return l10n.t('Flexible Space');}
   return defs.find((d) => d.id === token)?.label ?? token;
 }
 
@@ -296,18 +297,18 @@ export function enterToolbarEditMode(ctx: ToolbarCustomizeContext): ToolbarEditS
   }
 
   toolbar.classList.add('toolbar-editing');
-  toolbar.setAttribute('aria-label', 'Customize toolbar');
+  toolbar.setAttribute('aria-label', l10n.t('Customize toolbar'));
   root.classList.add('mikedown-toolbar-customizing');
 
   // ── Tray ──────────────────────────────────────────────────────────────────
   const tray = document.createElement('div');
   tray.className = 'mikedown-toolbar-tray';
   tray.setAttribute('role', 'region');
-  tray.setAttribute('aria-label', 'Toolbar items');
+  tray.setAttribute('aria-label', l10n.t('Toolbar items'));
 
   const heading = document.createElement('div');
   heading.className = 'toolbar-tray-heading';
-  heading.textContent = 'Drag items onto the toolbar';
+  heading.textContent = l10n.t('Drag items onto the toolbar');
 
   const tiles = document.createElement('div');
   tiles.className = 'toolbar-tray-items';
@@ -316,15 +317,15 @@ export function enterToolbarEditMode(ctx: ToolbarCustomizeContext): ToolbarEditS
   footer.className = 'toolbar-tray-footer';
   const hint = document.createElement('span');
   hint.className = 'toolbar-tray-hint';
-  hint.textContent = 'Drag a toolbar item here to remove it.';
+  hint.textContent = l10n.t('Drag a toolbar item here to remove it.');
   const resetBtn = document.createElement('button');
   resetBtn.type = 'button';
   resetBtn.className = 'toolbar-tray-reset';
-  resetBtn.textContent = 'Reset to Default';
+  resetBtn.textContent = l10n.t('Reset to Default');
   const doneBtn = document.createElement('button');
   doneBtn.type = 'button';
   doneBtn.className = 'toolbar-tray-done';
-  doneBtn.textContent = 'Done';
+  doneBtn.textContent = l10n.t('Done');
   footer.append(hint, resetBtn, doneBtn);
 
   const status = document.createElement('div');
@@ -642,7 +643,8 @@ export function enterToolbarEditMode(ctx: ToolbarCustomizeContext): ToolbarEditS
     parity = !parity;
     status.textContent = parity ? `${message}\u00a0` : message;
   }
-  const positionOf = (child: number): string => `position ${child + 1} of ${toolbarStops().length}`;
+  // Spoken positions are 1-based, out of every toolbar stop.
+  const total = (): number => toolbarStops().length;
   const childOfLayoutIndex = (index: number): number => indices.indexOf(index);
 
   // ── Keyboard (D11) ────────────────────────────────────────────────────────
@@ -687,12 +689,12 @@ export function enterToolbarEditMode(ctx: ToolbarCustomizeContext): ToolbarEditS
     const token = working.items[index];
     const label = labelOf(token, defs);
     if (TOOLBAR_FIXED_ITEMS.has(token)) {
-      announce(`${label} cannot be moved.`);
+      announce(l10n.t('{0} cannot be moved.', label));
       return;
     }
     grab = { token, index, origin: working, originIndex: index };
     decorate();
-    announce(`Picked up ${label}, ${positionOf(child)}. Use Left and Right Arrow to move it, Space to drop it, Escape to cancel.`);
+    announce(l10n.t('Picked up {0}, position {1} of {2}. Use Left and Right Arrow to move it, Space to drop it, Escape to cancel.', label, child + 1, total()));
   }
 
   function endGrab(): { token: string; child: number } | null {
@@ -705,7 +707,7 @@ export function enterToolbarEditMode(ctx: ToolbarCustomizeContext): ToolbarEditS
 
   function dropGrab(): void {
     const ended = endGrab();
-    if (ended && ended.child >= 0) {announce(`Dropped ${labelOf(ended.token, defs)} at ${positionOf(ended.child)}.`);}
+    if (ended && ended.child >= 0) {announce(l10n.t('Dropped {0} at position {1} of {2}.', labelOf(ended.token, defs), ended.child + 1, total()));}
   }
 
   function cancelGrab(): void {
@@ -720,7 +722,7 @@ export function enterToolbarEditMode(ctx: ToolbarCustomizeContext): ToolbarEditS
       focusChild(child);
     }
     const back = childIndexOf(document.activeElement);
-    announce(`Move cancelled. ${labelOf(g.token, defs)} is back at ${positionOf(back >= 0 ? back : child)}.`);
+    announce(l10n.t('Move cancelled. {0} is back at position {1} of {2}.', labelOf(g.token, defs), (back >= 0 ? back : child) + 1, total()));
   }
 
   /**
@@ -756,10 +758,10 @@ export function enterToolbarEditMode(ctx: ToolbarCustomizeContext): ToolbarEditS
       if (shown.map((i) => norm.items[i]).join(' ') === rendered) {continue;}
       g.index = at;
       apply(norm, () => toolbarStops()[childOfLayoutIndex(at)]);
-      announce(`Moved ${label} to ${positionOf(childOfLayoutIndex(at))}.`);
+      announce(l10n.t('Moved {0} to position {1} of {2}.', label, childOfLayoutIndex(at) + 1, total()));
       return;
     }
-    announce(`${label} is already ${dir < 0 ? 'first' : 'last'}.`);
+    announce(dir < 0 ? l10n.t('{0} is already first.', label) : l10n.t('{0} is already last.', label));
   }
 
   /** Send the item at toolbar child `child` to the tray; focus goes to the item after it. */
@@ -769,11 +771,11 @@ export function enterToolbarEditMode(ctx: ToolbarCustomizeContext): ToolbarEditS
     const label = labelOf(token, defs);
     const next = layoutWithRemove(working, index);
     if (TOOLBAR_FIXED_ITEMS.has(token) || next === working) {
-      announce(`${label} cannot be moved.`);
+      announce(l10n.t('{0} cannot be moved.', label));
       return;
     }
     apply(next, () => toolbarStops()[clamp(child, 0, toolbarStops().length - 1)]);
-    announce(`Removed ${label}.`);
+    announce(l10n.t('Removed {0}.', label));
   }
 
   /**
@@ -796,7 +798,7 @@ export function enterToolbarEditMode(ctx: ToolbarCustomizeContext): ToolbarEditS
     const at = mapThroughNormalize(raw.items, norm.items, k);
     const merged = isDivider(token) && countOf(norm.items, token) !== countOf(working.items, token) + 1;
     if (at < 0 || merged || !resolveToolbarTokenIndices(defs, norm.items as ToolbarLayoutToken[]).includes(at)) {
-      announce(`There is already a ${label} there.`);
+      announce(l10n.t('There is already a {0} there.', label));
       return;
     }
     rovingTile = tile;
@@ -805,7 +807,7 @@ export function enterToolbarEditMode(ctx: ToolbarCustomizeContext): ToolbarEditS
     insertAfterChild = child;
     rovingChild = child;
     syncRoving();
-    announce(`Added ${label} at ${positionOf(child)}.`);
+    announce(l10n.t('Added {0} at position {1} of {2}.', label, child + 1, total()));
   }
 
   const plainKey = (e: KeyboardEvent) => !e.altKey && !e.ctrlKey && !e.metaKey;
@@ -893,7 +895,7 @@ export function enterToolbarEditMode(ctx: ToolbarCustomizeContext): ToolbarEditS
     const changed = apply({ ...DEFAULT_TOOLBAR_LAYOUT, items: [...DEFAULT_TOOLBAR_LAYOUT.items], seen: [...DEFAULT_TOOLBAR_LAYOUT.seen] });
     // Reset disables itself; keep keyboard focus in the tray, on Done.
     if (document.activeElement === resetBtn || document.activeElement === document.body) {doneBtn.focus();}
-    if (changed) {announce('Toolbar reset to the default layout.');}
+    if (changed) {announce(l10n.t('Toolbar reset to the default layout.'));}
   });
   on(doneBtn, 'click', () => done());
 
@@ -996,7 +998,7 @@ export function enterToolbarEditMode(ctx: ToolbarCustomizeContext): ToolbarEditS
   }
   instructionTimer = setTimeout(() => {
     instructionTimer = 0;
-    if (!finished && !spoken) {announce(TOOLBAR_EDIT_INSTRUCTIONS);}
+    if (!finished && !spoken) {announce(l10n.lookup(TOOLBAR_EDIT_INSTRUCTIONS));}
   }, 150);
 
   return {

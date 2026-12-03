@@ -5,6 +5,7 @@ import { selectTable, showTablePickerAtCursor } from './table-commands';
 import { copyTableAsMarkdown } from './table-clipboard';
 import { canMove, moveInTable, type MoveDirection } from './table-structure';
 import { getPortal } from './portal';
+import * as l10n from './shared/l10n';
 import type { AiRewriteVariant } from './ai/prompts/rewrite';
 import type { AiRewriteMenuGroup } from './ai-rewrite';
 
@@ -271,58 +272,58 @@ export function buildTextMenu(editor: Editor, actions?: ContextMenuActions): Con
   const shift = navigator.platform.includes('Mac') ? '⇧' : 'Shift+';
   return [
     ...buildAiRewriteEntries(editor, actions),
-    { label: 'Bold', shortcut: `${mod}B`, action: () => editor.chain().focus().toggleBold().run(), isActive: () => editor.isActive('bold') },
-    { label: 'Italic', shortcut: `${mod}I`, action: () => editor.chain().focus().toggleItalic().run(), isActive: () => editor.isActive('italic') },
-    { label: 'Strikethrough', shortcut: `${mod}${shift}S`, action: () => editor.chain().focus().toggleStrike().run(), isActive: () => editor.isActive('strike') },
-    { label: 'Highlight', shortcut: `${mod}${shift}H`, action: () => editor.chain().focus().toggleHighlight().run(), isActive: () => editor.isActive('highlight') },
+    { label: l10n.t('Bold'), shortcut: `${mod}B`, action: () => editor.chain().focus().toggleBold().run(), isActive: () => editor.isActive('bold') },
+    { label: l10n.t('Italic'), shortcut: `${mod}I`, action: () => editor.chain().focus().toggleItalic().run(), isActive: () => editor.isActive('italic') },
+    { label: l10n.t('Strikethrough'), shortcut: `${mod}${shift}S`, action: () => editor.chain().focus().toggleStrike().run(), isActive: () => editor.isActive('strike') },
+    { label: l10n.t('Highlight'), shortcut: `${mod}${shift}H`, action: () => editor.chain().focus().toggleHighlight().run(), isActive: () => editor.isActive('highlight') },
     { separator: true },
     {
       submenu: true,
-      label: 'Heading',
+      label: l10n.t('Heading'),
       items: [
-        { label: 'Paragraph', action: () => editor.chain().focus().setParagraph().run(), isActive: () => !editor.isActive('heading') && !editor.isActive('codeBlock') && !editor.isActive('blockquote') },
-        { label: 'Heading 1', action: () => editor.chain().focus().toggleHeading({ level: 1 }).run(), isActive: () => editor.isActive('heading', { level: 1 }) },
-        { label: 'Heading 2', action: () => editor.chain().focus().toggleHeading({ level: 2 }).run(), isActive: () => editor.isActive('heading', { level: 2 }) },
-        { label: 'Heading 3', action: () => editor.chain().focus().toggleHeading({ level: 3 }).run(), isActive: () => editor.isActive('heading', { level: 3 }) },
-        { label: 'Heading 4', action: () => editor.chain().focus().toggleHeading({ level: 4 }).run(), isActive: () => editor.isActive('heading', { level: 4 }) },
-        { label: 'Heading 5', action: () => editor.chain().focus().toggleHeading({ level: 5 }).run(), isActive: () => editor.isActive('heading', { level: 5 }) },
-        { label: 'Heading 6', action: () => editor.chain().focus().toggleHeading({ level: 6 }).run(), isActive: () => editor.isActive('heading', { level: 6 }) },
+        { label: l10n.t('Paragraph'), action: () => editor.chain().focus().setParagraph().run(), isActive: () => !editor.isActive('heading') && !editor.isActive('codeBlock') && !editor.isActive('blockquote') },
+        { label: l10n.t('Heading 1'), action: () => editor.chain().focus().toggleHeading({ level: 1 }).run(), isActive: () => editor.isActive('heading', { level: 1 }) },
+        { label: l10n.t('Heading 2'), action: () => editor.chain().focus().toggleHeading({ level: 2 }).run(), isActive: () => editor.isActive('heading', { level: 2 }) },
+        { label: l10n.t('Heading 3'), action: () => editor.chain().focus().toggleHeading({ level: 3 }).run(), isActive: () => editor.isActive('heading', { level: 3 }) },
+        { label: l10n.t('Heading 4'), action: () => editor.chain().focus().toggleHeading({ level: 4 }).run(), isActive: () => editor.isActive('heading', { level: 4 }) },
+        { label: l10n.t('Heading 5'), action: () => editor.chain().focus().toggleHeading({ level: 5 }).run(), isActive: () => editor.isActive('heading', { level: 5 }) },
+        { label: l10n.t('Heading 6'), action: () => editor.chain().focus().toggleHeading({ level: 6 }).run(), isActive: () => editor.isActive('heading', { level: 6 }) },
       ],
     },
     {
       submenu: true,
-      label: 'List',
+      label: l10n.t('List'),
       items: [
-        { label: 'Bullet List', action: () => editor.chain().focus().toggleBulletList().run(), isActive: () => editor.isActive('bulletList') },
-        { label: 'Ordered List', action: () => editor.chain().focus().toggleOrderedList().run(), isActive: () => editor.isActive('orderedList') },
-        { label: 'Task List', action: () => editor.chain().focus().toggleTaskList().run(), isActive: () => editor.isActive('taskList') },
+        { label: l10n.t('Bullet List'), action: () => editor.chain().focus().toggleBulletList().run(), isActive: () => editor.isActive('bulletList') },
+        { label: l10n.t('Ordered List'), action: () => editor.chain().focus().toggleOrderedList().run(), isActive: () => editor.isActive('orderedList') },
+        { label: l10n.t('Task List'), action: () => editor.chain().focus().toggleTaskList().run(), isActive: () => editor.isActive('taskList') },
       ],
     },
-    { label: 'Quote', action: () => editor.chain().focus().toggleBlockquote().run(), isActive: () => editor.isActive('blockquote') },
+    { label: l10n.t('Quote'), action: () => editor.chain().focus().toggleBlockquote().run(), isActive: () => editor.isActive('blockquote') },
     {
       submenu: true,
-      label: 'Callout',
+      label: l10n.t('Callout'),
       items: [
-        { label: 'Note', action: () => editor.chain().focus().toggleCallout('note').run(), isActive: () => editor.isActive('callout', { kind: 'note' }) },
-        { label: 'Tip', action: () => editor.chain().focus().toggleCallout('tip').run(), isActive: () => editor.isActive('callout', { kind: 'tip' }) },
-        { label: 'Important', action: () => editor.chain().focus().toggleCallout('important').run(), isActive: () => editor.isActive('callout', { kind: 'important' }) },
-        { label: 'Warning', action: () => editor.chain().focus().toggleCallout('warning').run(), isActive: () => editor.isActive('callout', { kind: 'warning' }) },
-        { label: 'Caution', action: () => editor.chain().focus().toggleCallout('caution').run(), isActive: () => editor.isActive('callout', { kind: 'caution' }) },
+        { label: l10n.t('Note'), action: () => editor.chain().focus().toggleCallout('note').run(), isActive: () => editor.isActive('callout', { kind: 'note' }) },
+        { label: l10n.t('Tip'), action: () => editor.chain().focus().toggleCallout('tip').run(), isActive: () => editor.isActive('callout', { kind: 'tip' }) },
+        { label: l10n.t('Important'), action: () => editor.chain().focus().toggleCallout('important').run(), isActive: () => editor.isActive('callout', { kind: 'important' }) },
+        { label: l10n.t('Warning'), action: () => editor.chain().focus().toggleCallout('warning').run(), isActive: () => editor.isActive('callout', { kind: 'warning' }) },
+        { label: l10n.t('Caution'), action: () => editor.chain().focus().toggleCallout('caution').run(), isActive: () => editor.isActive('callout', { kind: 'caution' }) },
       ],
     },
     { separator: true },
     {
       submenu: true,
-      label: 'Insert',
+      label: l10n.t('Insert'),
       items: [
-        { label: 'Link…', shortcut: `${mod}K`, action: () => actions?.showLinkDialog() },
-        { label: 'Image…', action: () => actions?.showImageDialog() },
-        { label: 'Table…', action: () => showTablePickerAtCursor(editor) },
-        { label: 'Horizontal Rule', action: () => editor.chain().focus().setHorizontalRule().run() },
+        { label: l10n.t('Link…'), shortcut: `${mod}K`, action: () => actions?.showLinkDialog() },
+        { label: l10n.t('Image…'), action: () => actions?.showImageDialog() },
+        { label: l10n.t('Table…'), action: () => showTablePickerAtCursor(editor) },
+        { label: l10n.t('Horizontal Rule'), action: () => editor.chain().focus().setHorizontalRule().run() },
       ],
     },
     { separator: true },
-    { label: 'Insert Emoji…', shortcut: `${mod};`, action: () => actions?.showEmojiPicker() },
+    { label: l10n.t('Insert Emoji…'), shortcut: `${mod};`, action: () => actions?.showEmojiPicker() },
   ];
 }
 
@@ -340,13 +341,13 @@ function buildAiRewriteEntries(editor: Editor, actions?: ContextMenuActions): Co
     if (!item) {return;}
     docs.push({ label, action: () => item.run(), ...(item.enabled ? {} : { disabled: true, title: item.reason }) });
   };
-  addDoc('Summarize document…', ai.summarize);
-  addDoc('Suggest titles…', ai.titles);
+  addDoc(l10n.t('Summarize document…'), ai.summarize);
+  addDoc(l10n.t('Suggest titles…'), ai.titles);
   if (!rewrite && docs.length === 0) {return [];}
   const anyEnabled = (rewrite && ai.enabled) || docs.some((d) => !d.disabled);
   if (!anyEnabled) {
     const reason = rewrite ? ai.reason : docs.find((d) => d.title)?.title;
-    return [{ label: 'AI', action: () => {}, disabled: true, title: reason }, { separator: true }];
+    return [{ label: l10n.t('AI'), action: () => {}, disabled: true, title: reason }, { separator: true }];
   }
   const rewriteItems: ContextMenuEntry[] = !rewrite ? []
     : ai.enabled
@@ -354,11 +355,11 @@ function buildAiRewriteEntries(editor: Editor, actions?: ContextMenuActions): Co
         ...(i > 0 ? [{ separator: true } as ContextMenuSeparator] : []),
         ...g.variants.map((v): ContextMenuItem => ({ label: v.label, action: () => ai.run(v.id), ...(v.title ? { title: v.title } : {}) })),
       ])
-      : [{ label: 'Rewrite selection', action: () => {}, disabled: true, title: ai.reason }];
+      : [{ label: l10n.t('Rewrite selection'), action: () => {}, disabled: true, title: ai.reason }];
   return [
     {
       submenu: true,
-      label: 'AI',
+      label: l10n.t('AI'),
       items: [
         ...rewriteItems,
         ...(rewriteItems.length > 0 && docs.length > 0 ? [{ separator: true } as ContextMenuSeparator] : []),
@@ -389,7 +390,7 @@ export function buildSpellingMenu(
   const entries: ContextMenuEntry[] = [];
 
   if (actions.suggestions.length === 0) {
-    entries.push({ label: 'No suggestions', action: () => {}, disabled: true });
+    entries.push({ label: l10n.t('No suggestions'), action: () => {}, disabled: true });
   } else {
     for (const suggestion of actions.suggestions) {
       entries.push({
@@ -401,8 +402,8 @@ export function buildSpellingMenu(
   }
 
   entries.push({ separator: true });
-  entries.push({ label: 'Add to Dictionary', action: () => actions.addToDictionary(word) });
-  entries.push({ label: 'Ignore', action: () => actions.ignore(word) });
+  entries.push({ label: l10n.t('Add to Dictionary'), action: () => actions.addToDictionary(word) });
+  entries.push({ label: l10n.t('Ignore'), action: () => actions.ignore(word) });
   entries.push({ separator: true });
   entries.push(...buildTextMenu(editor, menuActions));
 
@@ -412,11 +413,11 @@ export function buildSpellingMenu(
 export function buildCodeBlockMenu(editor: Editor, actions?: ContextMenuActions): ContextMenuEntry[] {
   return [
     {
-      label: 'Set language…',
+      label: l10n.t('Set language…'),
       action: () => actions?.showLanguagePicker(),
     },
     {
-      label: 'Copy code',
+      label: l10n.t('Copy code'),
       action: () => {
         const text = getCurrentCodeBlockText(editor);
         if (text !== null) {navigator.clipboard?.writeText(text).catch(() => {});}
@@ -424,7 +425,7 @@ export function buildCodeBlockMenu(editor: Editor, actions?: ContextMenuActions)
     },
     { separator: true },
     {
-      label: 'Delete code block',
+      label: l10n.t('Delete code block'),
       action: () => {
         const { state, dispatch } = editor.view;
         const $from = state.selection.$from;
@@ -458,8 +459,8 @@ export function buildLinkMenu(editor: Editor, href: string, actions?: ContextMen
   const isMailto = /^mailto:/i.test(href);
   const isTel = /^tel:/i.test(href);
   const isUriScheme = isExternal || isMailto || isTel || /^(sms|ftp|ftps|news|nntp|magnet|irc|xmpp|skype|callto|geo|bitcoin):/i.test(href);
-  const openLabel = isMailto ? 'Send Email' : isTel ? 'Call' : 'Open Link';
-  const copyLabel = isMailto ? 'Copy Email Address' : isTel ? 'Copy Phone Number' : 'Copy Link';
+  const openLabel = isMailto ? l10n.t('Send Email') : isTel ? l10n.t({ message: 'Call', comment: ['Context menu: phones the tel: link'] }) : l10n.t('Open Link');
+  const copyLabel = isMailto ? l10n.t('Copy Email Address') : isTel ? l10n.t('Copy Phone Number') : l10n.t('Copy Link');
   const copyValue = isMailto ? href.slice(7) : isTel ? href.slice(4) : href;
   return [
     {
@@ -468,13 +469,13 @@ export function buildLinkMenu(editor: Editor, href: string, actions?: ContextMen
       action: () => actions?.openLink(href, 'navigateCurrentTab'),
     },
     ...(isUriScheme ? [] : [{
-      label: 'Open Link in New Tab',
+      label: l10n.t('Open Link in New Tab'),
       action: () => actions?.openLink(href, 'openNewTab'),
     } as ContextMenuItem]),
     { separator: true } as ContextMenuSeparator,
     { label: copyLabel, action: () => { void navigator.clipboard?.writeText(copyValue).catch(() => {}); } },
-    { label: 'Edit Link…', action: () => actions?.showLinkDialog() },
-    { label: 'Remove Link', action: () => editor.chain().focus().extendMarkRange('link').unsetLink().run() },
+    { label: l10n.t('Edit Link…'), action: () => actions?.showLinkDialog() },
+    { label: l10n.t('Remove Link'), action: () => editor.chain().focus().extendMarkRange('link').unsetLink().run() },
   ];
 }
 
@@ -493,32 +494,32 @@ function tableMoveEntries(editor: Editor): ContextMenuItem[] {
     };
   };
   return [
-    entry('Move Row Up', 'up', 'This row cannot move up (the header row stays first)'),
-    entry('Move Row Down', 'down', 'This row cannot move down'),
-    entry('Move Column Left', 'left', 'This column cannot move left'),
-    entry('Move Column Right', 'right', 'This column cannot move right'),
+    entry(l10n.t('Move Row Up'), 'up', l10n.t('This row cannot move up (the header row stays first)')),
+    entry(l10n.t('Move Row Down'), 'down', l10n.t('This row cannot move down')),
+    entry(l10n.t('Move Column Left'), 'left', l10n.t('This column cannot move left')),
+    entry(l10n.t('Move Column Right'), 'right', l10n.t('This column cannot move right')),
   ];
 }
 
 export function buildTableMenu(editor: Editor): ContextMenuEntry[] {
   return [
-    { label: 'Insert Row Above', action: () => editor.chain().focus().addRowBefore().run() },
-    { label: 'Insert Row Below', action: () => editor.chain().focus().addRowAfter().run() },
-    { label: 'Remove Row', action: () => editor.chain().focus().deleteRow().run() },
+    { label: l10n.t('Insert Row Above'), action: () => editor.chain().focus().addRowBefore().run() },
+    { label: l10n.t('Insert Row Below'), action: () => editor.chain().focus().addRowAfter().run() },
+    { label: l10n.t('Remove Row'), action: () => editor.chain().focus().deleteRow().run() },
     { separator: true },
-    { label: 'Insert Column Left', action: () => editor.chain().focus().addColumnBefore().run() },
-    { label: 'Insert Column Right', action: () => editor.chain().focus().addColumnAfter().run() },
-    { label: 'Remove Column', action: () => editor.chain().focus().deleteColumn().run() },
+    { label: l10n.t('Insert Column Left'), action: () => editor.chain().focus().addColumnBefore().run() },
+    { label: l10n.t('Insert Column Right'), action: () => editor.chain().focus().addColumnAfter().run() },
+    { label: l10n.t('Remove Column'), action: () => editor.chain().focus().deleteColumn().run() },
     { separator: true },
     ...tableMoveEntries(editor),
     { separator: true },
-    { label: 'Align Column Left', action: () => setColumnAlign(editor, 'left') },
-    { label: 'Align Column Center', action: () => setColumnAlign(editor, 'center') },
-    { label: 'Align Column Right', action: () => setColumnAlign(editor, 'right') },
+    { label: l10n.t('Align Column Left'), action: () => setColumnAlign(editor, 'left') },
+    { label: l10n.t('Align Column Center'), action: () => setColumnAlign(editor, 'center') },
+    { label: l10n.t('Align Column Right'), action: () => setColumnAlign(editor, 'right') },
     { separator: true },
-    { label: 'Select Table', action: () => { selectTable(editor); } },
-    { label: 'Copy Table as Markdown', action: () => { copyTableAsMarkdown(editor); } },
-    { label: 'Delete Table', action: () => editor.chain().focus().deleteTable().run() },
+    { label: l10n.t('Select Table'), action: () => { selectTable(editor); } },
+    { label: l10n.t('Copy Table as Markdown'), action: () => { copyTableAsMarkdown(editor); } },
+    { label: l10n.t('Delete Table'), action: () => editor.chain().focus().deleteTable().run() },
   ];
 }
 
@@ -532,18 +533,18 @@ export function buildImageMenu(
   actions?: ImageMenuActions
 ): ContextMenuEntry[] {
   const entries: ContextMenuEntry[] = [
-    { label: 'Edit Image…', action: () => imgEl.click() }, // triggers M7 popover
-    { label: 'Copy Image Path', action: () => { void navigator.clipboard?.writeText(imgEl.getAttribute('src') || '').catch(() => {}); } },
+    { label: l10n.t('Edit Image…'), action: () => imgEl.click() }, // triggers M7 popover
+    { label: l10n.t('Copy Image Path'), action: () => { void navigator.clipboard?.writeText(imgEl.getAttribute('src') || '').catch(() => {}); } },
   ];
   if (actions) {
     entries.push({ separator: true });
-    entries.push({ label: 'Resize 75%', action: () => actions.resize(imgEl, 75) });
-    entries.push({ label: 'Resize 50%', action: () => actions.resize(imgEl, 50) });
-    entries.push({ label: 'Resize 25%', action: () => actions.resize(imgEl, 25) });
+    entries.push({ label: l10n.t('Resize 75%'), action: () => actions.resize(imgEl, 75) });
+    entries.push({ label: l10n.t('Resize 50%'), action: () => actions.resize(imgEl, 50) });
+    entries.push({ label: l10n.t('Resize 25%'), action: () => actions.resize(imgEl, 25) });
   }
   entries.push({ separator: true });
   entries.push({
-    label: 'Remove Image',
+    label: l10n.t('Remove Image'),
     action: () => {
       const pos = editor.view.posAtDOM(imgEl, 0);
       editor.view.dispatch(editor.view.state.tr.delete(pos, pos + 1));

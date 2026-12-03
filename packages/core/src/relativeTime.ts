@@ -3,6 +3,8 @@
 // deliberately coarse — the footer strip should read at a glance, not
 // communicate millisecond accuracy.
 
+import * as l10n from './shared/l10n';
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -15,31 +17,31 @@ export function formatRelativeTime(timestampMs: number, nowMs: number = Date.now
 
   // Future timestamps (clock skew, freshly-touched-via-API files) — collapse
   // to "just now" rather than confusing the user with "in 3 seconds".
-  if (diff < 0 && -diff < MINUTE) {return 'just now';}
-  if (diff < 0) {return 'in the future';}
+  if (diff < 0 && -diff < MINUTE) {return l10n.t('just now');}
+  if (diff < 0) {return l10n.t('in the future');}
 
-  if (diff < MINUTE) {return 'just now';}
+  if (diff < MINUTE) {return l10n.t('just now');}
   if (diff < HOUR) {
     const m = Math.floor(diff / MINUTE);
-    return `${m} minute${m === 1 ? '' : 's'} ago`;
+    return m === 1 ? l10n.t('1 minute ago') : l10n.t('{0} minutes ago', m);
   }
   if (diff < DAY) {
     const h = Math.floor(diff / HOUR);
-    return `${h} hour${h === 1 ? '' : 's'} ago`;
+    return h === 1 ? l10n.t('1 hour ago') : l10n.t('{0} hours ago', h);
   }
-  if (diff < 2 * DAY) {return 'yesterday';}
+  if (diff < 2 * DAY) {return l10n.t('yesterday');}
   if (diff < WEEK) {
     const d = Math.floor(diff / DAY);
-    return `${d} days ago`;
+    return l10n.t('{0} days ago', d);
   }
   if (diff < MONTH) {
     const w = Math.floor(diff / WEEK);
-    return `${w} week${w === 1 ? '' : 's'} ago`;
+    return w === 1 ? l10n.t('1 week ago') : l10n.t('{0} weeks ago', w);
   }
   if (diff < YEAR) {
     const mo = Math.floor(diff / MONTH);
-    return `${mo} month${mo === 1 ? '' : 's'} ago`;
+    return mo === 1 ? l10n.t('1 month ago') : l10n.t('{0} months ago', mo);
   }
   const y = Math.floor(diff / YEAR);
-  return `${y} year${y === 1 ? '' : 's'} ago`;
+  return y === 1 ? l10n.t('1 year ago') : l10n.t('{0} years ago', y);
 }

@@ -7,6 +7,7 @@
  * Keyboard navigable, auto-positions, only one open at a time.
  */
 import { getPortal } from './portal';
+import * as l10n from './shared/l10n';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -376,7 +377,7 @@ function buildSegmented(entry: ToolbarDropdownSegmented): HTMLElement {
       e.stopPropagation();
       if (opt.value !== entry.value()) {
         entry.onChange(opt.value);
-        live.textContent = `${entry.label}: ${opt.spoken ?? opt.label}`;
+        live.textContent = l10n.t('{0}: {1}', entry.label, opt.spoken ?? opt.label);
       }
       sync();
       takeFocus(seg);
