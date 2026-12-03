@@ -8,6 +8,7 @@
 
 import type { MikeDownSettingsSection } from '../../packages/core/src/types';
 import type { MikeDownHost } from '../../packages/core/src/host';
+import * as l10n from '../../packages/core/src/shared/l10n';
 
 export interface ImagePasteSettings {
   enabled: boolean;
@@ -107,13 +108,13 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
       placement: 'start',
       build(ctx) {
         const defaultEditorField = ctx.makeCheckboxRow(
-          'Use MikeDown as default markdown editor',
-          'When on, opening a .md file uses MikeDown instead of the plain text editor.',
+          l10n.t('Use MikeDown as default markdown editor'),
+          l10n.t('When on, opening a .md file uses MikeDown instead of the plain text editor.'),
           state.defaultEditor,
         );
         const autoReloadField = ctx.makeCheckboxRow(
-          'Auto-reload unmodified files',
-          'When the file changes on disk and you have no unsaved edits, reload silently instead of showing a conflict prompt.',
+          l10n.t('Auto-reload unmodified files'),
+          l10n.t('When the file changes on disk and you have no unsaved edits, reload silently instead of showing a conflict prompt.'),
           state.autoReloadUnmodifiedFiles,
         );
         return {
@@ -135,27 +136,27 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
       placement: { after: 'linkClickBehavior' },
       build(ctx) {
         const wikilinkCreateField = ctx.makeCheckboxRow(
-          'Create files from unresolved [[wikilinks]]',
-          'Obsidian-style: Cmd/Ctrl+Click an unresolved [[Note]] to create Note.md in this document’s folder and open it.',
+          l10n.t('Create files from unresolved [[wikilinks]]'),
+          l10n.t('Obsidian-style: Cmd/Ctrl+Click an unresolved [[Note]] to create Note.md in this document’s folder and open it.'),
           state.wikilinkCreateOnClick,
         );
         const themeScopeField = ctx.makeSelectRow<'vscode' | 'editorOnly'>(
-          'Theme toggle scope',
-          'Whether the editor theme button flips just MikeDown’s editor, or all of VS Code.',
+          l10n.t('Theme toggle scope'),
+          l10n.t('Whether the editor theme button flips just MikeDown’s editor, or all of VS Code.'),
           state.themeToggleScope,
           [
-            { value: 'editorOnly', label: 'Editor only (recommended)' },
-            { value: 'vscode', label: 'Whole VS Code window' },
+            { value: 'editorOnly', label: l10n.t('Editor only (recommended)') },
+            { value: 'vscode', label: l10n.t('Whole VS Code window') },
           ],
         );
         const headingRenameField = ctx.makeSelectRow<'ask' | 'always' | 'never'>(
-          'Fix links on heading rename',
-          'When you rename a heading, links pointing at its #anchor break. In-document links are always fixed; this controls cross-file links in other files.',
+          l10n.t('Fix links on heading rename'),
+          l10n.t('When you rename a heading, links pointing at its #anchor break. In-document links are always fixed; this controls cross-file links in other files.'),
           state.headingRenameUpdateLinks,
           [
-            { value: 'ask', label: 'Ask before fixing cross-file links' },
-            { value: 'always', label: 'Fix all links automatically' },
-            { value: 'never', label: 'Never fix links' },
+            { value: 'ask', label: l10n.t('Ask before fixing cross-file links') },
+            { value: 'always', label: l10n.t('Fix all links automatically') },
+            { value: 'never', label: l10n.t('Never fix links') },
           ],
         );
         return {
@@ -184,27 +185,27 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
         // intentionally don't write back here. The "Apply to open documents" button
         // below pushes these defaults onto every open panel on demand.
         const sidebarVisibilityField = ctx.makeSelectRow<'always' | 'never'>(
-          'Default sidebar visibility',
-          'Whether the sidebar starts pinned open or hidden when a document is first opened.',
+          l10n.t('Default sidebar visibility'),
+          l10n.t('Whether the sidebar starts pinned open or hidden when a document is first opened.'),
           state.sidebarVisibilityDefault,
           [
-            { value: 'never', label: 'Start hidden' },
-            { value: 'always', label: 'Pinned open' },
+            { value: 'never', label: l10n.t('Start hidden') },
+            { value: 'always', label: l10n.t('Pinned open') },
           ],
         );
         const sidebarPositionField = ctx.makeSelectRow<'left' | 'right'>(
-          'Default sidebar side',
-          'Which side of the editor the sidebar appears on when a document is first opened.',
+          l10n.t('Default sidebar side'),
+          l10n.t('Which side of the editor the sidebar appears on when a document is first opened.'),
           state.sidebarPositionDefault,
           [
-            { value: 'right', label: 'Right' },
-            { value: 'left', label: 'Left' },
+            { value: 'right', label: l10n.t({ message: 'Right', comment: ['Default sidebar side: the right side of the editor'] }) },
+            { value: 'left', label: l10n.t({ message: 'Left', comment: ['Default sidebar side: the left side of the editor'] }) },
           ],
         );
 
         const sidebarWidthRow = ctx.makeRow(
-          'Default sidebar width',
-          'Width in pixels (160–360) for newly-opened sidebars. Drag the resize handle in an open sidebar to adjust just that instance.',
+          l10n.t('Default sidebar width'),
+          l10n.t('Width in pixels (160–360) for newly-opened sidebars. Drag the resize handle in an open sidebar to adjust just that instance.'),
           'inline',
         );
         const sidebarWidthInput = document.createElement('input');
@@ -229,17 +230,17 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
         const sidebarApplyRow = document.createElement('div');
         sidebarApplyRow.className = 'settings-row settings-row--inline';
         const sidebarApplyNote = document.createElement('span');
-        sidebarApplyNote.textContent = 'Applies to documents opened after saving. Open documents keep their current sidebar state.';
+        sidebarApplyNote.textContent = l10n.t('Applies to documents opened after saving. Open documents keep their current sidebar state.');
         sidebarApplyNote.className = 'settings-row-text settings-desc';
         const sidebarApplyBtn = document.createElement('button');
         sidebarApplyBtn.type = 'button';
-        sidebarApplyBtn.textContent = 'Apply to open documents';
+        sidebarApplyBtn.textContent = l10n.t('Apply to open documents');
         sidebarApplyBtn.className = 'settings-btn';
-        sidebarApplyBtn.title = 'Reset every open sidebar to the saved defaults above.';
+        sidebarApplyBtn.title = l10n.t('Reset every open sidebar to the saved defaults above.');
         sidebarApplyBtn.addEventListener('click', () => {
           host.sidebarPrefs?.applyDefaults();
-          sidebarApplyBtn.textContent = 'Applied ✓';
-          setTimeout(() => { sidebarApplyBtn.textContent = 'Apply to open documents'; }, 1400);
+          sidebarApplyBtn.textContent = l10n.t('Applied ✓');
+          setTimeout(() => { sidebarApplyBtn.textContent = l10n.t('Apply to open documents'); }, 1400);
         });
         sidebarApplyRow.append(sidebarApplyNote, sidebarApplyBtn);
 
@@ -274,23 +275,23 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
     // ── Images tab: paste folder policy + resize ───────────────────────────
     {
       tab: 'images',
-      tabLabel: 'Images',
+      tabLabel: l10n.t('Images'),
       afterTab: 'spelling',
       build(ctx) {
         const ipState: ImagePasteSettings = { ...state.imagePaste };
-        const ipSectionRow = ctx.makeRow('Image Paste', 'Save pasted or drag-dropped images automatically and insert a markdown link at the caret.');
+        const ipSectionRow = ctx.makeRow(l10n.t('Image Paste'), l10n.t('Save pasted or drag-dropped images automatically and insert a markdown link at the caret.'));
 
         const ipGrid = ctx.makeGroup();
 
         // enabled
-        const enabledField = ctx.makeCheckboxRow('Enable image paste & drop', '', ipState.enabled);
+        const enabledField = ctx.makeCheckboxRow(l10n.t('Enable image paste & drop'), '', ipState.enabled);
         const enabledInput = enabledField.input;
         enabledInput.id = 'mikedown-ip-enabled';
         enabledInput.addEventListener('change', () => { ipState.enabled = enabledInput.checked; });
         ipGrid.appendChild(enabledField.row);
 
         // folder (text)
-        const folderField = ctx.makeFieldLabel('Folder', 'Where to save images, e.g. "images" or "assets/${docName}" for a folder per document.', 'stacked');
+        const folderField = ctx.makeFieldLabel(l10n.t('Folder'), l10n.t('Where to save images, e.g. "images" or "assets/${docName}" for a folder per document.'), 'stacked');
         const folderInput = document.createElement('input');
         folderInput.type = 'text';
         folderInput.value = ipState.folder;
@@ -300,10 +301,10 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
         ipGrid.appendChild(folderField);
 
         // folderRelativeTo (select)
-        const relField = ctx.makeFieldLabel('Resolve folder against', 'Document directory or workspace root.');
+        const relField = ctx.makeFieldLabel(l10n.t('Resolve folder against'), l10n.t('Document directory or workspace root.'));
         const relSelect = document.createElement('select');
         relSelect.className = 'settings-input';
-        for (const [v, t] of [['document', 'Document folder'], ['workspace', 'Workspace root']] as const) {
+        for (const [v, t] of [['document', l10n.t('Document folder')], ['workspace', l10n.t('Workspace root')]] as const) {
           const o = document.createElement('option');
           o.value = v; o.textContent = t;
           if (ipState.folderRelativeTo === v) {o.selected = true;}
@@ -316,7 +317,7 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
         ipGrid.appendChild(relField);
 
         // filenamePattern (text)
-        const patField = ctx.makeFieldLabel('Filename pattern', 'Tokens: ${docName} ${date} ${time} ${timestamp} ${hash} ${index}', 'stacked');
+        const patField = ctx.makeFieldLabel(l10n.t('Filename pattern'), l10n.t('Tokens: ${docName} ${date} ${time} ${timestamp} ${hash} ${index}'), 'stacked');
         const patInput = document.createElement('input');
         patInput.type = 'text';
         patInput.value = ipState.filenamePattern;
@@ -326,10 +327,10 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
         ipGrid.appendChild(patField);
 
         // pathStyle (select)
-        const psField = ctx.makeFieldLabel('Path style', 'Form of the path written into the markdown.');
+        const psField = ctx.makeFieldLabel(l10n.t('Path style'), l10n.t('Form of the path written into the markdown.'));
         const psSelect = document.createElement('select');
         psSelect.className = 'settings-input';
-        for (const [v, t] of [['relative', 'Relative to document'], ['workspace-absolute', 'Workspace-absolute (/...)']] as const) {
+        for (const [v, t] of [['relative', l10n.t('Relative to document')], ['workspace-absolute', l10n.t('Workspace-absolute (/...)')]] as const) {
           const o = document.createElement('option');
           o.value = v; o.textContent = t;
           if (ipState.pathStyle === v) {o.selected = true;}
@@ -342,10 +343,10 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
         ipGrid.appendChild(psField);
 
         // altText (select)
-        const altField = ctx.makeFieldLabel('Alt text', 'How alt text is populated on insert.');
+        const altField = ctx.makeFieldLabel(l10n.t('Alt text'), l10n.t('How alt text is populated on insert.'));
         const altSelect = document.createElement('select');
         altSelect.className = 'settings-input';
-        for (const [v, t] of [['empty', 'Empty'], ['filename', 'Filename'], ['prompt', 'Prompt on each paste']] as const) {
+        for (const [v, t] of [['empty', l10n.t({ message: 'Empty', comment: ['Alt text option: insert images with empty alt text'] })], ['filename', l10n.t({ message: 'Filename', comment: ['Alt text option: use the image file name as alt text'] })], ['prompt', l10n.t('Prompt on each paste')]] as const) {
           const o = document.createElement('option');
           o.value = v; o.textContent = t;
           if (ipState.altText === v) {o.selected = true;}
@@ -358,7 +359,7 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
         ipGrid.appendChild(altField);
 
         // maxSizeMB (number)
-        const sizeField = ctx.makeFieldLabel('Max size (MB)', 'Reject pastes larger than this.');
+        const sizeField = ctx.makeFieldLabel(l10n.t('Max size (MB)'), l10n.t('Reject pastes larger than this.'));
         const sizeInput = document.createElement('input');
         sizeInput.type = 'number';
         sizeInput.min = '1';
@@ -374,8 +375,8 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
 
         // cleanupUnreferenced
         const cleanupField = ctx.makeCheckboxRow(
-          'Delete unreferenced images on save',
-          'Only inside the configured images folder.',
+          l10n.t('Delete unreferenced images on save'),
+          l10n.t('Only inside the configured images folder.'),
           ipState.cleanupUnreferenced,
         );
         const cleanupInput = cleanupField.input;
@@ -387,8 +388,8 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
 
         // ── Image Resize
         const irState: ImageResizeSettings = { ...state.imageResize };
-        const irSectionRow = ctx.makeRow('Image Resize', 'Right-click an image and use the popover to downscale it. Useful for trimming high-DPI screenshots.');
-        const irOverwriteField = ctx.makeCheckboxRow('Overwrite original file when resizing', '', irState.overwrite);
+        const irSectionRow = ctx.makeRow(l10n.t('Image Resize'), l10n.t('Right-click an image and use the popover to downscale it. Useful for trimming high-DPI screenshots.'));
+        const irOverwriteField = ctx.makeCheckboxRow(l10n.t('Overwrite original file when resizing'), '', irState.overwrite);
         const irOverwriteInput = irOverwriteField.input;
         irOverwriteInput.id = 'mikedown-img-resize-overwrite';
         irOverwriteInput.addEventListener('change', () => { irState.overwrite = irOverwriteInput.checked; });
@@ -407,7 +408,7 @@ export function buildVsCodeSettingsSections(deps: VsCodeSectionDeps): MikeDownSe
     // ── About tab ──────────────────────────────────────────────────────────
     {
       tab: 'about',
-      tabLabel: 'About',
+      tabLabel: l10n.t('About'),
       afterTab: 'hotkeys',
       panelClassName: 'settings-panel--about',
       build(ctx) {
@@ -430,16 +431,16 @@ function buildAboutRows(deps: VsCodeSectionDeps, closeModal: () => void): HTMLEl
   name.textContent = 'MikeDown';
   name.className = 'settings-about-name';
   const tagline = document.createElement('div');
-  tagline.textContent = 'A WYSIWYG markdown editor for VS Code.';
+  tagline.textContent = l10n.t('A WYSIWYG markdown editor for VS Code.');
   tagline.className = 'settings-desc';
   titleRow.append(name, tagline);
 
   const meta = document.createElement('div');
   meta.className = 'settings-about-meta';
   const versionLine = document.createElement('div');
-  versionLine.textContent = state.extensionVersion ? `Version ${state.extensionVersion}` : 'Version —';
+  versionLine.textContent = state.extensionVersion ? l10n.t('Version {0}', state.extensionVersion) : l10n.t('Version —');
   const licenseLine = document.createElement('div');
-  licenseLine.textContent = 'License: MIT';
+  licenseLine.textContent = l10n.t('License: MIT');
   meta.append(versionLine, licenseLine);
 
   const linksRow = document.createElement('div');
@@ -457,9 +458,9 @@ function buildAboutRows(deps: VsCodeSectionDeps, closeModal: () => void): HTMLEl
   }
 
   linksRow.append(
-    makeLink('GitHub repository →', 'https://github.com/mikejoseph23/mikedown'),
-    makeLink('Changelog →', 'https://github.com/mikejoseph23/mikedown/blob/main/CHANGELOG.md'),
-    makeLink('Report an issue →', 'https://github.com/mikejoseph23/mikedown/issues'),
+    makeLink(l10n.t('GitHub repository →'), 'https://github.com/mikejoseph23/mikedown'),
+    makeLink(l10n.t('Changelog →'), 'https://github.com/mikejoseph23/mikedown/blob/main/CHANGELOG.md'),
+    makeLink(l10n.t('Report an issue →'), 'https://github.com/mikejoseph23/mikedown/issues'),
   );
 
   const rows: HTMLElement[] = [titleRow, meta, linksRow];

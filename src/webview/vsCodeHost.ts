@@ -44,6 +44,7 @@ import type {
   MikeDownDocsHost,
 } from '../../packages/core/src/ai/types';
 import { makeAiError, toAiError } from '../../packages/core/src/ai/errors';
+import * as l10n from '../../packages/core/src/shared/l10n';
 import { toWireCompletionRequest } from '../../packages/core/src/ai/wire';
 import { resolveSrcForEditor, type ImagePathPrefix } from '../../packages/core/src/shared/imageDisplayPath';
 
@@ -539,7 +540,7 @@ export class VsCodeHost implements MikeDownHost {
         if (message.success) {
           waiter.resolve({ src: message.webviewUri, overwritten: !!message.overwritten });
         } else {
-          waiter.reject(new Error(message.error || 'unknown error'));
+          waiter.reject(new Error(message.error || l10n.t('unknown error')));
         }
         return true;
       }

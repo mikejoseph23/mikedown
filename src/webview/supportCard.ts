@@ -15,6 +15,8 @@
  * editor theme override.
  */
 
+import * as l10n from '../../packages/core/src/shared/l10n';
+
 export type SupportCardAction = 'review' | 'share' | 'feedback' | 'later' | 'never' | 'close';
 
 /** Avatar slot. `initial` today; `image` lets a small photo drop in without layout changes. */
@@ -101,7 +103,7 @@ export function showSupportCard(opts: ShowSupportCardOptions): void {
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'support-card-close';
-  const closeLabel = copy.closeLabel || 'Close';
+  const closeLabel = copy.closeLabel || l10n.t('Close');
   closeBtn.setAttribute('aria-label', closeLabel);
   closeBtn.title = closeLabel;
   closeBtn.setAttribute('data-action', 'close');

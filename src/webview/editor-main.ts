@@ -234,6 +234,7 @@ import { createMikeDownEditor, setMikeDownStrings } from '../../packages/core/sr
 // One bundle under a strict CSP: the AI UI goes in it and is there synchronously.
 import '../../packages/core/src/ai-ui-eager';
 import type { MikeDownSettings } from '../../packages/core/src/types';
+import * as l10n from '../../packages/core/src/shared/l10n';
 import { VsCodeHost, type VsCodeApi } from './vsCodeHost';
 import { showSupportCard, isSupportCardOpen, showSupportCopied, type SupportCardCopy } from './supportCard';
 import {
@@ -280,7 +281,8 @@ const handle = createMikeDownEditor(editorRoot, {
   // The extension stamps the dictionaries URL on <body> (the CSP allows no
   // inline script to pass it any other way).
   spellcheckDictionaryUrl: document.body.dataset.dictionaryBase ?? '',
-  settingsFooterNote: 'Changes apply instantly. Use VS Code settings for persistence.',
+  // Top-level script, but after setMikeDownStrings above, so lookup sees the bundle.
+  settingsFooterNote: l10n.lookup(l10n.mark('Changes apply instantly. Use VS Code settings for persistence.')),
   extraSettingsSections: buildVsCodeSettingsSections({
     state,
     host,
