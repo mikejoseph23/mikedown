@@ -118,8 +118,8 @@ const THINKING_DEFAULT = 'default';
 
 /** The menu's Thinking row: the popover dial's pill, with Default first. */
 function thinkingRowEntry(row: AiToolbarThinkingRow): ToolbarDropdownEntry {
-  // The dial's labels: Medium shortened to Med.
-  const short = (label: string): string => (label === 'Medium' ? l10n.t('Med') : label);
+  // The dial's labels: Medium shortened to Med (not LM Studio's "On", which is also the medium level).
+  const short = (c: AiThinkingChoice): string => (c.level === 'medium' && c.label === l10n.t('Medium') ? l10n.t('Med') : c.label);
   return {
     type: 'segmented',
     id: 'ai-thinking',
@@ -127,7 +127,7 @@ function thinkingRowEntry(row: AiToolbarThinkingRow): ToolbarDropdownEntry {
     title: l10n.t('Thinking level for the next AI requests'),
     options: [
       { value: THINKING_DEFAULT, label: l10n.t('Default'), title: l10n.t('Thinking: the model\'s default'), spoken: l10n.t('Default') },
-      ...row.choices.map((c) => ({ value: c.level, label: short(c.label), title: l10n.t('Thinking: {0}', c.label), spoken: c.label })),
+      ...row.choices.map((c) => ({ value: c.level, label: short(c), title: l10n.t('Thinking: {0}', c.label), spoken: c.label })),
     ],
     value: () => row.value() ?? THINKING_DEFAULT,
     onChange: (v) => row.onChange(v === THINKING_DEFAULT ? null : v as AiThinkingLevel),

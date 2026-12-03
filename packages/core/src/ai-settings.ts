@@ -158,7 +158,7 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
       consentsBody.replaceChildren();
       if (problem) {consentsBody.append(note('error', problem));}
       if (records.length === 0) {
-        if (!problem) {consentsBody.append(el('div', 'ai-consents-empty', AI_NO_CONSENTS_TEXT));}
+        if (!problem) {consentsBody.append(el('div', 'ai-consents-empty', l10n.lookup(AI_NO_CONSENTS_TEXT)));}
         return;
       }
       const list = el('ul', 'ai-consents-list');
@@ -317,9 +317,9 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
     row.classList.toggle('is-planned', planned);
     const text = el('div', 'settings-row-text');
     const labelId = nextId('ai-feature');
-    const lbl = el('span', 'settings-label', def.label);
+    const lbl = el('span', 'settings-label', l10n.lookup(def.label));
     lbl.id = labelId;
-    text.append(lbl, el('span', 'settings-desc', def.description));
+    text.append(lbl, el('span', 'settings-desc', l10n.lookup(def.description)));
     const controls = el('div', 'ai-feature-controls');
     let options: HTMLElement | null = null;
     if (planned) {
@@ -327,7 +327,7 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
       row.setAttribute('aria-disabled', 'true');
     } else {
       if (tier === 2) {taskRows.push(buildTaskRow(def));}
-      const toggle = switchInput(resolved.enabled, def.label, `feature:${def.id}:enabled`);
+      const toggle = switchInput(resolved.enabled, l10n.lookup(def.label), `feature:${def.id}:enabled`);
       toggle.setAttribute('aria-labelledby', labelId);
       toggle.removeAttribute('aria-label');
       toggle.addEventListener('change', () => {
@@ -349,17 +349,17 @@ export function buildAiSettingsSection(ctx: MikeDownSettingsSectionContext, opts
     const defaultTask = getAiTask(def.defaultTask);
     const row = el('div', 'settings-row settings-row--inline ai-feature-task');
     const labelId = nextId('ai-feature-task');
-    const lbl = el('span', 'settings-label', def.label);
+    const lbl = el('span', 'settings-label', l10n.lookup(def.label));
     lbl.id = labelId;
     const select = el('select', 'settings-input settings-input--small');
     select.dataset.fk = `feature:${def.id}:task`;
-    select.setAttribute('aria-label', l10n.t('Task route for {0}', def.label));
-    const dflt = el('option', '', l10n.t('Default task ({0})', defaultTask?.label ?? def.defaultTask));
+    select.setAttribute('aria-label', l10n.t('Task route for {0}', l10n.lookup(def.label)));
+    const dflt = el('option', '', l10n.t('Default task ({0})', defaultTask ? l10n.lookup(defaultTask.label) : def.defaultTask));
     dflt.value = '';
     select.append(dflt);
     for (const task of AI_TASKS) {
       if (task.hostMethod) {continue;}
-      const o = el('option', '', task.label);
+      const o = el('option', '', l10n.lookup(task.label));
       o.value = task.id;
       select.append(o);
     }

@@ -147,7 +147,7 @@ export function createRoutingSection(ctx: MikeDownSettingsSectionContext, deps: 
         taskRows.push(row);
       };
       for (const task of AI_TASKS) {
-        taskRow(task.id, task.label, task.description, taskRequirements(task.id), task.hostMethod === 'transcribe');
+        taskRow(task.id, l10n.lookup(task.label), l10n.lookup(task.description), taskRequirements(task.id), task.hostMethod === 'transcribe');
       }
       for (const taskId of unknownRoutedTasks(draft)) {
         taskRow(taskId, taskId, l10n.t('Saved by a newer version of MikeDown. Kept as is.'), { requires: {} }, false);

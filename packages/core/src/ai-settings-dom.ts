@@ -70,7 +70,7 @@ export function experimentalDisclaimerText(): string {
   return l10n.t(
     'AI features are experimental and may change or be removed. AI output can be wrong, so review it before you keep it. ' +
     'With a cloud engine, {0} {1}',
-    lowerFirst(AI_CLOUD_PRIVACY.leaves), AI_CLOUD_PRIVACY.local,
+    lowerFirst(l10n.lookup(AI_CLOUD_PRIVACY.leaves)), l10n.lookup(AI_CLOUD_PRIVACY.local),
   );
 }
 
@@ -129,7 +129,7 @@ export function hostLink(label: string, url: string, openLink?: (href: string) =
 
 /** A policy link that opens through the host when it can. */
 export function policyLink(policy: AiProviderPolicy, openLink?: (href: string) => void): HTMLAnchorElement {
-  return hostLink(policy.label, policy.url, openLink, 'ai-privacy-link');
+  return hostLink(l10n.lookup(policy.label), policy.url, openLink, 'ai-privacy-link');
 }
 
 /**
@@ -154,14 +154,14 @@ export function privacyCard(
     ? [AI_HOST_PRIVACY.leaves, AI_HOST_PRIVACY.terms, AI_HOST_PRIVACY.permission, AI_HOST_PRIVACY.local]
     : [AI_CLOUD_PRIVACY.leaves, AI_CLOUD_PRIVACY.terms, AI_CLOUD_PRIVACY.local, AI_CLOUD_PRIVACY.keys];
   for (const text of texts) {
-    lines.append(el('li', '', text));
+    lines.append(el('li', '', l10n.lookup(text)));
   }
   body.append(lines);
   for (const policy of policies) {
     const line = el('p', 'ai-privacy-policy');
     line.append(policyLink(policy, opts.openLink));
     // The host lines already say what the Copilot note says.
-    if (policy.note && !opts.hostEngine) {line.append(el('span', 'ai-privacy-policy-note', ` ${policy.note}`));}
+    if (policy.note && !opts.hostEngine) {line.append(el('span', 'ai-privacy-policy-note', ` ${l10n.lookup(policy.note)}`));}
     body.append(line);
   }
   if (opts.extra) {body.append(el('p', 'ai-privacy-extra', opts.extra));}
@@ -242,7 +242,7 @@ export function privacyLine(onLearnMore: () => void): HTMLParagraphElement {
   glyph.innerHTML = ICONS.cloud;
   const more = button('ai-link-btn', l10n.t('Learn more'), { fk: 'ai-privacy:learn-more' });
   more.addEventListener('click', () => onLearnMore());
-  line.append(glyph, el('span', '', `${l10n.t('A cloud engine sends text to the provider. {0}', AI_CLOUD_PRIVACY.local)} `), more);
+  line.append(glyph, el('span', '', `${l10n.t('A cloud engine sends text to the provider. {0}', l10n.lookup(AI_CLOUD_PRIVACY.local))} `), more);
   return line;
 }
 

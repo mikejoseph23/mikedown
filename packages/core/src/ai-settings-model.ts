@@ -775,7 +775,7 @@ export function enginePreset(engine: AiEngineConfig, localNetworks: readonly str
       name: p.name,
       family: p.family,
       needsKey: p.needsKey,
-      keyHint: p.keyHint,
+      keyHint: l10n.lookup(p.keyHint),
       ...(p.keyUrl ? { keyUrl: p.keyUrl } : {}),
       ...(p.pricingUrl ? { pricingUrl: p.pricingUrl } : {}),
       popular: p.popular ?? [],

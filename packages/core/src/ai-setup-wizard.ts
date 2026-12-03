@@ -90,7 +90,7 @@ export function subscriptionNote(
     });
     box.append(line);
   }
-  if (policy?.note) {box.append(el('p', 'ai-wizard-subscription-links', policy.note));}
+  if (policy?.note) {box.append(el('p', 'ai-wizard-subscription-links', l10n.lookup(policy.note)));}
   return box;
 }
 
@@ -445,7 +445,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
         name: l10n.t('Use GitHub Copilot, no key needed'),
         caption: connecting === copilot.id
           ? l10n.t('Fetching Copilot’s models…')
-          : l10n.t('Through your Copilot plan in VS Code. {0}', AI_HOST_PRIVACY.permission),
+          : l10n.t('Through your Copilot plan in VS Code. {0}', l10n.lookup(AI_HOST_PRIVACY.permission)),
         lead: rec.path === 'vscodeLm',
         ...(connecting === copilot.id ? { state: 'busy' as const } : {}),
         onClick: () => { void connect(copilot); },
@@ -512,7 +512,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
       const card = button('ai-card', '', { fk: `wiz:card:${preset.id}` });
       card.innerHTML = kindGlyphHtml(preset.kind);
       const text = el('span', 'ai-card-text');
-      text.append(el('span', 'ai-card-name', preset.name), el('span', 'ai-card-caption', preset.caption));
+      text.append(el('span', 'ai-card-name', preset.name), el('span', 'ai-card-caption', l10n.lookup(preset.caption)));
       card.append(text);
       const on = step === 'cloud' && pickedPreset === preset.id;
       card.setAttribute('aria-pressed', String(on));
@@ -643,7 +643,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
     const card = button('ai-card', '', { fk: `wiz:card:${preset.id}` });
     card.innerHTML = kindGlyphHtml(preset.kind);
     const text = el('span', 'ai-card-text');
-    text.append(el('span', 'ai-card-name', preset.name), el('span', 'ai-card-caption', preset.caption));
+    text.append(el('span', 'ai-card-name', preset.name), el('span', 'ai-card-caption', l10n.lookup(preset.caption)));
     const state = !found ? null : found.alreadyAdded && found.engineId && session.getEngine(found.engineId) ? 'added' : found.running ? 'running' : 'stopped';
     if (state) {
       card.dataset.state = state;
@@ -674,7 +674,7 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
   }
 
   function buildCopilot(): HTMLElement[] {
-    const out = [heading('GitHub Copilot', l10n.t('Copilot’s models through your Copilot plan in VS Code. No key needed. {0}', AI_HOST_PRIVACY.permission))];
+    const out = [heading('GitHub Copilot', l10n.t('Copilot’s models through your Copilot plan in VS Code. No key needed. {0}', l10n.lookup(AI_HOST_PRIVACY.permission)))];
     const holder = formHolder();
     if (holder) {out.push(holder);}
     out.push(continueFooter());
@@ -744,8 +744,8 @@ export function createSetupWizard(deps: SetupWizardDeps): SetupWizard {
   }
 
   function privacyText(engine: AiEngineConfig, local: boolean): string {
-    if (local) {return AI_CLOUD_PRIVACY.local;}
-    if (presetForEngine(engine)?.family === 'host') {return `${AI_HOST_PRIVACY.leaves} ${aiConsentStepNote(!!ai.requestCloudConsent)}`;}
+    if (local) {return l10n.lookup(AI_CLOUD_PRIVACY.local);}
+    if (presetForEngine(engine)?.family === 'host') {return `${l10n.lookup(AI_HOST_PRIVACY.leaves)} ${aiConsentStepNote(!!ai.requestCloudConsent)}`;}
     const where = aiConsentHost(engine) || hostOfUrl(engine.baseUrl);
     const sent = where
       ? l10n.t('Text you ask about is sent over the internet to {0}.', where)

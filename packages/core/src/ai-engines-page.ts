@@ -767,12 +767,12 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
       const heading = el('div', 'ai-cards-heading');
       heading.id = headingId;
       heading.innerHTML = family.family === 'local' ? ICONS.local : ICONS.cloud;
-      heading.append(el('span', '', family.label));
+      heading.append(el('span', '', l10n.lookup(family.label)));
       section.setAttribute('aria-labelledby', headingId);
       const grid = el('div', 'ai-cards-grid');
       grid.setAttribute('role', 'group');
       grid.setAttribute('aria-labelledby', headingId);
-      section.append(heading, el('div', 'ai-cards-explainer', family.explainer));
+      section.append(heading, el('div', 'ai-cards-explainer', l10n.lookup(family.explainer)));
       if (family.family === 'local') {
         section.append(grid);
         fillLocalGrid(grid, presets);
@@ -837,9 +837,9 @@ export function mountAiEnginesPage(container: HTMLElement, ctx: MikeDownSettings
     const card = button('ai-card', '', { fk: `card:${preset.id}`, ariaLabel: l10n.t('Add {0}', preset.name) });
     card.innerHTML = kindGlyphHtml(preset.kind);
     const text = el('span', 'ai-card-text');
-    text.append(el('span', 'ai-card-name', preset.name), el('span', 'ai-card-caption', preset.caption));
+    text.append(el('span', 'ai-card-name', preset.name), el('span', 'ai-card-caption', l10n.lookup(preset.caption)));
     card.append(text);
-    card.title = preset.caption;
+    card.title = l10n.lookup(preset.caption);
     // A local card is added when its server's engine exists; a cloud card when an engine for that provider does.
     const cloudEngine = preset.family === 'cloud' ? session.draft.engines.find((e) => presetForEngine(e)?.id === preset.id) : undefined;
     const added = cloudEngine ? cloudEngine.id : found?.alreadyAdded && found.engineId && getEngine(found.engineId) ? found.engineId : null;
