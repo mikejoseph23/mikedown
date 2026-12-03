@@ -11,6 +11,7 @@ import {
   isPointerNearBox,
   type Box,
 } from './table-geometry';
+import * as l10n from './shared/l10n';
 
 // =============================================
 // DRAG HANDLE STATE
@@ -277,10 +278,10 @@ function createDragHandle(type: 'row' | 'col', index: number): HTMLElement {
   handle.setAttribute(
     'aria-label',
     type === 'row'
-      ? `Drag to reorder row ${index} (or use Move Row Up and Down in the right-click menu)`
-      : `Drag to reorder column ${index + 1} (or use Move Column Left and Right in the right-click menu)`
+      ? l10n.t('Drag to reorder row {0} (or use Move Row Up and Down in the right-click menu)', index)
+      : l10n.t('Drag to reorder column {0} (or use Move Column Left and Right in the right-click menu)', index + 1)
   );
-  handle.title = type === 'row' ? `Drag to reorder row ${index}` : `Drag to reorder column ${index + 1}`;
+  handle.title = type === 'row' ? l10n.t('Drag to reorder row {0}', index) : l10n.t('Drag to reorder column {0}', index + 1);
   return handle;
 }
 
@@ -383,7 +384,7 @@ function createAddStrip(kind: 'col' | 'row', editor: Editor): HTMLElement {
   const el = document.createElement('div');
   el.className = `td-add td-add-${kind}`;
   el.setAttribute('role', 'button');
-  const label = kind === 'col' ? 'Add column at the end' : 'Add row at the end';
+  const label = kind === 'col' ? l10n.t('Add column at the end') : l10n.t('Add row at the end');
   el.setAttribute('aria-label', label);
   el.title = label;
   el.innerHTML = PLUS_ICON;

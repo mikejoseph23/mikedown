@@ -25,6 +25,7 @@ import type { EditorView, NodeView } from '@tiptap/pm/view';
 // "costs $5 and $10" round-trips byte-for-byte.
 
 import { matchInlineMath, serializeMathBlock } from './mathSyntax';
+import * as l10n from './shared/l10n';
 
 // ── Rendering ─────────────────────────────────────────────────────────────
 
@@ -65,7 +66,7 @@ function renderInto(el: HTMLElement, latex: string, displayMode: boolean): void 
   el.classList.remove('has-error', 'is-empty', 'is-raw');
   if (!latex.trim()) {
     el.classList.add('is-empty');
-    el.textContent = displayMode ? 'Empty formula, click to edit' : '$ $';
+    el.textContent = displayMode ? l10n.t('Empty formula, click to edit') : '$ $';
     return;
   }
   if (!renderEnabled) {
@@ -152,7 +153,7 @@ class MathNodeView implements NodeView {
       ta.value = latex;
       ta.rows = Math.max(2, latex.split('\n').length);
       ta.spellcheck = false;
-      ta.placeholder = 'LaTeX, e.g. \\int_0^1 x^2\\,dx';
+      ta.placeholder = l10n.t('LaTeX, e.g. \\int_0^1 x^2\\,dx');
       this.preview = document.createElement('div');
       this.preview.className = 'mikedown-math-preview';
       renderInto(this.preview, latex, true);

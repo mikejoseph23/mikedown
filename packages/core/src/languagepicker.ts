@@ -9,6 +9,7 @@
 
 import { Editor } from '@tiptap/core';
 import { getPortal } from './portal';
+import * as l10n from './shared/l10n';
 
 const CURATED: string[] = [
   'json', 'javascript', 'typescript', 'python', 'bash',
@@ -95,11 +96,11 @@ export function showLanguagePicker(editor: Editor, opts: ShowOptions): void {
   const input = document.createElement('input');
   input.type = 'text';
   input.className = 'lp-input';
-  input.placeholder = 'Search or type any language…';
+  input.placeholder = l10n.t('Search or type any language…');
   input.spellcheck = false;
   input.autocapitalize = 'off';
   input.autocomplete = 'off';
-  input.setAttribute('aria-label', 'Code block language');
+  input.setAttribute('aria-label', l10n.t('Code block language'));
   popoverEl.appendChild(input);
 
   const list = document.createElement('div');
@@ -165,8 +166,9 @@ export function showLanguagePicker(editor: Editor, opts: ShowOptions): void {
     const q = filter.trim().toLowerCase();
 
     // "Clear language" first
-    const clearItem = buildItem('Clear language', '', { isClear: true });
-    if (!q || 'clear language'.includes(q) || 'plaintext'.includes(q)) {
+    const clearLabel = l10n.t('Clear language');
+    const clearItem = buildItem(clearLabel, '', { isClear: true });
+    if (!q || 'clear language'.includes(q) || 'plaintext'.includes(q) || clearLabel.toLowerCase().includes(q)) {
       list.appendChild(clearItem);
       rendered.push(clearItem);
     }
@@ -184,7 +186,7 @@ export function showLanguagePicker(editor: Editor, opts: ShowOptions): void {
       // If the typed string isn't an exact match for any known language,
       // offer it as a custom value at the top.
       if (q && !allKnown.some(l => l.toLowerCase() === q)) {
-        matches.unshift({ label: filter.trim(), value: filter.trim(), hint: 'Use as custom' });
+        matches.unshift({ label: filter.trim(), value: filter.trim(), hint: l10n.t('Use as custom') });
       }
     } else {
       // No filter: show curated set first, then "More languages…" section
@@ -200,7 +202,7 @@ export function showLanguagePicker(editor: Editor, opts: ShowOptions): void {
     if (!q && others.length > 0) {
       const header = document.createElement('div');
       header.className = 'lp-section-header';
-      header.textContent = 'All languages';
+      header.textContent = l10n.t('All languages');
       list.appendChild(header);
       for (const lang of others) {
         const el = buildItem(lang, lang);
@@ -212,7 +214,7 @@ export function showLanguagePicker(editor: Editor, opts: ShowOptions): void {
     if (rendered.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'lp-empty';
-      empty.textContent = 'No matches';
+      empty.textContent = l10n.t('No matches');
       list.appendChild(empty);
     } else {
       setFocused(0);

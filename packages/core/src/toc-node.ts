@@ -19,6 +19,7 @@ import {
   type TocHeading,
   type TocStyle,
 } from './toc';
+import * as l10n from './shared/l10n';
 
 // Table of contents block: `<!-- toc -->` … `<!-- tocstop -->` around a nested
 // list of heading links (see toc.ts for the format).
@@ -281,11 +282,11 @@ export const TableOfContents = Node.create<TableOfContentsOptions>({
       ? ['pre', { class: 'mikedown-toc-raw' }, node.attrs.body as string]
       : entries.length
         ? listSpec(entries)
-        : ['p', { class: 'mikedown-toc-empty' }, 'Add headings to fill the table of contents.'];
+        : ['p', { class: 'mikedown-toc-empty' }, l10n.t('Add headings to fill the table of contents.')];
     return [
       'nav',
-      { [TOC_ATTR]: '', class: 'mikedown-toc', 'aria-label': 'Table of contents' },
-      ['div', { class: 'mikedown-toc-title' }, 'Contents'],
+      { [TOC_ATTR]: '', class: 'mikedown-toc', 'aria-label': l10n.t('Table of contents') },
+      ['div', { class: 'mikedown-toc-title' }, l10n.t({ message: 'Contents', comment: ['Title shown above a table of contents'] })],
       content,
     ];
   },

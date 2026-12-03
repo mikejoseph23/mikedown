@@ -15,6 +15,7 @@
 import { TaskItem } from '@tiptap/extension-task-item';
 import { NodeSelection } from '@tiptap/pm/state';
 import type { Node as PmNode } from '@tiptap/pm/model';
+import * as l10n from './shared/l10n';
 
 /**
  * Accessible name for a task item's checkbox: the item's own text (its first
@@ -22,7 +23,7 @@ import type { Node as PmNode } from '@tiptap/pm/model';
  */
 export function taskCheckboxLabel(node: PmNode): string {
   const text = (node.firstChild?.textContent ?? '').replace(/\s+/g, ' ').trim();
-  return text || 'Task';
+  return text || l10n.t('Task');
 }
 
 export const DraggableTaskItem = TaskItem.extend({
@@ -38,8 +39,8 @@ export const DraggableTaskItem = TaskItem.extend({
       handle.className = 'mikedown-taskitem-handle';
       handle.contentEditable = 'false';
       handle.draggable = true;
-      handle.setAttribute('aria-label', 'Drag to reorder');
-      handle.setAttribute('title', 'Drag to reorder');
+      handle.setAttribute('aria-label', l10n.t('Drag to reorder'));
+      handle.setAttribute('title', l10n.t('Drag to reorder'));
       handle.textContent = '⋮⋮';
 
       const label = document.createElement('label');

@@ -2,6 +2,7 @@ import { Node, InputRule } from '@tiptap/core';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { Plugin, TextSelection } from '@tiptap/pm/state';
 import footnotePlugin from 'markdown-it-footnote';
+import * as l10n from './shared/l10n';
 
 // Footnotes: `[^label]` references and `[^label]: text` definitions.
 //
@@ -102,7 +103,7 @@ export const FootnoteRef = Node.create({
 
   renderHTML({ node }) {
     const label = node.attrs.label as string;
-    return ['sup', { [REF_ATTR]: label, class: 'mikedown-footnote-ref', title: `Footnote ${label} (Cmd/Ctrl+click to jump)` }, `[${label}]`];
+    return ['sup', { [REF_ATTR]: label, class: 'mikedown-footnote-ref', title: l10n.t('Footnote {0} (Cmd/Ctrl+click to jump)', label) }, `[${label}]`];
   },
 
   addInputRules() {

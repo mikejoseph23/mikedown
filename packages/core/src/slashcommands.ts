@@ -34,6 +34,7 @@ import {
   type SlashCommandGroup
 } from './slashcommands-registry';
 import { getPortal } from './portal';
+import * as l10n from './shared/l10n';
 
 // ── Public config ─────────────────────────────────────────────────────────────
 
@@ -155,11 +156,12 @@ const OPTION_ID_PREFIX = 'mikedown-slash-opt-';
 const FOOTER_ID = 'mikedown-slash-opt-off';
 
 const GROUP_ORDER: SlashCommandGroup[] = ['basic', 'lists', 'insert', 'callouts', 'ai'];
+// English, tagged for the extractor; translated with `l10n.lookup` where shown.
 const GROUP_LABEL: Record<SlashCommandGroup, string> = {
-  basic: 'Basic blocks',
-  lists: 'Lists',
-  insert: 'Insert',
-  callouts: 'Callouts',
+  basic: l10n.mark('Basic blocks'),
+  lists: l10n.mark('Lists'),
+  insert: l10n.mark('Insert'),
+  callouts: l10n.mark('Callouts'),
   ai: 'AI'
 };
 
@@ -323,7 +325,7 @@ function ensurePopup(): HTMLElement {
     popupEl.id = LISTBOX_ID;
     popupEl.className = 'slash-menu';
     popupEl.setAttribute('role', 'listbox');
-    popupEl.setAttribute('aria-label', 'Slash commands');
+    popupEl.setAttribute('aria-label', l10n.t('Slash commands'));
     popupEl.tabIndex = -1;
     listEl = document.createElement('div');
     listEl.className = 'slash-menu-list';
@@ -364,7 +366,7 @@ function renderPopup(): void {
       header.className = 'slash-menu-group-header';
       header.id = headerId;
       header.setAttribute('role', 'presentation');
-      header.textContent = GROUP_LABEL[cmd.group];
+      header.textContent = l10n.lookup(GROUP_LABEL[cmd.group]);
       groupEl.appendChild(header);
       list.appendChild(groupEl);
     }
@@ -381,7 +383,8 @@ function renderPopup(): void {
     'slash-menu-footer' + (state.activeIndex === footerIndex() ? ' is-active' : '');
   footer.setAttribute('role', 'option');
   footer.setAttribute('aria-selected', String(state.activeIndex === footerIndex()));
-  footer.innerHTML = `<span class="slash-menu-footer-icon">${OFF_ICON}</span><span class="slash-menu-footer-label">Turn off slash commands</span>`;
+  footer.innerHTML = `<span class="slash-menu-footer-icon">${OFF_ICON}</span><span class="slash-menu-footer-label"></span>`;
+  footer.querySelector('.slash-menu-footer-label')!.textContent = l10n.t('Turn off slash commands');
   footer.addEventListener('mousedown', e => {
     e.preventDefault();
     e.stopPropagation();
@@ -418,10 +421,10 @@ function buildRow(cmd: SlashCommand, i: number): HTMLElement {
   text.className = 'slash-menu-text';
   const title = document.createElement('span');
   title.className = 'slash-menu-title';
-  title.textContent = cmd.title;
+  title.textContent = l10n.lookup(cmd.title);
   const desc = document.createElement('span');
   desc.className = 'slash-menu-desc';
-  desc.textContent = cmd.description;
+  desc.textContent = l10n.lookup(cmd.description);
   text.append(title, desc);
 
   const hint = document.createElement('span');

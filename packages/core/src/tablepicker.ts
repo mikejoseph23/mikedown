@@ -2,6 +2,7 @@ import { Editor } from '@tiptap/core';
 import { setColumnAlign, getColumnAlign } from './table-align';
 import { getPortal } from './portal';
 import { boxIntersectsViewport, computeToolbarPosition, type Box } from './table-geometry';
+import * as l10n from './shared/l10n';
 
 // ================================================================
 // TABLE GRID PICKER
@@ -80,14 +81,14 @@ export function showTableGridPicker(
   pickerEl = document.createElement('div');
   pickerEl.id = 'mikedown-table-picker';
   pickerEl.setAttribute('role', 'dialog');
-  pickerEl.setAttribute('aria-label', 'Insert table');
+  pickerEl.setAttribute('aria-label', l10n.t('Insert table'));
 
   // Grid. Focusable, so the arrow keys pick the size; the cells are for the mouse.
   const grid = document.createElement('div');
   grid.className = 'tp-grid';
   grid.tabIndex = 0;
   grid.setAttribute('role', 'group');
-  grid.setAttribute('aria-label', 'Table size: arrow keys change it, Enter inserts');
+  grid.setAttribute('aria-label', l10n.t('Table size: arrow keys change it, Enter inserts'));
   grid.setAttribute('aria-describedby', 'tp-dimension-label');
   grid.style.gridTemplateColumns = `repeat(${PICKER_COLS}, 1fr)`;
 
@@ -118,7 +119,7 @@ export function showTableGridPicker(
   label.id = 'tp-dimension-label';
   // Announced as the size changes; "rows by columns" reads better than the symbol.
   label.setAttribute('aria-live', 'polite');
-  label.textContent = `${PICKER_DEFAULT} × ${PICKER_DEFAULT}`;
+  label.textContent = l10n.t({ message: '{0} × {1}', args: [PICKER_DEFAULT, PICKER_DEFAULT], comment: ['Table size: rows × columns'] });
 
   // Manual input row
   const manualRow = document.createElement('div');
@@ -129,18 +130,18 @@ export function showTableGridPicker(
   rowInput.min = '1';
   rowInput.max = '50';
   rowInput.value = String(PICKER_DEFAULT);
-  rowInput.placeholder = 'Rows';
+  rowInput.placeholder = l10n.t('Rows');
   rowInput.className = 'tp-input';
-  rowInput.setAttribute('aria-label', 'Number of rows');
+  rowInput.setAttribute('aria-label', l10n.t('Number of rows'));
 
   const colInput = document.createElement('input');
   colInput.type = 'number';
   colInput.min = '1';
   colInput.max = '20';
   colInput.value = String(PICKER_DEFAULT);
-  colInput.placeholder = 'Cols';
+  colInput.placeholder = l10n.t('Cols');
   colInput.className = 'tp-input';
-  colInput.setAttribute('aria-label', 'Number of columns');
+  colInput.setAttribute('aria-label', l10n.t('Number of columns'));
 
   const commitManual = (): void => {
     const r2 = Math.max(1, Math.min(50, parseInt(rowInput.value || String(PICKER_DEFAULT), 10) || PICKER_DEFAULT));
@@ -151,7 +152,7 @@ export function showTableGridPicker(
 
   const okBtn = document.createElement('button');
   okBtn.type = 'button';
-  okBtn.textContent = 'OK';
+  okBtn.textContent = l10n.t('OK');
   okBtn.className = 'tp-ok';
   // The click does the work so Enter and Space on the focused button do too.
   okBtn.addEventListener('mousedown', (e) => e.preventDefault());
@@ -239,7 +240,7 @@ export function showTableGridPicker(
 function updateGridHighlight(): void {
   if (!pickerEl) {return;}
   const label = pickerEl.querySelector('#tp-dimension-label');
-  if (label) {label.textContent = `${pickerHoverRows} × ${pickerHoverCols}`;}
+  if (label) {label.textContent = l10n.t({ message: '{0} × {1}', args: [pickerHoverRows, pickerHoverCols], comment: ['Table size: rows × columns'] });}
   pickerEl.querySelectorAll('.tp-cell').forEach(cell => {
     const r = parseInt((cell as HTMLElement).dataset.row || '0', 10);
     const c = parseInt((cell as HTMLElement).dataset.col || '0', 10);
@@ -313,7 +314,7 @@ export function showTableToolbar(editor: Editor, tableEl: HTMLElement): void {
   tableToolbarEl = document.createElement('div');
   tableToolbarEl.id = 'mikedown-table-toolbar';
   tableToolbarEl.setAttribute('role', 'toolbar');
-  tableToolbarEl.setAttribute('aria-label', 'Table toolbar');
+  tableToolbarEl.setAttribute('aria-label', l10n.t('Table toolbar'));
 
   // SVG icons for the table toolbar (drawn on a 14×14 grid, scaled up via CSS).
   const tsvg = (d: string) => `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -332,35 +333,35 @@ export function showTableToolbar(editor: Editor, tableEl: HTMLElement): void {
 
   const buttons: TableToolbarButton[] = [
     {
-      label: tIcons.rowAbove, title: 'Insert row above',
+      label: tIcons.rowAbove, title: l10n.t('Insert row above'),
       action: () => editor.chain().focus().addRowBefore().run(),
     },
     {
-      label: tIcons.rowBelow, title: 'Insert row below',
+      label: tIcons.rowBelow, title: l10n.t('Insert row below'),
       action: () => editor.chain().focus().addRowAfter().run(),
     },
     {
-      label: tIcons.rowDel, title: 'Delete row',
+      label: tIcons.rowDel, title: l10n.t('Delete row'),
       action: () => editor.chain().focus().deleteRow().run(),
       isDisabled: () => !editor.can().deleteRow(),
     },
     { label: '|', title: '', action: () => {} }, // separator
     {
-      label: tIcons.colLeft, title: 'Insert column left',
+      label: tIcons.colLeft, title: l10n.t('Insert column left'),
       action: () => editor.chain().focus().addColumnBefore().run(),
     },
     {
-      label: tIcons.colRight, title: 'Insert column right',
+      label: tIcons.colRight, title: l10n.t('Insert column right'),
       action: () => editor.chain().focus().addColumnAfter().run(),
     },
     {
-      label: tIcons.colDel, title: 'Delete column',
+      label: tIcons.colDel, title: l10n.t('Delete column'),
       action: () => editor.chain().focus().deleteColumn().run(),
       isDisabled: () => !editor.can().deleteColumn(),
     },
     { label: '|', title: '', action: () => {} }, // separator
     {
-      label: tIcons.alignL, title: 'Align column left',
+      label: tIcons.alignL, title: l10n.t('Align column left'),
       action: () => setColumnAlign(editor, 'left'),
       isActive: () => {
         const a = getColumnAlign(editor);
@@ -368,18 +369,18 @@ export function showTableToolbar(editor: Editor, tableEl: HTMLElement): void {
       },
     },
     {
-      label: tIcons.alignC, title: 'Align column center',
+      label: tIcons.alignC, title: l10n.t('Align column center'),
       action: () => setColumnAlign(editor, 'center'),
       isActive: () => getColumnAlign(editor) === 'center',
     },
     {
-      label: tIcons.alignR, title: 'Align column right',
+      label: tIcons.alignR, title: l10n.t('Align column right'),
       action: () => setColumnAlign(editor, 'right'),
       isActive: () => getColumnAlign(editor) === 'right',
     },
     { label: '|', title: '', action: () => {} }, // separator
     {
-      label: tIcons.trash, title: 'Delete table',
+      label: tIcons.trash, title: l10n.t('Delete table'),
       action: () => editor.chain().focus().deleteTable().run(),
     },
   ];

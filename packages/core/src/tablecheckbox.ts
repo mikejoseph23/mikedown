@@ -1,6 +1,7 @@
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, EditorView } from '@tiptap/pm/view';
+import * as l10n from './shared/l10n';
 
 // ─── Table Checkbox Plugin ──────────────────────────────────────────────────
 //
@@ -42,7 +43,7 @@ function buildDecorations(doc: any, _view?: EditorView): DecorationSet {
         checkbox.type = 'checkbox';
         checkbox.checked = checked;
         checkbox.classList.add('table-checkbox');
-        checkbox.setAttribute('aria-label', 'Task done');
+        checkbox.setAttribute('aria-label', l10n.t('Task done'));
         checkbox.addEventListener('mousedown', (e) => {
           e.preventDefault();
           const newText = checked ? '[ ]' : '[x]';

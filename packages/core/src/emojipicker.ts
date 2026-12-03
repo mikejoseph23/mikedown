@@ -12,6 +12,7 @@
 import { Editor } from '@tiptap/core';
 import emojiData from 'markdown-it-emoji/lib/data/full.mjs';
 import { getPortal } from './portal';
+import * as l10n from './shared/l10n';
 
 const EMOJI_MAP = emojiData;
 const ALL_KEYS = Object.keys(EMOJI_MAP);
@@ -30,7 +31,7 @@ interface Category {
 // full markdown-it-emoji map for anything outside this set.
 const CATEGORIES: Category[] = [
   {
-    label: 'Smileys',
+    label: l10n.mark('Smileys'),
     icon: '😀',
     codes: [
       'grinning', 'smiley', 'smile', 'grin', 'laughing', 'sweat_smile',
@@ -49,7 +50,7 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    label: 'People',
+    label: l10n.mark('People'),
     icon: '👋',
     codes: [
       'wave', 'raised_back_of_hand', 'raised_hand', 'vulcan_salute',
@@ -62,7 +63,7 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    label: 'Animals & Nature',
+    label: l10n.mark('Animals & Nature'),
     icon: '🐶',
     codes: [
       'dog', 'cat', 'mouse', 'hamster', 'rabbit', 'fox_face', 'bear',
@@ -79,7 +80,7 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    label: 'Food & Drink',
+    label: l10n.mark('Food & Drink'),
     icon: '🍎',
     codes: [
       'green_apple', 'apple', 'pear', 'tangerine', 'lemon', 'banana',
@@ -96,7 +97,7 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    label: 'Activity',
+    label: l10n.mark('Activity'),
     icon: '⚽',
     codes: [
       'soccer', 'basketball', 'football', 'baseball', 'tennis', 'volleyball',
@@ -110,7 +111,7 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    label: 'Travel & Places',
+    label: l10n.mark('Travel & Places'),
     icon: '🚗',
     codes: [
       'car', 'taxi', 'blue_car', 'bus', 'trolleybus', 'racing_car',
@@ -127,7 +128,7 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    label: 'Objects',
+    label: l10n.mark('Objects'),
     icon: '💡',
     codes: [
       'computer', 'desktop_computer', 'printer', 'keyboard', 'computer_mouse',
@@ -144,7 +145,7 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    label: 'Symbols',
+    label: l10n.mark('Symbols'),
     icon: '❤️',
     codes: [
       'heart', 'orange_heart', 'yellow_heart', 'green_heart', 'blue_heart',
@@ -260,10 +261,10 @@ export function showEmojiPicker(editor: Editor, opts: ShowOptions = {}): void {
   searchWrap.className = 'emoji-picker-search';
   const input = document.createElement('input');
   input.type = 'text';
-  input.placeholder = 'Search emoji…';
+  input.placeholder = l10n.t('Search emoji…');
   input.spellcheck = false;
   input.autocomplete = 'off';
-  input.setAttribute('aria-label', 'Search emoji');
+  input.setAttribute('aria-label', l10n.t('Search emoji'));
   searchWrap.appendChild(input);
   pickerEl.appendChild(searchWrap);
 
@@ -347,8 +348,8 @@ export function showEmojiPicker(editor: Editor, opts: ShowOptions = {}): void {
       }
       tabsEl.appendChild(btn);
     };
-    makeTab(-1, '🕒', 'Recent', recents.length === 0);
-    CATEGORIES.forEach((cat, i) => makeTab(i, cat.icon, cat.label));
+    makeTab(-1, '🕒', l10n.t('Recent'), recents.length === 0);
+    CATEGORIES.forEach((cat, i) => makeTab(i, cat.icon, l10n.lookup(cat.label)));
   };
 
   const render = (filter: string): void => {
@@ -362,11 +363,11 @@ export function showEmojiPicker(editor: Editor, opts: ShowOptions = {}): void {
       if (activeTab === -1 && loadRecents().length === 0) {activeTab = 0;}
       renderTabs();
       if (activeTab === -1) {
-        appendSection('Recent', loadRecents());
+        appendSection(l10n.t('Recent'), loadRecents());
       } else {
         const cat = CATEGORIES[activeTab] ?? CATEGORIES[0];
         const filtered = cat.codes.filter((c) => c in EMOJI_MAP);
-        appendSection(cat.label, filtered);
+        appendSection(l10n.lookup(cat.label), filtered);
       }
     } else {
       tabsEl.style.display = 'none';
@@ -386,11 +387,11 @@ export function showEmojiPicker(editor: Editor, opts: ShowOptions = {}): void {
       if (combined.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'emoji-picker-empty';
-        empty.textContent = 'No emoji match';
+        empty.textContent = l10n.t('No emoji match');
         grid.appendChild(empty);
         return;
       }
-      appendSection('Results', combined);
+      appendSection(l10n.t('Results'), combined);
     }
 
     if (cells.length > 0) {setActive(0);}

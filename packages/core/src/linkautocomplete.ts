@@ -2,6 +2,7 @@
 
 import type { LinkSuggestion } from './host';
 import { getPortal } from './portal';
+import * as l10n from './shared/l10n';
 
 export type { LinkSuggestion };
 
@@ -162,7 +163,7 @@ function buildGroupedResults(query: string): GroupedResults {
   if (q.startsWith('#')) {
     const filtered = fuzzyMatch(anchors, q);
     if (filtered.length > 0) {
-      sections.push({ id: 'headings', label: 'Headings', items: filtered.slice(0, 10) });
+      sections.push({ id: 'headings', label: l10n.t('Headings'), items: filtered.slice(0, 10) });
     }
     return { sections, externalEntry };
   }
@@ -170,20 +171,20 @@ function buildGroupedResults(query: string): GroupedResults {
   // Headings
   const filteredAnchors = fuzzyMatch(anchors, q).slice(0, 20);
   if (filteredAnchors.length > 0) {
-    sections.push({ id: 'headings', label: 'Headings', items: filteredAnchors });
+    sections.push({ id: 'headings', label: l10n.t('Headings'), items: filteredAnchors });
   }
 
   // Used in Document — non-anchor links only (headings already covered above)
   const nonAnchorDocLinks = docLinks.filter(s => !s.href.startsWith('#'));
   const filteredDoc = fuzzyMatch(nonAnchorDocLinks, q).slice(0, 8);
   if (filteredDoc.length > 0) {
-    sections.push({ id: 'inDoc', label: 'Used in Document', items: filteredDoc });
+    sections.push({ id: 'inDoc', label: l10n.t('Used in Document'), items: filteredDoc });
   }
 
   // Workspace Files
   const filteredFiles = fuzzyMatch(files, q).slice(0, 10);
   if (filteredFiles.length > 0) {
-    sections.push({ id: 'files', label: 'Workspace Files', items: filteredFiles });
+    sections.push({ id: 'files', label: l10n.t('Workspace Files'), items: filteredFiles });
   }
 
   return { sections, externalEntry };
@@ -300,7 +301,7 @@ function makeItem(s: LinkSuggestion, idx: number, isExternal: boolean): HTMLElem
 
   const label = document.createElement('span');
   label.className = 'lac-label';
-  label.textContent = isExternal ? `Use ${s.label}` : s.label;
+  label.textContent = isExternal ? l10n.t({ message: 'Use {0}', args: [s.label], comment: ['Link suggestion: use the typed URL as the link target'] }) : s.label;
 
   const href = document.createElement('span');
   href.className = 'lac-href';

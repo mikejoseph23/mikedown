@@ -7,14 +7,17 @@
 // M6 (properties/date/datetime) map `id` to an action elsewhere, so this
 // registry stays pure data plus pure matching logic.
 
+import * as l10n from './shared/l10n';
+
 export type SlashCommandGroup = 'basic' | 'lists' | 'callouts' | 'insert' | 'ai';
 
 export interface SlashCommand {
   /** Stable identifier. Also the primary matchable "name" for ranking. */
   id: string;
-  /** Human-readable label shown in the popup. */
+  /** Human-readable label shown in the popup (English; tagged with
+   *  `l10n.mark`, translated with `l10n.lookup` where it is shown). */
   title: string;
-  /** One-line description shown under/next to the title. */
+  /** One-line description shown under/next to the title (English, as `title`). */
   description: string;
   /** Additional matchable strings (case-insensitive), ranked below `id`. */
   aliases: string[];
@@ -31,232 +34,232 @@ export interface SlashCommand {
 export const SLASH_COMMANDS: SlashCommand[] = [
   {
     id: 'h1',
-    title: 'Heading 1',
-    description: 'Big section heading',
+    title: l10n.mark('Heading 1'),
+    description: l10n.mark('Big section heading'),
     aliases: ['heading1', 'title'],
     group: 'basic',
     icon: 'heading-1',
   },
   {
     id: 'h2',
-    title: 'Heading 2',
-    description: 'Medium section heading',
+    title: l10n.mark('Heading 2'),
+    description: l10n.mark('Medium section heading'),
     aliases: ['heading2'],
     group: 'basic',
     icon: 'heading-2',
   },
   {
     id: 'h3',
-    title: 'Heading 3',
-    description: 'Small section heading',
+    title: l10n.mark('Heading 3'),
+    description: l10n.mark('Small section heading'),
     aliases: ['heading3'],
     group: 'basic',
     icon: 'heading-3',
   },
   {
     id: 'h4',
-    title: 'Heading 4',
-    description: 'Smaller section heading',
+    title: l10n.mark('Heading 4'),
+    description: l10n.mark('Smaller section heading'),
     aliases: ['heading4'],
     group: 'basic',
     icon: 'heading-4',
   },
   {
     id: 'h5',
-    title: 'Heading 5',
-    description: 'Smaller section heading',
+    title: l10n.mark('Heading 5'),
+    description: l10n.mark('Smaller section heading'),
     aliases: ['heading5'],
     group: 'basic',
     icon: 'heading-5',
   },
   {
     id: 'h6',
-    title: 'Heading 6',
-    description: 'Smallest section heading',
+    title: l10n.mark('Heading 6'),
+    description: l10n.mark('Smallest section heading'),
     aliases: ['heading6'],
     group: 'basic',
     icon: 'heading-6',
   },
   {
     id: 'text',
-    title: 'Paragraph',
-    description: 'Plain body text',
+    title: l10n.mark('Paragraph'),
+    description: l10n.mark('Plain body text'),
     aliases: ['p', 'paragraph'],
     group: 'basic',
     icon: 'paragraph',
   },
   {
     id: 'quote',
-    title: 'Quote',
-    description: 'Wrap the block in a blockquote',
+    title: l10n.mark('Quote'),
+    description: l10n.mark('Wrap the block in a blockquote'),
     aliases: ['blockquote'],
     group: 'basic',
     icon: 'quote',
   },
   {
     id: 'bullet',
-    title: 'Bullet list',
-    description: 'Unordered list of items',
+    title: l10n.mark('Bullet list'),
+    description: l10n.mark('Unordered list of items'),
     aliases: ['ul', 'list'],
     group: 'lists',
     icon: 'list-unordered',
   },
   {
     id: 'numbered',
-    title: 'Numbered list',
-    description: 'Ordered list of items',
+    title: l10n.mark('Numbered list'),
+    description: l10n.mark('Ordered list of items'),
     aliases: ['ol', '1.'],
     group: 'lists',
     icon: 'list-ordered',
   },
   {
     id: 'todo',
-    title: 'Task list',
-    description: 'Checkbox list of tasks',
+    title: l10n.mark('Task list'),
+    description: l10n.mark('Checkbox list of tasks'),
     aliases: ['task', 'checkbox'],
     group: 'lists',
     icon: 'checklist',
   },
   {
     id: 'code',
-    title: 'Code block',
-    description: 'Fenced code block with a language picker',
+    title: l10n.mark('Code block'),
+    description: l10n.mark('Fenced code block with a language picker'),
     aliases: ['codeblock', '```'],
     group: 'insert',
     icon: 'code',
   },
   {
     id: 'mermaid',
-    title: 'Mermaid',
-    description: 'Diagram block with a starter flowchart',
+    title: l10n.mark('Mermaid'),
+    description: l10n.mark('Diagram block with a starter flowchart'),
     aliases: ['diagram', 'chart'],
     group: 'insert',
     icon: 'type-hierarchy',
   },
   {
     id: 'math',
-    title: 'Math Block',
-    description: 'Display formula ($$ LaTeX $$)',
+    title: l10n.mark('Math Block'),
+    description: l10n.mark('Display formula ($$ LaTeX $$)'),
     aliases: ['equation', 'latex', 'katex', 'formula'],
     group: 'insert',
     icon: 'math',
   },
   {
     id: 'inline-math',
-    title: 'Inline Math',
-    description: 'Formula inside the line ($ LaTeX $)',
+    title: l10n.mark('Inline Math'),
+    description: l10n.mark('Formula inside the line ($ LaTeX $)'),
     aliases: ['equation', 'latex'],
     group: 'insert',
     icon: 'math',
   },
   {
     id: 'footnote',
-    title: 'Footnote',
-    description: 'Reference at the cursor, note at the end of the document',
+    title: l10n.mark('Footnote'),
+    description: l10n.mark('Reference at the cursor, note at the end of the document'),
     aliases: ['reference', 'citation', 'endnote'],
     group: 'insert',
     icon: 'note',
   },
   {
     id: 'toc',
-    title: 'Table of Contents',
-    description: 'Linked list of the headings, kept up to date',
+    title: l10n.mark('Table of Contents'),
+    description: l10n.mark('Linked list of the headings, kept up to date'),
     aliases: ['contents', 'outline'],
     group: 'insert',
     icon: 'toc',
   },
   {
     id: 'table',
-    title: 'Table',
-    description: 'Insert a table with a size picker',
+    title: l10n.mark('Table'),
+    description: l10n.mark('Insert a table with a size picker'),
     aliases: ['grid'],
     group: 'insert',
     icon: 'table',
   },
   {
     id: 'divider',
-    title: 'Divider',
-    description: 'Horizontal rule',
+    title: l10n.mark('Divider'),
+    description: l10n.mark('Horizontal rule'),
     aliases: ['hr', '---'],
     group: 'basic',
     icon: 'horizontal-rule',
   },
   {
     id: 'note',
-    title: 'Note callout',
-    description: 'GFM note admonition',
+    title: l10n.mark('Note callout'),
+    description: l10n.mark('GFM note admonition'),
     aliases: ['callout'],
     group: 'callouts',
     icon: 'note',
   },
   {
     id: 'tip',
-    title: 'Tip callout',
-    description: 'GFM tip admonition',
+    title: l10n.mark('Tip callout'),
+    description: l10n.mark('GFM tip admonition'),
     aliases: [],
     group: 'callouts',
     icon: 'lightbulb',
   },
   {
     id: 'important',
-    title: 'Important callout',
-    description: 'GFM important admonition',
+    title: l10n.mark('Important callout'),
+    description: l10n.mark('GFM important admonition'),
     aliases: [],
     group: 'callouts',
     icon: 'report',
   },
   {
     id: 'warning',
-    title: 'Warning callout',
-    description: 'GFM warning admonition',
+    title: l10n.mark('Warning callout'),
+    description: l10n.mark('GFM warning admonition'),
     aliases: ['warn'],
     group: 'callouts',
     icon: 'warning',
   },
   {
     id: 'caution',
-    title: 'Caution callout',
-    description: 'GFM caution admonition',
+    title: l10n.mark('Caution callout'),
+    description: l10n.mark('GFM caution admonition'),
     aliases: ['danger'],
     group: 'callouts',
     icon: 'error',
   },
   {
     id: 'link',
-    title: 'Link',
-    description: 'Insert a link',
+    title: l10n.mark('Link'),
+    description: l10n.mark('Insert a link'),
     aliases: ['url'],
     group: 'insert',
     icon: 'link',
   },
   {
     id: 'wikilink',
-    title: 'Wikilink',
-    description: 'Insert a [[wikilink]] and search pages',
+    title: l10n.mark('Wikilink'),
+    description: l10n.mark('Insert a [[wikilink]] and search pages'),
     aliases: ['[[', 'page'],
     group: 'insert',
     icon: 'symbol-file',
   },
   {
     id: 'image',
-    title: 'Image',
-    description: 'Insert an image from a file',
+    title: l10n.mark('Image'),
+    description: l10n.mark('Insert an image from a file'),
     aliases: ['img', 'picture'],
     group: 'insert',
     icon: 'file-media',
   },
   {
     id: 'emoji',
-    title: 'Emoji',
-    description: 'Insert an emoji',
+    title: l10n.mark('Emoji'),
+    description: l10n.mark('Insert an emoji'),
     aliases: [':'],
     group: 'insert',
     icon: 'smiley',
   },
   {
     id: 'properties',
-    title: 'Properties',
-    description: 'Insert frontmatter and open Properties',
+    title: l10n.mark('Properties'),
+    description: l10n.mark('Insert frontmatter and open Properties'),
     aliases: ['frontmatter', 'yaml'],
     group: 'insert',
     icon: 'settings-gear',
@@ -264,16 +267,16 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   },
   {
     id: 'date',
-    title: 'Date',
-    description: "Insert today's date",
+    title: l10n.mark('Date'),
+    description: l10n.mark("Insert today's date"),
     aliases: ['today'],
     group: 'insert',
     icon: 'calendar',
   },
   {
     id: 'datetime',
-    title: 'Date and time',
-    description: 'Insert the current date and time',
+    title: l10n.mark('Date and time'),
+    description: l10n.mark('Insert the current date and time'),
     aliases: ['timestamp', 'now'],
     group: 'insert',
     icon: 'clock',
@@ -282,24 +285,24 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   // the feature is not available (`setSlashHiddenCommands`, see AI_SLASH_COMMANDS).
   {
     id: 'summary',
-    title: 'Summary',
-    description: 'AI: a TL;DR of the document at the cursor',
+    title: l10n.mark('Summary'),
+    description: l10n.mark('AI: a TL;DR of the document at the cursor'),
     aliases: ['tldr', 'summarize'],
     group: 'ai',
     icon: 'ai',
   },
   {
     id: 'outline',
-    title: 'Outline',
-    description: 'AI: an outline of the document at the cursor',
+    title: l10n.mark('Outline'),
+    description: l10n.mark('AI: an outline of the document at the cursor'),
     aliases: [],
     group: 'ai',
     icon: 'ai',
   },
   {
     id: 'title',
-    title: 'Suggest titles',
-    description: 'AI: three titles to pick from',
+    title: l10n.mark('Suggest titles'),
+    description: l10n.mark('AI: three titles to pick from'),
     // Not `heading`: an exact alias would outrank Heading 1 for `/heading`.
     aliases: ['titles'],
     keywords: ['heading'],
@@ -356,6 +359,10 @@ export function matchCommands(
   const exactAlias: SlashCommand[] = [];
   const namePrefix: SlashCommand[] = [];
   const aliasPrefix: SlashCommand[] = [];
+  const titlePrefix: SlashCommand[] = [];
+  // With a UI language set, the translated title also matches (last tier), so
+  // a user can type the name they see. English matching is unchanged.
+  const localized = l10n.isLocalized();
 
   for (const cmd of available) {
     const name = cmd.id.toLowerCase();
@@ -369,10 +376,24 @@ export function matchCommands(
       namePrefix.push(cmd);
     } else if (aliases.some((a) => a.startsWith(q))) {
       aliasPrefix.push(cmd);
+    } else if (localized && translatedTitleMatches(cmd, q)) {
+      titlePrefix.push(cmd);
     }
   }
 
-  return [...exactName, ...exactAlias, ...namePrefix, ...aliasPrefix];
+  return [...exactName, ...exactAlias, ...namePrefix, ...aliasPrefix, ...titlePrefix];
+}
+
+/** True when a word of the translated title starts with `q` (lowercase). */
+function translatedTitleMatches(cmd: SlashCommand, q: string): boolean {
+  const title = l10n.lookup(cmd.title);
+  if (title === cmd.title) {
+    return false;
+  }
+  return title
+    .toLowerCase()
+    .split(/\s+/)
+    .some((word) => word.startsWith(q));
 }
 
 export interface SlashQueryMatch {

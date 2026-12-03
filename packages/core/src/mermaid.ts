@@ -5,6 +5,7 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import type { EditorView } from '@tiptap/pm/view';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { isDarkScheme } from './theme';
+import * as l10n from './shared/l10n';
 
 // Renders ```mermaid fenced code blocks as live diagrams in the WYSIWYG view.
 //
@@ -102,7 +103,7 @@ function fillPreview(container: HTMLElement, code: string, themeSource: Element)
   const trimmed = code.trim();
   if (!trimmed) {
     container.classList.add('is-empty');
-    container.textContent = 'Empty diagram — click to edit';
+    container.textContent = l10n.t('Empty diagram — click to edit');
     return;
   }
   const cachedSvg = svgCache.get(code);
@@ -118,7 +119,7 @@ function fillPreview(container: HTMLElement, code: string, themeSource: Element)
   }
 
   container.classList.add('is-loading');
-  container.textContent = 'Rendering diagram…';
+  container.textContent = l10n.t('Rendering diagram…');
   const id = 'mikedown-mermaid-' + idCounter++;
   loadMermaid()
     .then((mermaid) => {
@@ -138,7 +139,7 @@ function fillPreview(container: HTMLElement, code: string, themeSource: Element)
       const msg =
         (err && typeof err === 'object' && 'message' in err
           ? String((err as { message: unknown }).message)
-          : String(err)) || 'Failed to render diagram';
+          : String(err)) || l10n.t('Failed to render diagram');
       errorCache.set(code, msg);
       cleanupOrphan(id);
       container.classList.remove('is-loading');

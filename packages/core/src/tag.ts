@@ -4,6 +4,7 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { Editor } from '@tiptap/core';
 import { findInlineTags } from './shared/tagSyntax';
+import * as l10n from './shared/l10n';
 
 // Inline `#tag` support — decoration only.
 //
@@ -74,7 +75,7 @@ function buildDecorations(doc: PMNode): DecorationSet {
         Decoration.inline(from, to, {
           class: 'mikedown-tag',
           'data-tag': match.tag,
-          title: `Cmd/Ctrl+click to find documents tagged #${match.tag}`,
+          title: l10n.t('Cmd/Ctrl+click to find documents tagged #{0}', match.tag),
         })
       );
     }
