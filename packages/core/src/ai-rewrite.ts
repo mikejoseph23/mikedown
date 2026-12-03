@@ -1079,8 +1079,13 @@ function hasParam(def: AiRewriteVariantDefinition | undefined, params: AiRewrite
 
 const plainLabel = (label: string): string => label.replace(/…$/, '');
 
-/** The dial's segment label: `thinkingChoices` labels, Medium shortened to fit the header. */
-const thinkingSegmentLabel = (label: string): string => (label === 'Medium' ? l10n.t('Med') : label);
+/**
+ * The dial's segment label: `thinkingChoices` labels (already translated),
+ * Medium shortened to fit the header. Matched by level, plus the Medium
+ * label, so LM Studio's medium ("On") stays as it is.
+ */
+const thinkingSegmentLabel = (c: { level: string; label: string }): string =>
+  (c.level === 'medium' && c.label === l10n.lookup('Medium') ? l10n.t('Med') : c.label);
 
 /** The level a route ran with: what the request sent, else the model's own. */
 function thinkingInEffect(t: AiRunThinking | null): AiThinkingLevel | null {
@@ -1503,7 +1508,7 @@ export function createAiRewritePopover(deps: AiRewritePopoverDeps): AiRewritePop
     // The AI menu's Thinking row: Default first (MikeDown picks per task, else the model's own setting), then the kind's levels.
     const options = [
       { level: THINKING_DEFAULT, label: l10n.t('Default'), title: l10n.t('Thinking: picked for the task (runs again)') },
-      ...choices.map((c) => ({ level: c.level as string, label: thinkingSegmentLabel(c.label), title: l10n.t('Thinking: {0} (runs again)', c.label) })),
+      ...choices.map((c) => ({ level: c.level as string, label: thinkingSegmentLabel(c), title: l10n.t('Thinking: {0} (runs again)', c.label) })),
     ];
     const stop = focused && options.some((o) => o.level === focused) ? focused : current;
     const segments = options.map((o) => {

@@ -5,7 +5,9 @@ import { aiRewriteMenuGroups, coverageNoteText, structureWarningText } from '../
 import { chatLocalOnlyTitle, chatProgressLine } from '../src/ai-chat-panel';
 import { docsRootChips } from '../src/ai-docs-page';
 import { checkMarkdownStructure } from '../src/ai/prompts/structureCheck';
-import type { AiDocRootStatus } from '../src/ai';
+import type { AiDocRootStatus, MikeDownAiHost } from '../src/ai';
+import { parseAiSettings } from '../src/ai';
+import { aiFeatureOffNotice } from '../src/ai-request';
 
 afterEach(() => setMikeDownStrings(null));
 
@@ -32,5 +34,11 @@ describe('AI feature UI strings go through l10n', () => {
     setMikeDownStrings({ 'Root not found': 'Racine introuvable' });
     const root = { root: '/a', found: false } as unknown as AiDocRootStatus;
     expect(docsRootChips(root)[0].text).toBe('Racine introuvable');
+  });
+
+  it('translates a feature name from the ai/ table in the off notice', () => {
+    setMikeDownStrings({ Chat: 'Discussion', '{0} is turned off in the AI settings.': '{0} est désactivé.' });
+    const settings = parseAiSettings({ enabled: true, features: { chat: { enabled: false } } });
+    expect(aiFeatureOffNotice({} as MikeDownAiHost, settings, 'chat')).toBe('Discussion est désactivé.');
   });
 });

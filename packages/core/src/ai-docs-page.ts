@@ -60,7 +60,7 @@ export function docsRootChips(root: AiDocRootStatus): DocsHealthChip[] {
   if (!root.found) {return [{ text: l10n.lookup(DOCS_ROOT_MISSING_TEXT), tone: 'warn' }];}
   const chips: DocsHealthChip[] = [];
   const hasHome = !!root.home && root.home !== 'map' && !!root.homePath;
-  chips.push({ text: hasHome ? l10n.t('Home: {0}', root.homePath) : DOCS_NO_HOME_TEXT, tone: 'quiet' });
+  chips.push({ text: hasHome ? l10n.t('Home: {0}', root.homePath) : l10n.lookup(DOCS_NO_HOME_TEXT), tone: 'quiet' });
   chips.push({ text: root.fileCount === 1 ? l10n.t('1 file') : l10n.t('{0} files', root.fileCount), tone: 'quiet' });
   if (root.oversizeSkipped > 0) {chips.push({ text: l10n.t('{0} too large, skipped', root.oversizeSkipped), tone: 'quiet' });}
   if (root.capReached) {chips.push({ text: l10n.t('File limit reached'), tone: 'warn' });}

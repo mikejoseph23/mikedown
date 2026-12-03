@@ -506,7 +506,7 @@ export function aiFeatureOffNotice(ai: MikeDownAiHost | undefined, settings: AiS
   if (!settings.enabled) {return l10n.t('AI is turned off. Turn it on in the AI settings.');}
   const resolved = resolveAiFeature(settings.features, feature);
   if (resolved.enabled) {return null;}
-  return l10n.t('{0} is turned off in the AI settings.', resolved.definition?.label ?? feature);
+  return l10n.t('{0} is turned off in the AI settings.', resolved.definition ? l10n.lookup(resolved.definition.label) : feature);
 }
 
 export type AiFeatureAvailability =

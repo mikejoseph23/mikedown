@@ -110,9 +110,15 @@ const JOB_LABELS: Partial<Record<string, string>> = {
   explain: l10n.mark('Explain'), translate: l10n.mark('Translate'), navigate: l10n.mark('Chat: navigate'), answer: l10n.mark('Chat: answer'), ghostText: l10n.mark('Inline suggestions'),
 };
 
+/** A feature's name from the `ai/` table (tagged with `l10n.mark`), else its id. */
+function featureName(id: string): string {
+  const def = getAiFeature(id);
+  return def ? l10n.lookup(def.label) : id;
+}
+
 function featureLabel(entry: AiActivityEntry): string {
   const job = entry.job ? JOB_LABELS[entry.job] : undefined;
-  return (job !== undefined ? l10n.lookup(job) : undefined) ?? getAiFeature(entry.feature)?.label ?? entry.feature;
+  return (job !== undefined ? l10n.lookup(job) : undefined) ?? featureName(entry.feature);
 }
 
 /** Where the request went: the route, or what a tier-1 host reported once it finished. */

@@ -207,7 +207,7 @@ function answerNotes(turn: Turn, answer: DocsTurnAnswer): string[] {
   if (answer.coverage) {notes.push(answer.coverage);}
   if (answer.withoutSources && !answer.coverage.includes(ANSWERED_WITHOUT_SOURCES)) {notes.push(ANSWERED_WITHOUT_SOURCES);}
   // This document answers have no citations, so there is nothing to miss.
-  if (answer.noSources && turn.scope === 'bases') {notes.push(NO_SOURCES_CITED);}
+  if (answer.noSources && turn.scope === 'bases') {notes.push(l10n.lookup(NO_SOURCES_CITED));}
   return notes;
 }
 
