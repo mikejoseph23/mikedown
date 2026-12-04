@@ -224,11 +224,11 @@ Typography and register: Sie; infinitive for buttons, menus and commands (« Spe
 
 ## Terms (es)
 
-Spanish (neutral, international). Wording follows VS Code's Spanish language pack where it has a term.
+Latin American Spanish (es-419), formal usted (decided 2026-12-03 for all the owner's products, see `~/.claude/localization-defaults.json`). Wording follows VS Code's Spanish language pack where it has a term, with Latin American vocabulary where Spain differs: computadora (not ordenador), archivo (not fichero), celular (not móvil), presionar (not pulsar), esta Mac. No vosotros forms.
 
 | English | Spanish | Notes |
 | --- | --- | --- |
-| Settings | Configuración | f. As VS Code. Never « Ajustes ». |
+| Settings | Configuración | f. As VS Code. Never “Ajustes”. |
 | sidebar | barra lateral | f. |
 | toolbar | barra de herramientas | f. |
 | Outline | Esquema | m. |
@@ -237,8 +237,8 @@ Spanish (neutral, international). Wording follows VS Code's Spanish language pac
 | frontmatter | frontmatter | m. Keep the English word. |
 | tag | etiqueta | f. |
 | wikilink | wikienlace | m. |
-| link | enlace | m. Never « vínculo ». |
-| heading | título | m. « Título 1 ». |
+| link | enlace | m. Never “vínculo”. |
+| heading | título | m. “Título 1”. |
 | source mode | modo de código fuente | m. |
 | slash command | comando de barra | m. |
 | callout | aviso destacado | m. |
@@ -262,19 +262,19 @@ Spanish (neutral, international). Wording follows VS Code's Spanish language pac
 | Find and replace | Buscar y reemplazar | |
 | spell check | revisión ortográfica | f. |
 | dictionary | diccionario | m. |
-| theme | tema | m. « claro », « oscuro ». |
-| emoji | emoji | m., plural « emojis ». |
+| theme | tema | m. “claro”, “oscuro”. |
+| emoji | emoji | m., plural “emojis”. |
 | image | imagen | f. |
 | paste | pegar | |
 | export | exportar | |
 | print | imprimir | |
-| keyboard shortcut | método abreviado de teclado | m. As VS Code; « atajo » where space is short. |
+| keyboard shortcut | método abreviado de teclado | m. As VS Code; “atajo” where space is short. |
 | word count | recuento de palabras | m. |
-| engine | motor | m. An AI engine: « motor de IA ». |
+| engine | motor | m. An AI engine: “motor de IA”. |
 | model | modelo | m. |
 | AI | IA | f. |
-| local | local | « en local » for "locally". |
-| cloud | nube | f. « en la nube ». |
+| local | local | “en local” for "locally". |
+| cloud | nube | f. “en la nube”. |
 | consent | consentimiento | m. |
 | Rewrite | Reescribir | |
 | Summarize | Resumir | |
@@ -282,7 +282,7 @@ Spanish (neutral, international). Wording follows VS Code's Spanish language pac
 | Explain | Explicar | |
 | chat | chat | m. |
 | documentation base | base de documentación | f. |
-| citation | cita | f. « fuente » when it names the cited section. |
+| citation | cita | f. “fuente” when it names the cited section. |
 | inline suggestion | sugerencia en línea | f. |
 | Activity | Actividad | f. The AI Activity panel. |
 | routing | enrutamiento | m. |
@@ -295,9 +295,9 @@ Spanish (neutral, international). Wording follows VS Code's Spanish language pac
 | Open | Abrir | |
 | Close | Cerrar | |
 | Copy | Copiar | |
-| Undo | Deshacer | « Rehacer » for Redo. |
+| Undo | Deshacer | “Rehacer” for Redo. |
 | document | documento | m. |
-| file | archivo | m. Never « fichero ». |
+| file | archivo | m. Never “fichero”. |
 | folder | carpeta | f. |
 | workspace | área de trabajo | f. As VS Code. |
 | selection | selección | f. |
@@ -305,16 +305,20 @@ Spanish (neutral, international). Wording follows VS Code's Spanish language pac
 | request | solicitud | f. An AI request. |
 | server | servidor | m. |
 | provider | proveedor | m. |
-| fallback | reserva | « modelo de reserva », « ruta de reserva ». |
-| token | token | m., plural « tokens ». |
+| fallback | reserva | “modelo de reserva”, “ruta de reserva”. |
+| token | token | m., plural “tokens”. |
 | context window | ventana de contexto | f. |
 | Insert | Insertar |  |
-| Toggle | Alternar | In command titles: « Alternar negrita ». |
+| Toggle | Alternar | In command titles: “Alternar negrita”. |
 | Edit | Editar |  |
 | Add | Agregar |  |
+| computer | computadora | f. Never “ordenador”. |
+| phone | celular | m. Never “móvil”. |
+| press (a key) | presionar | “Presione Enter”. Never “pulsar”. |
+| this Mac | esta Mac | f. |
 | On / Off | Activado / Desactivado | Agree with the noun when it is named. |
 
-Typography and register: usted, and impersonal wording where it reads naturally (« No se pudo guardar »); infinitive for buttons, menus and commands (« Guardar »); opening ¿ and ¡; « » quotes; sentence case.
+Typography and register: usted, and impersonal wording where it reads naturally (“No se pudo guardar”); infinitive for buttons, menus and commands (“Guardar”); opening ¿ and ¡; “curly” quotes, never « »; a percent sign with no space (25%); sentence case.
 
 ## Terms (ja)
 

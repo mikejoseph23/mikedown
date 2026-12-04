@@ -39,7 +39,7 @@ contributions,config.defaultEditor.description,,,"Whether MikeDown Editor is the
 contributions,config.sidebar.visibility.enumDescriptions.0,,,Always show the sidebar when a document opens (matches pinning the sidebar in the header),Mostrar siempre la barra lateral al abrir un documento (equivale a fijar la barra lateral en el encabezado),needs_review,,571baa2688b8-eed8cfde
 contributions,config.sidebar.visibility.enumDescriptions.1,,,Start hidden; use the toggle button to surface it for the current document,Empezar oculta; use el botón de alternar para mostrarla en el documento actual,needs_review,,354dfcee0a18-d718e756
 contributions,config.sidebar.visibility.description,,,Whether the in-editor sidebar starts visible. Toggle the pin button in the sidebar header to change this.,Indica si la barra lateral del editor empieza visible. Use el botón de fijar del encabezado de la barra lateral para cambiarlo.,needs_review,,71c01f8d8d9c-cfc95173
-contributions,config.support.showSidebarLink.description,,,"Show a small Support MikeDown link in the in-editor sidebar footer. Does not affect the Support MikeDown entry in Settings, About or the MikeDown: Support MikeDown command.","Muestra un pequeño enlace «Apoyar a MikeDown» en el pie de la barra lateral del editor. No afecta a la entrada «Apoyar a MikeDown» de Configuración ni de Acerca de, ni al comando «MikeDown: Apoyar a MikeDown».",needs_review,,5cbe3a6c0e2e-b217f73b
+contributions,config.support.showSidebarLink.description,,,"Show a small Support MikeDown link in the in-editor sidebar footer. Does not affect the Support MikeDown entry in Settings, About or the MikeDown: Support MikeDown command.","Muestra un pequeño enlace “Apoyar a MikeDown” en el pie de la barra lateral del editor. No afecta a la entrada “Apoyar a MikeDown” de Configuración ni de Acerca de, ni al comando “MikeDown: Apoyar a MikeDown”.",needs_review,,5cbe3a6c0e2e-2141beaf
 contributions,config.sidebar.width.description,,,"Width of the in-editor sidebar, in pixels.","Ancho de la barra lateral del editor, en píxeles.",needs_review,,b41424256d55-44a4ae38
 contributions,config.sidebar.position.enumDescriptions.0,,,Show the sidebar on the left side of the editor,Mostrar la barra lateral a la izquierda del editor,needs_review,,b9acf1aceab3-42946fa7
 contributions,config.sidebar.position.enumDescriptions.1,,,Show the sidebar on the right side of the editor,Mostrar la barra lateral a la derecha del editor,needs_review,,47699d5b74bd-6a66d591
@@ -118,7 +118,7 @@ contributions,config.spellCheck.language.enumDescriptions.0,,,English (United St
 contributions,config.spellCheck.language.enumDescriptions.1,,,English (United Kingdom),Inglés (Reino Unido),needs_review,,e21c1c71c05b-5a1ebd27
 contributions,config.spellCheck.language.description,,,Which English dictionary the spell checker uses.,Diccionario de inglés que usa el corrector ortográfico.,needs_review,,802d70439d28-f43599d5
 contributions,config.spellCheck.ignoreCodeBlocks.description,,,Skip fenced code blocks (including mermaid diagrams) and `inline code` when spell checking. Links and [[wikilinks]] are always skipped.,Omite los bloques de código delimitados (incluidos los diagramas mermaid) y el `inline code` al revisar la ortografía. Los enlaces y los [[wikilinks]] se omiten siempre.,needs_review,,79037e7a1ef6-3516f5b1
-contributions,config.spellCheck.userWords.description,,,"Custom dictionary — words the spell checker should always accept. Right-click a flagged word and choose ""Add to Dictionary"" to add to this list. Words configured for the Code Spell Checker extension (cSpell.words) are also honoured, read-only.","Diccionario personalizado: palabras que el corrector ortográfico debe aceptar siempre. Haga clic con el botón derecho en una palabra marcada y elija «Agregar al diccionario» para añadirla a esta lista. También se respetan, en solo lectura, las palabras configuradas para la extensión Code Spell Checker (cSpell.words).",needs_review,,e5db618cd2ba-a7c731a7
+contributions,config.spellCheck.userWords.description,,,"Custom dictionary — words the spell checker should always accept. Right-click a flagged word and choose ""Add to Dictionary"" to add to this list. Words configured for the Code Spell Checker extension (cSpell.words) are also honoured, read-only.","Diccionario personalizado: palabras que el corrector ortográfico debe aceptar siempre. Haga clic con el botón derecho en una palabra marcada y elija “Agregar al diccionario” para añadirla a esta lista. También se respetan, en solo lectura, las palabras configuradas para la extensión Code Spell Checker (cSpell.words).",needs_review,,e5db618cd2ba-f63955ea
 contributions,config.slashCommands.enabled.description,,,Show the slash command menu when typing / at the start of a line or after whitespace.,Muestra el menú de comandos de barra al escribir / al principio de una línea o después de un espacio.,needs_review,,ca642a2df5d2-1c842444
 contributions,config.slashCommands.dateFormat.enumDescriptions.0,,,2026-09-26,2026-09-26,needs_review,,4c1c27e479a5-65f33aca
 contributions,config.slashCommands.dateFormat.enumDescriptions.1,,,"September 26, 2026","September 26, 2026",needs_review,,c8330f927dec-892ed82e
@@ -150,7 +150,7 @@ contributions,config.ai.docs.markdownDescription,,,Advanced options for answerin
 contributions,config.ai.docs.maxHops.markdownDescription,,,Navigation calls before the answer.,Llamadas de navegación antes de la respuesta.,needs_review,,cdaafef018f6-a88e0439
 contributions,config.ai.docs.sourceShare.markdownDescription,,,Percent of the model's context the sent sections may take.,Porcentaje del contexto del modelo que pueden ocupar las secciones enviadas.,needs_review,,d9e6e9f765ab-b9260be5
 contributions,config.ai.docs.navigateBy.markdownDescription,,,Whether the model asks for sections (`page#heading`) or whole pages.,Indica si el modelo pide secciones (`page#heading`) o páginas completas.,needs_review,,681a13b52ea6-b5892341
-extension,"""#{0}"" appears multiple times in this document — links may need manual review after renaming.",,,"""#{0}"" appears multiple times in this document — links may need manual review after renaming.",«#{0}» aparece varias veces en este documento: puede que tenga que revisar los enlaces a mano después de cambiar el nombre.,needs_review,,a2bbe8fb4b28-73601c25
+extension,"""#{0}"" appears multiple times in this document — links may need manual review after renaming.",,,"""#{0}"" appears multiple times in this document — links may need manual review after renaming.",“#{0}” aparece varias veces en este documento: puede que tenga que revisar los enlaces a mano después de cambiar el nombre.,needs_review,,a2bbe8fb4b28-954b86b4
 extension,1 document,,,1 document,1 documento,needs_review,,a03bda87b010-0f71a60e
 extension,A WYSIWYG markdown editor for VS Code.,,,A WYSIWYG markdown editor for VS Code.,Un editor WYSIWYG de Markdown para VS Code.,needs_review,,785be16cc5ad-51096e51
 extension,A note from Mike,,,A note from Mike,Una nota de Mike,needs_review,,06c1804fd3af-c313c462
@@ -197,7 +197,7 @@ extension,Don't ask again,,,Don't ask again,No volver a preguntar,needs_review,,
 extension,Editor only (recommended),,,Editor only (recommended),Solo el editor (recomendado),needs_review,,c6b1958669ca-cc938529
 extension,Empty/Alt text option: insert images with empty alt text,,Alt text option: insert images with empty alt text,Empty,Vacío,needs_review,,4529be0155a3-d22e8689
 extension,Enable image paste & drop,,,Enable image paste & drop,Habilitar pegar y soltar imágenes,needs_review,,5a87da3a5f28-66f1d269
-extension,"Engine kind ""{0}"" is not supported by this version.",,,"Engine kind ""{0}"" is not supported by this version.",Esta versión no admite el tipo de motor «{0}».,needs_review,,46a3a342af1e-9c6264d2
+extension,"Engine kind ""{0}"" is not supported by this version.",,,"Engine kind ""{0}"" is not supported by this version.",Esta versión no admite el tipo de motor “{0}”.,needs_review,,46a3a342af1e-f0d88a6e
 extension,Estimated reading time,,,Estimated reading time,Tiempo de lectura estimado,needs_review,,f86a5b8057fb-df1f8ae5
 extension,Export as HTML,,,Export as HTML,Exportar como HTML,needs_review,,242cfe770603-2bc6aab0
 extension,Export expired,,,Export expired,La exportación ha caducado,needs_review,,b0ba96f08436-ebaa64a6
@@ -244,9 +244,9 @@ extension,MikeDown is made by one person. A review or a word to a colleague goes
 extension,MikeDown is now your default editor for Markdown files.,,,MikeDown is now your default editor for Markdown files.,MikeDown es ahora su editor predeterminado para los archivos Markdown.,needs_review,,2b77088b76fe-4d5568fe
 extension,MikeDown sends the text you ask about for AI writing help.,,,MikeDown sends the text you ask about for AI writing help.,MikeDown envía el texto sobre el que pregunta para ayudarle a escribir con IA.,needs_review,,265ec42f3733-24c26a3a
 extension,MikeDown settings saved.,,,MikeDown settings saved.,Se guardó la configuración de MikeDown.,needs_review,,4176947ba4a5-ed26caaa
-extension,"MikeDown: cannot create ""{0}"" — invalid path.",,,"MikeDown: cannot create ""{0}"" — invalid path.",MikeDown: no se puede crear «{0}»: la ruta no es válida.,needs_review,,53ccee5e215e-09350214
-extension,"MikeDown: could not create ""{0}"".",,,"MikeDown: could not create ""{0}"".",MikeDown: no se pudo crear «{0}».,needs_review,,6c4c59bdf6ef-a935497f
-extension,"MikeDown: could not save setting ""{0}"": {1}",,,"MikeDown: could not save setting ""{0}"": {1}",MikeDown: no se pudo guardar la opción «{0}»: {1},needs_review,,c74a71262b76-3092cafe
+extension,"MikeDown: cannot create ""{0}"" — invalid path.",,,"MikeDown: cannot create ""{0}"" — invalid path.",MikeDown: no se puede crear “{0}”: la ruta no es válida.,needs_review,,53ccee5e215e-9d368520
+extension,"MikeDown: could not create ""{0}"".",,,"MikeDown: could not create ""{0}"".",MikeDown: no se pudo crear “{0}”.,needs_review,,6c4c59bdf6ef-1aa0084e
+extension,"MikeDown: could not save setting ""{0}"": {1}",,,"MikeDown: could not save setting ""{0}"": {1}",MikeDown: no se pudo guardar la opción “{0}”: {1},needs_review,,c74a71262b76-758d7854
 extension,MikeDown: created {0},,,MikeDown: created {0},MikeDown: se creó {0},needs_review,,e491d3220f68-83e2f648
 extension,"MikeDown: open a folder first, or type the path of the folder to add.",,,"MikeDown: open a folder first, or type the path of the folder to add.",MikeDown: abra primero una carpeta o escriba la ruta de la carpeta que quiere agregar.,needs_review,,cd81e0fb5b52-d1b8503d
 extension,MikeDown: removed {0} unreferenced image,,,MikeDown: removed {0} unreferenced image,MikeDown: se eliminó {0} imagen sin referencias,needs_review,,c2705677ff85-4481a81d
@@ -254,7 +254,7 @@ extension,MikeDown: removed {0} unreferenced images,,,MikeDown: removed {0} unre
 extension,MikeDown: resized to {0}% ({1}),,,MikeDown: resized to {0}% ({1}),MikeDown: se cambió el tamaño al {0} % ({1}),needs_review,,47b7fc023f10-65066e60
 extension,MikeDown: save the document before pasting an image so the file can be written next to it.,,,MikeDown: save the document before pasting an image so the file can be written next to it.,"MikeDown: guarde el documento antes de pegar una imagen, para que el archivo se pueda escribir junto a él.",needs_review,,7cf8ad04f0fc-eb9bb7f9
 extension,MikeDown: testing AI engines,,,MikeDown: testing AI engines,MikeDown: probando los motores de IA,needs_review,,2f4a9a426970-b2f6ca26
-extension,"MikeDown: this workspace turns ""Allow cloud"" off, so cloud AI engines stay blocked here.",,,"MikeDown: this workspace turns ""Allow cloud"" off, so cloud AI engines stay blocked here.","MikeDown: esta área de trabajo desactiva «Permitir motores en la nube», así que los motores de IA en la nube siguen bloqueados aquí.",needs_review,,72eb62ece2df-028481af
+extension,"MikeDown: this workspace turns ""Allow cloud"" off, so cloud AI engines stay blocked here.",,,"MikeDown: this workspace turns ""Allow cloud"" off, so cloud AI engines stay blocked here.","MikeDown: esta área de trabajo desactiva “Permitir motores en la nube”, así que los motores de IA en la nube siguen bloqueados aquí.",needs_review,,72eb62ece2df-569710d8
 extension,Never fix links,,,Never fix links,No corregir nunca los enlaces,needs_review,,b956a6e4e99f-c7cddc7c
 extension,"Next AI request goes to {0} (cloud), model {1}. Click for AI settings.",,,"Next AI request goes to {0} (cloud), model {1}. Click for AI settings.","La próxima solicitud de IA irá a {0} (nube), con el modelo {1}. Haga clic para abrir la configuración de IA.",needs_review,,0de5b2acc96d-f2602587
 extension,"Next AI request goes to {0} (local), model {1}. Click for AI settings.",,,"Next AI request goes to {0} (local), model {1}. Click for AI settings.","La próxima solicitud de IA irá a {0} (local), con el modelo {1}. Haga clic para abrir la configuración de IA.",needs_review,,66ac87bd4f73-c067efaa
@@ -302,15 +302,15 @@ extension,Saving documentation bases is not available.,,,Saving documentation ba
 extension,Selection word / character count,,,Selection word / character count,Recuento de palabras / caracteres de la selección,needs_review,,3542479b8bce-a0ff4d2e
 extension,Sending text to {0} was not allowed for this workspace.,,,Sending text to {0} was not allowed for this workspace.,No se permitió enviar texto a {0} en esta área de trabajo.,needs_review,,bf6183f37e69-75588ff4
 extension,Sending text to {0} was turned off for this workspace.,,,Sending text to {0} was turned off for this workspace.,Se desactivó el envío de texto a {0} en esta área de trabajo.,needs_review,,ea21146b8659-7a5a4a70
-extension,Show Support MikeDown link in sidebar,,,Show Support MikeDown link in sidebar,Mostrar el enlace «Apoyar a MikeDown» en la barra lateral,needs_review,,c17ed506b619-6010343a
+extension,Show Support MikeDown link in sidebar,,,Show Support MikeDown link in sidebar,Mostrar el enlace “Apoyar a MikeDown” en la barra lateral,needs_review,,c17ed506b619-02a9d309
 extension,Slash commands are turned off. You can turn them back on in MikeDown Settings → Behavior.,,,Slash commands are turned off. You can turn them back on in MikeDown Settings → Behavior.,Los comandos de barra están desactivados. Puede volver a activarlos en Configuración de MikeDown → Comportamiento.,needs_review,,7e60661d7b4f-e3c2aba0
 extension,Start hidden,,,Start hidden,Empezar oculta,needs_review,,b0e485a8e7cb-8bf711ad
 extension,Support MikeDown,,,Support MikeDown,Apoyar a MikeDown,needs_review,,db9fb8a4c260-30e32fae
 extension,Tell a colleague,,,Tell a colleague,Recomendarlo a un colega,needs_review,,510676c098d1-aa39abfa
 extension,That Copilot model is no longer available.,,,That Copilot model is no longer available.,Ese modelo de Copilot ya no está disponible.,needs_review,,add7cf2caec5-e717bcf2
 extension,That engine is no longer in the AI settings.,,,That engine is no longer in the AI settings.,Ese motor ya no está en la configuración de IA.,needs_review,,759a064e3f2d-1be991a3
-extension,"The documentation base ""{0}"" has no folder that can be read (Root not found).",,,"The documentation base ""{0}"" has no folder that can be read (Root not found).",La base de documentación «{0}» no tiene ninguna carpeta que se pueda leer (No se encontró la carpeta raíz).,needs_review,,5cb14def48f8-9cf51380
-extension,"The documentation base ""{0}"" is turned off.",,,"The documentation base ""{0}"" is turned off.",La base de documentación «{0}» está desactivada.,needs_review,,9483c1eff46e-fd9be94b
+extension,"The documentation base ""{0}"" has no folder that can be read (Root not found).",,,"The documentation base ""{0}"" has no folder that can be read (Root not found).",La base de documentación “{0}” no tiene ninguna carpeta que se pueda leer (No se encontró la carpeta raíz).,needs_review,,5cb14def48f8-1389d73e
+extension,"The documentation base ""{0}"" is turned off.",,,"The documentation base ""{0}"" is turned off.",La base de documentación “{0}” está desactivada.,needs_review,,9483c1eff46e-8c056f79
 extension,The file has been modified externally. Do you want to reload it? Your unsaved changes will be lost.,,,The file has been modified externally. Do you want to reload it? Your unsaved changes will be lost.,El archivo se modificó fuera del editor. ¿Quiere recargarlo? Se perderán los cambios sin guardar.,needs_review,,a97bd2716921-8cc324a4
 extension,The routed engine is no longer in the AI settings.,,,The routed engine is no longer in the AI settings.,El motor asignado ya no está en la configuración de IA.,needs_review,,8f43df675b1c-867cdbb3
 extension,Theme toggle scope,,,Theme toggle scope,Alcance del cambio de tema,needs_review,,644296329580-4b93ebf1
@@ -351,8 +351,8 @@ extension,{0} closed the stream before the answer was complete.,,,{0} closed the
 extension,{0} did not answer with JSON.,,,{0} did not answer with JSON.,{0} no respondió con JSON.,needs_review,,380879fe0934-ec8257da
 extension,{0} documents,,,{0} documents,{0} documentos,needs_review,,59d2b9cee7d1-871ea370
 extension,{0} has no embeddings endpoint.,,,{0} has no embeddings endpoint.,{0} no tiene un punto de conexión de embeddings.,needs_review,,fc4686522e25-4b559c4e
-extension,"{0} has no model ""{1}"" in the AI settings.",,,"{0} has no model ""{1}"" in the AI settings.",{0} no tiene ningún modelo «{1}» en la configuración de IA.,needs_review,,afc05cd9d36d-32cdd1f5
-extension,{0} is a cloud engine and Allow cloud is off.,,,{0} is a cloud engine and Allow cloud is off.,{0} es un motor en la nube y «Permitir motores en la nube» está desactivado.,needs_review,,ab5231872f9c-7be02d12
+extension,"{0} has no model ""{1}"" in the AI settings.",,,"{0} has no model ""{1}"" in the AI settings.",{0} no tiene ningún modelo “{1}” en la configuración de IA.,needs_review,,afc05cd9d36d-75bce41c
+extension,{0} is a cloud engine and Allow cloud is off.,,,{0} is a cloud engine and Allow cloud is off.,{0} es un motor en la nube y “Permitir motores en la nube” está desactivado.,needs_review,,ab5231872f9c-5931436b
 extension,{0} is turned off.,,,{0} is turned off.,{0} está desactivado.,needs_review,,845ecb2389f9-8b3f05b6
 extension,{0} min read,,,{0} min read,{0} min de lectura,needs_review,,c5efa796bf42-b6f1ea31
 extension,{0} moved between local and cloud during this turn. Ask again.,,,{0} moved between local and cloud during this turn. Ask again.,"{0} pasó de local a la nube, o al revés, durante este turno. Vuelva a preguntar.",needs_review,,efcd8002019a-ace5acc1
@@ -535,9 +535,9 @@ editor,Ask your documentation…,,,Ask your documentation…,Pregunte a su docum
 editor,Audience,,,Audience,Público,needs_review,,03dfcaf21a1d-7135869a
 editor,Auto (detected: cloud),,,Auto (detected: cloud),Automático (detectado: nube),needs_review,,b49afd28ebc1-80c96e90
 editor,Auto (detected: local),,,Auto (detected: local),Automático (detectado: local),needs_review,,d471d7214612-88172208
-editor,Auto decides from the address. Cloud engines need Allow cloud.,,,Auto decides from the address. Cloud engines need Allow cloud.,Automático decide según la dirección. Los motores en la nube necesitan «Permitir motores en la nube».,needs_review,,cbd9565d80e9-4eab8574
+editor,Auto decides from the address. Cloud engines need Allow cloud.,,,Auto decides from the address. Cloud engines need Allow cloud.,Automático decide según la dirección. Los motores en la nube necesitan “Permitir motores en la nube”.,needs_review,,cbd9565d80e9-4fd7c8f1
 editor,Automatic,,,Automatic,Automático,needs_review,,92314510edbd-b803f24d
-editor,Automatic suggests as you pause. Manual shortcut suggests only when you press the shortcut.,,,Automatic suggests as you pause. Manual shortcut suggests only when you press the shortcut.,Automático sugiere cuando hace una pausa. Con atajo manual solo sugiere cuando pulsa el atajo.,needs_review,,ba790f532023-e1821e9c
+editor,Automatic suggests as you pause. Manual shortcut suggests only when you press the shortcut.,,,Automatic suggests as you pause. Manual shortcut suggests only when you press the shortcut.,Automático sugiere cuando hace una pausa. Con atajo manual solo sugiere cuando presiona el atajo.,needs_review,,ba790f532023-43a16f83
 editor,Back,,,Back,Atrás,needs_review,,48c2abdc3512-f9618693
 editor,Back (Esc),,,Back (Esc),Atrás (Esc),needs_review,,ac6be6a45838-8933bae7
 editor,Back to the list,,,Back to the list,Volver a la lista,needs_review,,96a399e878f3-87875c7a
@@ -551,7 +551,7 @@ editor,Basic blocks,,,Basic blocks,Bloques básicos,needs_review,,df80c824353f-a
 editor,Becomes the default route once you pick it.,,,Becomes the default route once you pick it.,Será la ruta predeterminada en cuanto la elija.,needs_review,,d4690fe23518-7eef8ed9
 editor,Behavior,,,Behavior,Comportamiento,needs_review,,2f278be286ca-44761c55
 editor,Big section heading,,,Big section heading,Título de sección grande,needs_review,,90d4983093f5-9b15949c
-editor,Blocked by Allow cloud.,,,Blocked by Allow cloud.,Bloqueado por «Permitir motores en la nube».,needs_review,,21c9b59ecbd0-8b55f910
+editor,Blocked by Allow cloud.,,,Blocked by Allow cloud.,Bloqueado por “Permitir motores en la nube”.,needs_review,,21c9b59ecbd0-31ca37a9
 editor,Blockquote,,,Blockquote,Cita,needs_review,,0d05c52c1506-0b39477f
 editor,Body text looks like this in the editor.,,,Body text looks like this in the editor.,El texto del cuerpo se ve así en el editor.,needs_review,,d029f8b8fbf1-85e96170
 editor,Bold,,,Bold,Negrita,needs_review,,02ef72c377c8-bd4d2fd1
@@ -711,7 +711,7 @@ editor,Default: {0},,,Default: {0},Predeterminado: {0},needs_review,,5885e79b954
 editor,"Default: {0}. To change it, choose Use by default on another engine, or pick the default model under Tasks.",,,"Default: {0}. To change it, choose Use by default on another engine, or pick the default model under Tasks.","Predeterminado: {0}. Para cambiarlo, elija Usar por defecto en otro motor o elija el modelo predeterminado en Tareas.",needs_review,,f6c33a4084a3-8b9d66d3
 editor,Delay (ms),,,Delay (ms),Retraso (ms),needs_review,,9abf9c5ca201-b454446c
 editor,Delete,,,Delete,Eliminar,needs_review,,98ba143a5c3d-c9894cf0
-editor,"Delete ""{0}""",,,"Delete ""{0}""",Eliminar «{0}»,needs_review,,7ea53e722c7d-d90825f1
+editor,"Delete ""{0}""",,,"Delete ""{0}""",Eliminar “{0}”,needs_review,,7ea53e722c7d-7f4c2bfe
 editor,Delete Row,,,Delete Row,Eliminar fila,needs_review,,30b1ac7e52ef-a0df9237
 editor,Delete Table,,,Delete Table,Eliminar tabla,needs_review,,2fa2e711742d-849738b3
 editor,Delete code block,,,Delete code block,Eliminar bloque de código,needs_review,,e03ff7f3627a-08d4cc3c
@@ -724,7 +724,7 @@ editor,Delete {0}?,,,Delete {0}?,¿Eliminar {0}?,needs_review,,d9a95464f88b-6d1b
 editor,Delete {0}? Routes to it are cleared and its stored API key is removed when you choose Done.,,,Delete {0}? Routes to it are cleared and its stored API key is removed when you choose Done.,¿Eliminar {0}? Las rutas hacia él se borran y su clave de API guardada se elimina al elegir Listo.,needs_review,,295d89e8a154-3b4c0071
 editor,Delete {0}? Routes to it are cleared when you choose Done.,,,Delete {0}? Routes to it are cleared when you choose Done.,¿Eliminar {0}? Las rutas hacia él se borran al elegir Listo.,needs_review,,78f9560658cd-938e64d3
 editor,Deleted {0}. Choose Done to apply.,,,Deleted {0}. Choose Done to apply.,Se eliminó {0}. Elija Listo para aplicar.,needs_review,,e29d95c87ca9-3aee0257
-editor,"Describe a change, e.g. ""make it friendlier""",,,"Describe a change, e.g. ""make it friendlier""","Describa un cambio, p. ej. «hazlo más cercano»",needs_review,,726fa2f9b735-a14cbbd6
+editor,"Describe a change, e.g. ""make it friendlier""",,,"Describe a change, e.g. ""make it friendlier""","Describa un cambio, p. ej. “hágalo más cercano”",needs_review,,726fa2f9b735-1671742a
 editor,Describe pasted images for their alt text.,,,Describe pasted images for their alt text.,Describir las imágenes pegadas para su texto alternativo.,needs_review,,134f3131baaf-93971cdf
 editor,Describe the image,,,Describe the image,Describa la imagen,needs_review,,e9e37dbf703d-26e7506f
 editor,Describe the image (optional),,,Describe the image (optional),Describa la imagen (opcional),needs_review,,59cd63cbc859-4178f1b3
@@ -1050,7 +1050,7 @@ editor,Match Case,,,Match Case,Coincidir mayúsculas y minúsculas,needs_review,
 editor,Math Block,,,Math Block,Bloque de fórmula,needs_review,,444a975d4f22-7978666d
 editor,Max hops,,,Max hops,Máximo de saltos,needs_review,,9960a8a81ecb-41f102dc
 editor,Max tokens,,,Max tokens,Máximo de tokens,needs_review,,be49a1f0552b-391ae6e2
-editor,"Max width of the editor content area. Use ""100%"" for full width or a value like ""800px"".",,,"Max width of the editor content area. Use ""100%"" for full width or a value like ""800px"".",Ancho máximo del área de contenido del editor. Use «100%» para el ancho completo o un valor como «800px».,needs_review,,9b4f1be6b94a-c2920058
+editor,"Max width of the editor content area. Use ""100%"" for full width or a value like ""800px"".",,,"Max width of the editor content area. Use ""100%"" for full width or a value like ""800px"".",Ancho máximo del área de contenido del editor. Use “100%” para el ancho completo o un valor como “800px”.,needs_review,,9b4f1be6b94a-9b7482cd
 editor,May be sent to cloud engines,,,May be sent to cloud engines,Puede enviarse a motores en la nube,needs_review,,267cfd5874b5-2906b495
 editor,May go to cloud,,,May go to cloud,Puede ir a la nube,needs_review,,041804f7b40f-1d9c7740
 editor,Med,,,Med,Med.,needs_review,,2ace3c00ce4b-5214d4ac
@@ -1097,7 +1097,7 @@ editor,Narrow (650px),,,Narrow (650px),Estrecho (650 px),needs_review,,7f54b18da
 editor,Navigate by,,,Navigate by,Navegar por,needs_review,,9618a4c4fd9f-e39d37f8
 editor,Navigate in current tab,,,Navigate in current tab,Navegar en la pestaña actual,needs_review,,32e2b149b46a-03842931
 editor,Near the limit of this machine’s memory: it may run slowly.,,,Near the limit of this machine’s memory: it may run slowly.,Cerca del límite de la memoria de este equipo: puede funcionar con lentitud.,needs_review,,fc208ceb9fbe-d452338b
-editor,"Networks and host names that count as local, so an engine there never needs Allow cloud.",,,"Networks and host names that count as local, so an engine there never needs Allow cloud.","Redes y nombres de host que se consideran locales, de modo que un motor ahí nunca necesita «Permitir motores en la nube».",needs_review,,81445b87dfac-333ba6a8
+editor,"Networks and host names that count as local, so an engine there never needs Allow cloud.",,,"Networks and host names that count as local, so an engine there never needs Allow cloud.","Redes y nombres de host que se consideran locales, de modo que un motor ahí nunca necesita “Permitir motores en la nube”.",needs_review,,81445b87dfac-564998ae
 editor,"Never sends suggestions to a cloud engine, even when one is set for this task.",,,"Never sends suggestions to a cloud engine, even when one is set for this task.","Nunca envía sugerencias a un motor en la nube, aunque haya uno definido para esta tarea.",needs_review,,fc2711c47050-4d1ba714
 editor,Next (Enter),,,Next (Enter),Siguiente (Enter),needs_review,,a56d62959098-2df4434c
 editor,Next / Previous Cell,,,Next / Previous Cell,Celda siguiente / anterior,needs_review,,a3b01c32c3a4-a49b6f23
@@ -1117,7 +1117,7 @@ editor,No engine answered.,,,No engine answered.,Ningún motor respondió.,needs
 editor,No engine can rewrite right now,,,No engine can rewrite right now,Ningún motor puede reescribir ahora,needs_review,,3a26b3f8359b-f7fb9a0a
 editor,No engines yet,,,No engines yet,Aún no hay motores,needs_review,,5e66ac78775d-eff86037
 editor,No fallback can serve it either.,,,No fallback can serve it either.,Tampoco una reserva puede atenderla.,needs_review,,62f53f5516e1-1cb90123
-editor,No file named “{0}” in the workspace,,,No file named “{0}” in the workspace,No hay ningún archivo llamado «{0}» en el área de trabajo,needs_review,,4277e4d1dbef-4c8fa897
+editor,No file named “{0}” in the workspace,,,No file named “{0}” in the workspace,No hay ningún archivo llamado “{0}” en el área de trabajo,needs_review,,4277e4d1dbef-d7c316ff
 editor,No headings yet,,,No headings yet,Aún no hay títulos,needs_review,,3eb92e35fbd1-6d6a2fd6
 editor,No home document,,,No home document,Sin documento de inicio,needs_review,,a5e62380eff8-fcbf12ae
 editor,No key: VS Code signs in to GitHub Copilot for you. Needs a Copilot plan and the GitHub Copilot Chat extension.,,,No key: VS Code signs in to GitHub Copilot for you. Needs a Copilot plan and the GitHub Copilot Chat extension.,Sin clave: VS Code inicia sesión en GitHub Copilot por usted. Requiere un plan de Copilot y la extensión GitHub Copilot Chat.,needs_review,,0719a5da64b2-1f15093f
@@ -1127,7 +1127,7 @@ editor,No matches,,,No matches,Sin coincidencias,needs_review,,792c94fc60bd-919f
 editor,No model can serve this,,,No model can serve this,Ningún modelo puede atender esto,needs_review,,0589db848f0b-266cb3f0
 editor,No model can serve this yet. {0},,,No model can serve this yet. {0},Ningún modelo puede atender esto todavía. {0},needs_review,,dfd7029d6934-6de7096b
 editor,No model here can be the default yet. Pick or add a chat model first.,,,No model here can be the default yet. Pick or add a chat model first.,Aún no hay ningún modelo que pueda ser el predeterminado. Elija o agregue primero un modelo de chat.,needs_review,,5d907d7efac0-74802932
-editor,No model matches “{0}”. Press Enter to add it by id.,,,No model matches “{0}”. Press Enter to add it by id.,Ningún modelo coincide con «{0}». Pulse Enter para agregarlo por id.,needs_review,,fd8985fd6ccd-178cd5d3
+editor,No model matches “{0}”. Press Enter to add it by id.,,,No model matches “{0}”. Press Enter to add it by id.,Ningún modelo coincide con “{0}”. Presione Enter para agregarlo por id.,needs_review,,fd8985fd6ccd-8cb4f3e3
 editor,No models yet,,,No models yet,Aún no hay modelos,needs_review,,ae03bd76c62e-71e184ea
 editor,"No models yet. Fetch them from the server, or type an id.",,,"No models yet. Fetch them from the server, or type an id.",Aún no hay modelos. Obténgalos del servidor o escriba un id.,needs_review,,92c081ca37f2-22295b5a
 editor,No models yet. Fetch them from the server.,,,No models yet. Fetch them from the server.,Aún no hay modelos. Obténlos del servidor.,needs_review,,35f1f0f09116-9e5cef77
@@ -1138,7 +1138,7 @@ editor,No sources cited,,,No sources cited,No se citó ninguna fuente,needs_revi
 editor,No suggestions,,,No suggestions,Sin sugerencias,needs_review,,48b9734fa7d0-f76ae69e
 editor,No tags.,,,No tags.,Sin etiquetas.,needs_review,,5208423bd542-ee5250e8
 editor,No usable answer,,,No usable answer,Ninguna respuesta utilizable,needs_review,,82496e5633f1-b3b84585
-editor,No words match “{0}”.,,,No words match “{0}”.,Ninguna palabra coincide con «{0}».,needs_review,,a1a0f4f3de9c-d506f924
+editor,No words match “{0}”.,,,No words match “{0}”.,Ninguna palabra coincide con “{0}”.,needs_review,,a1a0f4f3de9c-3301fde0
 editor,None,,,None,Ninguno,needs_review,,12bcda26a90c-9e3fc69d
 editor,None set,,,None set,Sin definir,needs_review,,f539d857d2c4-fd76a2eb
 editor,None yet,,,None yet,Ninguno todavía,needs_review,,09282bd94123-f0ff655e
@@ -1209,9 +1209,9 @@ editor,Original,,,Original,Original,needs_review,,1f06f071ca4a-88d759ea
 editor,Other language,,,Other language,Otro idioma,needs_review,,c3e73aaef7b3-e7ef1077
 editor,Other…,,,Other…,Otro…,needs_review,,7212ebd47741-c4119f2a
 editor,Outline,,,Outline,Esquema,needs_review,,2a3782794e6b-cd99483a
-editor,Outline ready. Press Enter to insert or Escape to cancel.,,,Outline ready. Press Enter to insert or Escape to cancel.,Esquema listo. Pulse Enter para insertar o Esc para cancelar.,needs_review,,754f2c31d6d5-5e7275c7
+editor,Outline ready. Press Enter to insert or Escape to cancel.,,,Outline ready. Press Enter to insert or Escape to cancel.,Esquema listo. Presione Enter para insertar o Esc para cancelar.,needs_review,,754f2c31d6d5-0ac44a43
 editor,Overrides,,,Overrides,Anulaciones,needs_review,,7dcd8e6f0e7b-fb35a01e
-editor,"Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump! 0123456789 — ""quotes"" & more.",,,"Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump! 0123456789 — ""quotes"" & more.",El veloz murciélago hindú comía feliz cardillo y kiwi. 0123456789 — «comillas» y más.,needs_review,,bd41b731add9-d4156ac9
+editor,"Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump! 0123456789 — ""quotes"" & more.",,,"Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump! 0123456789 — ""quotes"" & more.",El veloz murciélago hindú comía feliz cardillo y kiwi. 0123456789 — “comillas” y más.,needs_review,,bd41b731add9-293a4916
 editor,"Pad every cell of a Markdown table to its column's width, so the pipes line up in the source. Changes the file text only; the table looks the same here.",,,"Pad every cell of a Markdown table to its column's width, so the pipes line up in the source. Changes the file text only; the table looks the same here.","Rellena cada celda de una tabla de Markdown hasta el ancho de su columna, para que las barras queden alineadas en el código fuente. Solo cambia el texto del archivo; la tabla se ve igual aquí.",needs_review,,c15696718417-68f965ba
 editor,Page,,,Page,Página,needs_review,,493422ae11b6-8f63f4d7
 editor,Pages,,,Pages,Páginas,needs_review,,68a750dd45e2-4a8f019d
@@ -1272,7 +1272,7 @@ editor,"Reference at the cursor, note at the end of the document",,,"Reference a
 editor,Refresh,,,Refresh,Actualizar,needs_review,,d739df7da799-fe5f6628
 editor,Refresh models,,,Refresh models,Actualizar modelos,needs_review,,d5a625e577e9-dfaa8a9e
 editor,Remove,,,Remove,Quitar,needs_review,,002c5f480933-f039f4a8
-editor,"Remove ""{0}""",,,"Remove ""{0}""",Quitar «{0}»,needs_review,,959fefd0dfab-e38a1c70
+editor,"Remove ""{0}""",,,"Remove ""{0}""",Quitar “{0}”,needs_review,,959fefd0dfab-aea4b28e
 editor,Remove Column,,,Remove Column,Quitar columna,needs_review,,9bdf6f1870da-793a6dba
 editor,Remove Image,,,Remove Image,Quitar imagen,needs_review,,6df94e71bec9-e58f59d9
 editor,Remove Link,,,Remove Link,Quitar enlace,needs_review,,72a0c46be32d-f99363d1
@@ -1310,9 +1310,9 @@ editor,Reset Font Size ({0}px),,,Reset Font Size ({0}px),Restablecer tamaño de 
 editor,Reset Toolbar,,,Reset Toolbar,Restablecer barra de herramientas,needs_review,,36bbd69c3d80-3f6bfd6a
 editor,Reset Zoom,,,Reset Zoom,Restablecer zoom,needs_review,,bc39ec254991-51e29d2f
 editor,Reset to Default,,,Reset to Default,Restablecer valores predeterminados,needs_review,,220976b02805-a6f36eba
-editor,Resize 25%,,,Resize 25%,Redimensionar al 25 %,needs_review,,d45b7c68a90b-4ce55482
-editor,Resize 50%,,,Resize 50%,Redimensionar al 50 %,needs_review,,79b7c63c7138-922e4190
-editor,Resize 75%,,,Resize 75%,Redimensionar al 75 %,needs_review,,f9b939e83f73-9fee9d98
+editor,Resize 25%,,,Resize 25%,Redimensionar al 25%,needs_review,,d45b7c68a90b-d52848cb
+editor,Resize 50%,,,Resize 50%,Redimensionar al 50%,needs_review,,79b7c63c7138-1b2709c6
+editor,Resize 75%,,,Resize 75%,Redimensionar al 75%,needs_review,,f9b939e83f73-e171fdfb
 editor,Resize failed: {0},,,Resize failed: {0},Error al redimensionar: {0},needs_review,,24770056ed4c-f0dc1133
 editor,Resize sidebar,,,Resize sidebar,Cambiar el tamaño de la barra lateral,needs_review,,1012d662b443-edb67347
 editor,Resized to {0}% — original overwritten.,,,Resized to {0}% — original overwritten.,Redimensionada al {0} %: se sobrescribió el original.,needs_review,,9c71bcdc924c-730a43c4
@@ -1325,8 +1325,8 @@ editor,Rewrite,,,Rewrite,Reescribir,needs_review,,bbce69bf8d7c-c3e019f4
 editor,Rewrite Selection with AI,,,Rewrite Selection with AI,Reescribir la selección con IA,needs_review,,8fb2bfd093e3-63c792d8
 editor,Rewrite failed.,,,Rewrite failed.,Falló la reescritura.,needs_review,,c13b2331421e-f72e75ea
 editor,Rewrite options,,,Rewrite options,Opciones de reescritura,needs_review,,21ccab2e66dc-52c620d2
-editor,Rewrite ready. Press Enter to accept or Escape to cancel.,,,Rewrite ready. Press Enter to accept or Escape to cancel.,Reescritura lista. Pulse Enter para aceptar o Esc para cancelar.,needs_review,,8a503417daea-0bb242f8
-editor,Rewrite ready. Press Enter to accept or Escape to cancel. {0}.,,,Rewrite ready. Press Enter to accept or Escape to cancel. {0}.,Reescritura lista. Pulse Enter para aceptar o Esc para cancelar. {0}.,needs_review,,e6255a6de676-e801d51a
+editor,Rewrite ready. Press Enter to accept or Escape to cancel.,,,Rewrite ready. Press Enter to accept or Escape to cancel.,Reescritura lista. Presione Enter para aceptar o Esc para cancelar.,needs_review,,8a503417daea-1e96992a
+editor,Rewrite ready. Press Enter to accept or Escape to cancel. {0}.,,,Rewrite ready. Press Enter to accept or Escape to cancel. {0}.,Reescritura lista. Presione Enter para aceptar o Esc para cancelar. {0}.,needs_review,,e6255a6de676-8d3f3860
 editor,Rewrite selection,,,Rewrite selection,Reescribir selección,needs_review,,3f42d7824a97-b594a4db
 editor,Rewrite with AI,,,Rewrite with AI,Reescribir con IA,needs_review,,ff6f600136c4-a9ece55a
 editor,Rewrite · Custom,,,Rewrite · Custom,Reescribir · Personalizado,needs_review,,b15943d2dcef-b347053c
@@ -1445,13 +1445,13 @@ editor,Suggesting properties,,,Suggesting properties,Sugiriendo propiedades,need
 editor,Suggesting properties…,,,Suggesting properties…,Sugiriendo propiedades…,needs_review,,12512c363643-94f5e9d3
 editor,Suggesting titles…,,,Suggesting titles…,Sugiriendo títulos…,needs_review,,7128be7ccae5-12b67322
 editor,Suggesting…,,,Suggesting…,Sugiriendo…,needs_review,,62ca8e7b4eab-3e4608b3
-editor,"Summaries and ""what changed"". Works best with a large context window; long documents are cut and labelled.",,,"Summaries and ""what changed"". Works best with a large context window; long documents are cut and labelled.",Resúmenes y «qué cambió». Funciona mejor con una ventana de contexto grande; los documentos largos se recortan y se indica.,needs_review,,12fa73836a56-bee8f87f
+editor,"Summaries and ""what changed"". Works best with a large context window; long documents are cut and labelled.",,,"Summaries and ""what changed"". Works best with a large context window; long documents are cut and labelled.",Resúmenes y “qué cambió”. Funciona mejor con una ventana de contexto grande; los documentos largos se recortan y se indica.,needs_review,,12fa73836a56-855234f3
 editor,Summarize,,,Summarize,Resumir,needs_review,,f3b8255570f2-c7d2709a
 editor,Summarize document…,,,Summarize document…,Resumir documento…,needs_review,,67853702844d-3a932f77
 editor,Summarize with AI,,,Summarize with AI,Resumir con IA,needs_review,,dc301d558a79-74e6ad41
 editor,Summary,,,Summary,Resumen,needs_review,,1644035efde9-ed7bdc67
 editor,Summary kind,,,Summary kind,Tipo de resumen,needs_review,,298c89bbe33b-63822b9e
-editor,Summary ready. Press Enter to insert or Escape to cancel.,,,Summary ready. Press Enter to insert or Escape to cancel.,Resumen listo. Pulse Enter para insertar o Esc para cancelar.,needs_review,,7fbc63887d58-672b6818
+editor,Summary ready. Press Enter to insert or Escape to cancel.,,,Summary ready. Press Enter to insert or Escape to cancel.,Resumen listo. Presione Enter para insertar o Esc para cancelar.,needs_review,,7fbc63887d58-8efa19b2
 editor,Switch to Dark Mode,,,Switch to Dark Mode,Cambiar al modo oscuro,needs_review,,b33112e5e633-ef809033
 editor,Switch to Light Mode,,,Switch to Light Mode,Cambiar al modo claro,needs_review,,f4f934256df7-e35492f6
 editor,Switch to rich text to apply suggestions,,,Switch to rich text to apply suggestions,Cambie a texto enriquecido para aplicar las sugerencias,needs_review,,646db0b5176e-6a6f3897
@@ -1489,7 +1489,7 @@ editor,Text you ask about is sent over the internet to the provider and processe
 editor,Text you ask about is sent over the internet to the provider.,,,Text you ask about is sent over the internet to the provider.,El texto sobre el que pregunta se envía por internet al proveedor.,needs_review,,0bb324534565-f4a741e9
 editor,Text you ask about is sent over the internet to {0}.,,,Text you ask about is sent over the internet to {0}.,El texto sobre el que pregunta se envía por internet a {0}.,needs_review,,b7528d2134d6-68914d6e
 editor,Text you ask about is sent to the provider over the internet.,,,Text you ask about is sent to the provider over the internet.,El texto sobre el que pregunta se envía al proveedor por internet.,needs_review,,a6bda0525d73-35ee5e9c
-editor,That folder is already in “{0}”.,,,That folder is already in “{0}”.,Esa carpeta ya está en «{0}».,needs_review,,55fea3bbc42b-3fc5868f
+editor,That folder is already in “{0}”.,,,That folder is already in “{0}”.,Esa carpeta ya está en “{0}”.,needs_review,,55fea3bbc42b-2271af54
 editor,That local server is not one MikeDown knows.,,,That local server is not one MikeDown knows.,MikeDown no conoce ese servidor local.,needs_review,,fbf617bdaa30-09bc16c8
 editor,The AI engine did not answer. Check that the server is running and the base URL is right.,,,The AI engine did not answer. Check that the server is running and the base URL is right.,El motor de IA no respondió. Compruebe que el servidor esté en ejecución y que la URL base sea correcta.,needs_review,,5cd0d1e098d9-8641ca6e
 editor,The AI request failed.,,,The AI request failed.,Falló la solicitud de IA.,needs_review,,67a4beed9630-7754f794
@@ -1527,7 +1527,7 @@ editor,The request was cancelled.,,,The request was cancelled.,Se canceló la so
 editor,The route is unavailable.,,,The route is unavailable.,La ruta no está disponible.,needs_review,,efa65181dd06-76c6b6ac
 editor,The routed engine no longer exists.,,,The routed engine no longer exists.,El motor de la ruta ya no existe.,needs_review,,12e5421db235-3e3d1960
 editor,The selection is {0} characters.,,,The selection is {0} characters.,La selección tiene {0} caracteres.,needs_review,,7aecf6479de5-bd5e22f2
-editor,The server address. Cloud presets fill it in.,,,The server address. Cloud presets fill it in.,La dirección del servidor. Los ajustes de proveedores en la nube la rellenan.,needs_review,,b59fd7a2bc7a-6073f0cc
+editor,The server address. Cloud presets fill it in.,,,The server address. Cloud presets fill it in.,La dirección del servidor. Los valores predefinidos de los proveedores en la nube la completan.,needs_review,,b59fd7a2bc7a-155c17eb
 editor,The server lists 1 model.,,,The server lists 1 model.,El servidor tiene 1 modelo.,needs_review,,58e78d1a5743-2f9e164c
 editor,The server lists {0} models.,,,The server lists {0} models.,El servidor tiene {0} modelos.,needs_review,,ca6c9937ecb6-10bd613e
 editor,The stream ended early.,,,The stream ended early.,La transmisión terminó antes de tiempo.,needs_review,,fb42fc465f30-5688164e
@@ -1561,8 +1561,8 @@ editor,"This record stays in memory: nothing here is stored or sent anywhere, an
 editor,"This route may not stay on this machine, so nothing was sent.",,,"This route may not stay on this machine, so nothing was sent.","Es posible que esta ruta no se quede en este equipo, así que no se envió nada.",needs_review,,0ede540075da-4d299dc5
 editor,This row cannot move down,,,This row cannot move down,Esta fila no se puede mover hacia abajo,needs_review,,37af927ff9fb-b26efdf6
 editor,This row cannot move up (the header row stays first),,,This row cannot move up (the header row stays first),Esta fila no se puede mover hacia arriba (la fila de encabezado se queda primera),needs_review,,3f98cc73fc36-f11357f2
-editor,"This task is routed to a cloud engine, and Allow cloud is off in AI settings.",,,"This task is routed to a cloud engine, and Allow cloud is off in AI settings.",Esta tarea está enrutada a un motor en la nube y «Permitir motores en la nube» está desactivado en la configuración de IA.,needs_review,,3dc66b136305-10220558
-editor,"This version does not support the engine kind ""{0}"". It is kept, but never used.",,,"This version does not support the engine kind ""{0}"". It is kept, but never used.","Esta versión no admite el tipo de motor «{0}». Se conserva, pero nunca se usa.",needs_review,,665fd0bf5e97-2b711eda
+editor,"This task is routed to a cloud engine, and Allow cloud is off in AI settings.",,,"This task is routed to a cloud engine, and Allow cloud is off in AI settings.",Esta tarea está enrutada a un motor en la nube y “Permitir motores en la nube” está desactivado en la configuración de IA.,needs_review,,3dc66b136305-6ced1b1d
+editor,"This version does not support the engine kind ""{0}"". It is kept, but never used.",,,"This version does not support the engine kind ""{0}"". It is kept, but never used.","Esta versión no admite el tipo de motor “{0}”. Se conserva, pero nunca se usa.",needs_review,,665fd0bf5e97-d03caf07
 editor,Through your Copilot plan in VS Code. {0},,,Through your Copilot plan in VS Code. {0},Con su plan de Copilot en VS Code. {0},needs_review,,84aba992ffaa-3a697bd6
 editor,Time zone,,,Time zone,Zona horaria,needs_review,,f919b600ed96-43b22865
 editor,Timing,,,Timing,Tiempos,needs_review,,11f5bcb49046-1acd6290
@@ -1598,8 +1598,8 @@ editor,Translate · {0} · Whole document,,,Translate · {0} · Whole document,T
 editor,Translates the first {0}% of the document; the rest did not fit the model's context and stays as it is.,,,Translates the first {0}% of the document; the rest did not fit the model's context and stays as it is.,Traduce el primer {0} % del documento; el resto no cabía en el contexto del modelo y se queda como está.,needs_review,,86a47bd34e61-62cddb0a
 editor,Translate…,,,Translate…,Traducir…,needs_review,,4c4a83a1cc1f-7afda569
 editor,Translation,,,Translation,Traducción,needs_review,,3fd09ca70f6a-f36e5b25
-editor,Translation ready. Press Enter to accept or Escape to cancel.,,,Translation ready. Press Enter to accept or Escape to cancel.,Traducción lista. Pulse Enter para aceptar o Esc para cancelar.,needs_review,,16f54070b96b-8b8e2334
-editor,Translation ready. Press Enter to accept or Escape to cancel. {0}.,,,Translation ready. Press Enter to accept or Escape to cancel. {0}.,Traducción lista. Pulse Enter para aceptar o Esc para cancelar. {0}.,needs_review,,521254468dc1-28dd231a
+editor,Translation ready. Press Enter to accept or Escape to cancel.,,,Translation ready. Press Enter to accept or Escape to cancel.,Traducción lista. Presione Enter para aceptar o Esc para cancelar.,needs_review,,16f54070b96b-839d807f
+editor,Translation ready. Press Enter to accept or Escape to cancel. {0}.,,,Translation ready. Press Enter to accept or Escape to cancel. {0}.,Traducción lista. Presione Enter para aceptar o Esc para cancelar. {0}.,needs_review,,521254468dc1-0b45c831
 editor,Travel & Places,,,Travel & Places,Viajes y lugares,needs_review,,4211c65778db-8f19de31
 editor,Trigger,,,Trigger,Activador,needs_review,,fb58085632d3-1ad074ed
 editor,Try again,,,Try again,Intentar de nuevo,needs_review,,29a2615ed2c7-3780120d
@@ -1607,8 +1607,8 @@ editor,"Turn each feature on or off. A feature that is off disappears from the m
 editor,Turn off slash commands,,,Turn off slash commands,Desactivar los comandos de barra,needs_review,,d062b0f5d1e1-c4c18544
 editor,Turn on,,,Turn on,Activar,needs_review,,e2b9c5a1e582-8e38c257
 editor,Turn on AI,,,Turn on AI,Activar la IA,needs_review,,7431c3c2fe09-a1c3c840
-editor,Turn on Allow cloud engines to route tasks here.,,,Turn on Allow cloud engines to route tasks here.,Active «Permitir motores en la nube» para enrutar tareas aquí.,needs_review,,93748c95aaaa-5274dbbc
-editor,Turn on Allow cloud engines to use it.,,,Turn on Allow cloud engines to use it.,Active «Permitir motores en la nube» para usarlo.,needs_review,,db2d00114152-be354ddd
+editor,Turn on Allow cloud engines to route tasks here.,,,Turn on Allow cloud engines to route tasks here.,Active “Permitir motores en la nube” para enrutar tareas aquí.,needs_review,,93748c95aaaa-6ba572e4
+editor,Turn on Allow cloud engines to use it.,,,Turn on Allow cloud engines to use it.,Active “Permitir motores en la nube” para usarlo.,needs_review,,db2d00114152-096b4055
 editor,Turn on cloud engines,,,Turn on cloud engines,Activar motores en la nube,needs_review,,2a9e1607b44d-01f80df6
 editor,"Two ways to connect: paste a cloud API key, or run models on your own machine.",,,"Two ways to connect: paste a cloud API key, or run models on your own machine.",Dos formas de conectar: pegue una clave de API de la nube o ejecute modelos en su propio equipo.,needs_review,,4dd414359a5f-6d94a0b2
 editor,"Two ways to connect: paste a cloud API key, or run models on your own machine. Nothing is sent until AI is on.",,,"Two ways to connect: paste a cloud API key, or run models on your own machine. Nothing is sent until AI is on.",Dos formas de conectar: pegue una clave de API de la nube o ejecute modelos en su propio equipo. No se envía nada hasta que la IA esté activada.,needs_review,,c2f287d7f0e8-ff79a8aa
@@ -1616,7 +1616,7 @@ editor,Two-serif pairing,,,Two-serif pairing,Combinación de dos serifas,needs_r
 editor,"Type / at the start of a line (or after whitespace) to insert dates, links, tables, and more.",,,"Type / at the start of a line (or after whitespace) to insert dates, links, tables, and more.","Escriba / al inicio de una línea (o después de un espacio en blanco) para insertar fechas, enlaces, tablas y más.",needs_review,,d58989de9547-229f6d78
 editor,Type / for commands…,,,Type / for commands…,Escriba / para ver comandos…,needs_review,,cea6516eb91a-05596fdd
 editor,Type a model id for {0},,,Type a model id for {0},Escriba un id de modelo para {0},needs_review,,814fa35b89ed-ecab5fff
-editor,"Type a model id, then Enter",,,"Type a model id, then Enter",Escriba un id de modelo y pulse Enter,needs_review,,3fbdc63b7dcc-76f9ba4d
+editor,"Type a model id, then Enter",,,"Type a model id, then Enter",Escriba un id de modelo y presione Enter,needs_review,,3fbdc63b7dcc-d0aecc2e
 editor,Type a model id…,,,Type a model id…,Escriba un id de modelo…,needs_review,,112f8912a623-258b2daa
 editor,Type a question first.,,,Type a question first.,Escriba primero una pregunta.,needs_review,,fce28aa2530a-e6ac3ae3
 editor,URL,,,URL,URL,needs_review,,f43f635aebce-e7a241de
@@ -1669,7 +1669,7 @@ editor,Whole Word,,,Whole Word,Palabra completa,needs_review,,1d20c3053e2f-e9b1e
 editor,Whole document,,,Whole document,Documento completo,needs_review,,28fc450960ee-18828a8c
 editor,Wide (900px),,,Wide (900px),Ancho (900 px),needs_review,,77017db3da21-e89d2f99
 editor,Wikilink,,,Wikilink,Wikienlace,needs_review,,1ec1066eaa96-01a2eb4a
-editor,Words MikeDown should always accept. Right-clicking a squiggle and choosing “Add to Dictionary” adds to this list.,,,Words MikeDown should always accept. Right-clicking a squiggle and choosing “Add to Dictionary” adds to this list.,"Palabras que MikeDown siempre debe aceptar. Al hacer clic derecho en un subrayado ondulado y elegir «Agregar al diccionario», se agrega a esta lista.",needs_review,,592a6502cadd-855ec03b
+editor,Words MikeDown should always accept. Right-clicking a squiggle and choosing “Add to Dictionary” adds to this list.,,,Words MikeDown should always accept. Right-clicking a squiggle and choosing “Add to Dictionary” adds to this list.,"Palabras que MikeDown siempre debe aceptar. Al hacer clic derecho en un subrayado ondulado y elegir “Agregar al diccionario”, se agrega a esta lista.",needs_review,,592a6502cadd-8531f6a8
 editor,Workspace Files,,,Workspace Files,Archivos del área de trabajo,needs_review,,5f940b1fb9e7-b2c7a60a
 editor,Workspace search and link suggestions.,,,Workspace search and link suggestions.,Búsqueda en el área de trabajo y sugerencias de enlaces.,needs_review,,32dbb71e7774-da55d8f3
 editor,Wrap the block in a blockquote,,,Wrap the block in a blockquote,Envolver el bloque en una cita,needs_review,,495d8be07f19-bf13cc07
@@ -1697,7 +1697,7 @@ editor,a large enough context window,,,a large enough context window,una ventana
 editor,a variable,,,a variable,una variable,needs_review,,d6efd0a744de-be44301b
 editor,added by hand,,,added by hand,agregado a mano,needs_review,,ddc9b6a6c3a0-11cd2ab7
 editor,and {0} more,,,and {0} more,y {0} más,needs_review,,3d72d0cf6cd9-84c1f467
-editor,blocked by Allow cloud,,,blocked by Allow cloud,bloqueado por «Permitir motores en la nube»,needs_review,,9f6f82dd9535-456cb4f1
+editor,blocked by Allow cloud,,,blocked by Allow cloud,bloqueado por “Permitir motores en la nube”,needs_review,,9f6f82dd9535-e9aaa930
 editor,chat,,,chat,chat,needs_review,,02cb2365c08e-31e06f7d
 editor,cloud,,,cloud,nube,needs_review,,3e34bcf85daf-7ed3c8e3
 editor,cloud/Badge on an AI request: it ran on a cloud engine,,Badge on an AI request: it ran on a cloud engine,cloud,nube,needs_review,,234667e86872-7ed3c8e3
@@ -1810,7 +1810,7 @@ editor,{0} files,,,{0} files,{0} archivos,needs_review,,aeb166906b65-8acdd5ce
 editor,{0} footnote references missing in the result,,,{0} footnote references missing in the result,Faltan {0} referencias de nota al pie en el resultado,needs_review,,c847970c44ba-b562334a
 editor,{0} has no chat model loaded or downloaded yet.,,,{0} has no chat model loaded or downloaded yet.,{0} aún no tiene ningún modelo de chat cargado ni descargado.,needs_review,,71c1d44e448c-aae659bf
 editor,{0} has no chat model to make the default yet.,,,{0} has no chat model to make the default yet.,{0} aún no tiene ningún modelo de chat que pueda ser el predeterminado.,needs_review,,101542fccad2-01c3fda1
-editor,"{0} has no model ""{1}"".",,,"{0} has no model ""{1}"".",{0} no tiene ningún modelo «{1}».,needs_review,,92149113697d-ac965296
+editor,"{0} has no model ""{1}"".",,,"{0} has no model ""{1}"".",{0} no tiene ningún modelo “{1}”.,needs_review,,92149113697d-2298c6d8
 editor,"{0} has no model loaded. Load one there, or choose Set up to pick one.",,,"{0} has no model loaded. Load one there, or choose Set up to pick one.",{0} no tiene ningún modelo cargado. Cargue uno ahí o elija Configurar para elegir uno.,needs_review,,7612641f00eb-0dcbecd7
 editor,{0} headings missing in the result,,,{0} headings missing in the result,Faltan {0} títulos en el resultado,needs_review,,a91b051bbdd5-0cee6be0
 editor,{0} hours ago,,,{0} hours ago,hace {0} horas,needs_review,,342fbf272c6d-76be64cf
@@ -1819,7 +1819,7 @@ editor,{0} in,,,{0} in,{0} de entrada,needs_review,,61c1d40c6c09-8b06b681
 editor,{0} in · {1} out,,,{0} in · {1} out,{0} de entrada · {1} de salida,needs_review,,9e0e691447d6-89358728
 editor,{0} inline code spans missing in the result,,,{0} inline code spans missing in the result,Faltan {0} fragmentos de código en línea en el resultado,needs_review,,198cc8e27ae8-1c0d26b6
 editor,{0} input tokens,,,{0} input tokens,{0} tokens de entrada,needs_review,,126a15dbb2a1-4bf86d9f
-editor,{0} is a cloud engine and Allow cloud is off.,,,{0} is a cloud engine and Allow cloud is off.,{0} es un motor en la nube y «Permitir motores en la nube» está desactivado.,needs_review,,fb02b1975145-7be02d12
+editor,{0} is a cloud engine and Allow cloud is off.,,,{0} is a cloud engine and Allow cloud is off.,{0} es un motor en la nube y “Permitir motores en la nube” está desactivado.,needs_review,,fb02b1975145-5931436b
 editor,"{0} is a cloud engine at {1}. If you allow it, this request sends {2}. It goes over the internet and is processed on the provider's servers.",,,"{0} is a cloud engine at {1}. If you allow it, this request sends {2}. It goes over the internet and is processed on the provider's servers.","{0} es un motor en la nube en {1}. Si lo permite, esta solicitud envía {2}. Va por internet y se procesa en los servidores del proveedor.",needs_review,,3ffba530968d-5218ab4e
 editor,"{0} is a cloud engine, so nothing was sent.",,,"{0} is a cloud engine, so nothing was sent.","{0} es un motor en la nube, así que no se envió nada.",needs_review,,dfb2cde76e5b-3140b8c3
 editor,"{0} is a cloud service built into VS Code. If you allow it, this request sends {1}. It goes through VS Code over the internet and is processed on the service's servers.",,,"{0} is a cloud service built into VS Code. If you allow it, this request sends {1}. It goes through VS Code over the internet and is processed on the service's servers.","{0} es un servicio en la nube integrado en VS Code. Si lo permite, esta solicitud envía {1}. Pasa por VS Code a través de internet y se procesa en los servidores del servicio.",needs_review,,fa75e3204e99-91edb073
@@ -1829,9 +1829,9 @@ editor,{0} is already last.,,,{0} is already last.,{0} ya es el último.,needs_r
 editor,{0} is already set up. Open it.,,,{0} is already set up. Open it.,{0} ya está configurado. Ábralo.,needs_review,,be194164f6c7-c378edf6
 editor,{0} is below the threshold for local models.,,,{0} is below the threshold for local models.,{0} está por debajo del umbral para modelos locales.,needs_review,,7eb85298b225-ca76ccd5
 editor,"{0} is not a chat model, so it cannot be picked.",,,"{0} is not a chat model, so it cannot be picked.","{0} no es un modelo de chat, así que no se puede elegir.",needs_review,,ca1df1ce70ba-271d23e8
-editor,{0} is running on this Mac,,,{0} is running on this Mac,{0} se está ejecutando en este Mac,needs_review,,2f94552d2589-383bbec9
-editor,{0} is running on this Mac · 1 model,,,{0} is running on this Mac · 1 model,{0} se está ejecutando en este Mac · 1 modelo,needs_review,,3d1c038e796b-ff717802
-editor,{0} is running on this Mac · {1} models,,,{0} is running on this Mac · {1} models,{0} se está ejecutando en este Mac · {1} modelos,needs_review,,c76c57359c3d-53b1df3b
+editor,{0} is running on this Mac,,,{0} is running on this Mac,{0} se está ejecutando en esta Mac,needs_review,,2f94552d2589-06c8a2fd
+editor,{0} is running on this Mac · 1 model,,,{0} is running on this Mac · 1 model,{0} se está ejecutando en esta Mac · 1 modelo,needs_review,,3d1c038e796b-572590c9
+editor,{0} is running on this Mac · {1} models,,,{0} is running on this Mac · {1} models,{0} se está ejecutando en esta Mac · {1} modelos,needs_review,,c76c57359c3d-0052bdb2
 editor,{0} is running on this computer,,,{0} is running on this computer,{0} se está ejecutando en este equipo,needs_review,,b446df0675a5-5d70d8fa
 editor,{0} is running on this computer · 1 model,,,{0} is running on this computer · 1 model,{0} se está ejecutando en este equipo · 1 modelo,needs_review,,96ff8780cf1e-c45976c3
 editor,{0} is running on this computer · {1} models,,,{0} is running on this computer · {1} models,{0} se está ejecutando en este equipo · {1} modelos,needs_review,,c0d4edcae92b-c21aacf0
@@ -1859,7 +1859,7 @@ editor,{0} months ago,,,{0} months ago,hace {0} meses,needs_review,,345cf0ef047a
 editor,{0} ms,,,{0} ms,{0} ms,needs_review,,8c790b82930a-978a6092
 editor,{0} no longer lists {1}.,,,{0} no longer lists {1}.,{0} ya no incluye {1}.,needs_review,,435154bafdd6-62dfb09c
 editor,"{0} not UTF-8 text, skipped",,,"{0} not UTF-8 text, skipped","{0} no es texto UTF-8, se omitió",needs_review,,b0cd43fc1ab0-8a29cd05
-editor,{0} notes named “{1}” — linked to the nearest. Rename to disambiguate.,,,{0} notes named “{1}” — linked to the nearest. Rename to disambiguate.,{0} notas llamadas «{1}»: se enlazó a la más cercana. Cambie el nombre para distinguirlas.,needs_review,,f8ca51274973-fba779b9
+editor,{0} notes named “{1}” — linked to the nearest. Rename to disambiguate.,,,{0} notes named “{1}” — linked to the nearest. Rename to disambiguate.,{0} notas llamadas “{1}”: se enlazó a la más cercana. Cambie el nombre para distinguirlas.,needs_review,,f8ca51274973-c19f67e1
 editor,{0} of memory,,,{0} of memory,{0} de memoria,needs_review,,44da4853d8f6-ecbac4e5
 editor,{0} of the last {1},,,{0} of the last {1},{0} de los últimos {1},needs_review,,4abaaf2f1a58-02689e2e
 editor,{0} of {1},,,{0} of {1},{0} de {1},needs_review,,be5076e2f737-92f7da5a
@@ -1894,7 +1894,7 @@ editor,{0} · {1} (cloud),,,{0} · {1} (cloud),{0} · {1} (nube),needs_review,,5
 editor,{0} · {1} (local),,,{0} · {1} (local),{0} · {1} (local),needs_review,,10e611573386-29d4dbce
 editor,{0} × {1}/Table size: rows × columns,,Table size: rows × columns,{0} × {1},{0} × {1},needs_review,,f923ec777e28-1f0f5a4c
 editor,{0} — {1} links,,,{0} — {1} links,{0}: {1} enlaces,needs_review,,edc8f9e8942f-bebca93d
-editor,{0}+Click to create “{1}.md”,,,{0}+Click to create “{1}.md”,{0}+clic para crear «{1}.md»,needs_review,,60b8aa04dc72-f90aaf26
+editor,{0}+Click to create “{1}.md”,,,{0}+Click to create “{1}.md”,{0}+clic para crear “{1}.md”,needs_review,,60b8aa04dc72-93fdb0f9
 editor,{0}+Click to open,,,{0}+Click to open,{0}+clic para abrir,needs_review,,b1f70d53f083-0f752b1d
 editor,"{0}, added",,,"{0}, added","{0}, agregado",needs_review,,fb879fef93c5-05c51048
 editor,"{0}, added. Open it",,,"{0}, added. Open it","{0}, agregado. Ábralo",needs_review,,a463e18bbcde-0c323075
@@ -1916,4 +1916,4 @@ editor,{0}: pick a model to start with.,,,{0}: pick a model to start with.,{0}: 
 editor,{0}: {1},,,{0}: {1},{0}: {1},needs_review,,a779e24d7c72-fb62fe2a
 editor,{0}: {1} models found.,,,{0}: {1} models found.,{0}: se encontraron {1} modelos.,needs_review,,dbe769016322-98073296
 editor,{0}: {1} models found. {2} picked as the default model.,,,{0}: {1} models found. {2} picked as the default model.,{0}: se encontraron {1} modelos. {2} elegido como modelo predeterminado.,needs_review,,ad3de7b5172e-8ff48f35
-editor,“{0}” comes from the Code Spell Checker extension (cSpell.words). Remove it there.,,,“{0}” comes from the Code Spell Checker extension (cSpell.words). Remove it there.,«{0}» proviene de la extensión Code Spell Checker (cSpell.words). Quítela allí.,needs_review,,6103cc05dfaf-6fcf40de
+editor,“{0}” comes from the Code Spell Checker extension (cSpell.words). Remove it there.,,,“{0}” comes from the Code Spell Checker extension (cSpell.words). Remove it there.,“{0}” proviene de la extensión Code Spell Checker (cSpell.words). Quítela allí.,needs_review,,6103cc05dfaf-cbbbd1a2
