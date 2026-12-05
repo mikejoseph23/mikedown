@@ -263,13 +263,11 @@ pub fn plain_reason(e: &io::Error) -> Option<&'static str> {
 
 /// Whether new files can be created in, renamed in and deleted from a
 /// folder (edge 10). Unix asks the kernel (`access` honours owner, group,
-/// ACLs and read-only volumes); Windows only sees the read-only attribute, so
-/// an ACL-denied folder stays enabled there and fails with a plain message
-/// when used.
-fn is_dir_read_only(path: &Path, meta: &stdfs::Metadata) -> bool {
-    if meta.permissions().readonly() && cfg!(windows) {
-        return true;
-    }
+/// ACLs and read-only volumes). Windows ignores the read-only attribute on a
+/// folder (Explorer and sync apps such as Google Drive set it to show custom
+/// icons, issue #13), so a folder is never reported read-only there; an
+/// ACL-denied one stays enabled and fails with a plain message when used.
+fn is_dir_read_only(path: &Path, _meta: &stdfs::Metadata) -> bool {
     #[cfg(unix)]
     {
         use std::os::unix::ffi::OsStrExt;
