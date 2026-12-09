@@ -51,8 +51,9 @@ struct PrintResult {
 }
 
 /// Open a print window for `html`. `preview` shows it (the fallback); otherwise it stays hidden.
+/// Async on purpose: building a webview from a sync command (main thread) deadlocks on Windows (WebView2, wry#583).
 #[tauri::command]
-pub fn print_open<R: Runtime>(
+pub async fn print_open<R: Runtime>(
     app: AppHandle<R>,
     jobs: tauri::State<'_, PrintJobs>,
     html: String,

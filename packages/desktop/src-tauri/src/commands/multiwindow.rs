@@ -175,8 +175,9 @@ pub fn create_window<R: Runtime>(
     Ok(label)
 }
 
+/// Async (like `open_folder_window`): a sync command building a webview deadlocks on Windows.
 #[tauri::command]
-pub fn new_window<R: Runtime>(app: AppHandle<R>, label: Option<String>, paths: Option<Vec<String>>) -> Result<String, String> {
+pub async fn new_window<R: Runtime>(app: AppHandle<R>, label: Option<String>, paths: Option<Vec<String>>) -> Result<String, String> {
     let paths = paths.unwrap_or_default().into_iter().map(PathBuf::from).collect();
     create_window(&app, label, paths)
 }
@@ -190,7 +191,7 @@ pub fn window_with_folder(windows: &[(String, WindowInfo)], dir: &Path) -> Optio
 /// the window that has `dir` open gets `file` as a tab, otherwise a new
 /// window opens on `dir` with `file` active. Resolves with that window's label.
 #[tauri::command]
-pub fn open_folder_window<R: Runtime>(app: AppHandle<R>, dir: String, file: String) -> Result<String, String> {
+pub async fn open_folder_window<R: Runtime>(app: AppHandle<R>, dir: String, file: String) -> Result<String, String> {
     let dir = PathBuf::from(dir);
     let file = PathBuf::from(file);
     let windows = app.state::<WindowRegistry>().snapshot();
