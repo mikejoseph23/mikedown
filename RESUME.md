@@ -13,12 +13,11 @@ See `CLAUDE.md` for critical constraints (never mutate `editor.view.dom` outside
 
 ## Current Status
 
-**Localization built on 2026-12-03, committed on `develop`, not pushed, not released.** 19 commits, `20b0d56` to `eaf7830`. Released versions are unchanged: extension 2.18.1, npm family 0.4.1, Desktop 0.6.2.
+**Desktop 0.6.4 shipped for Windows only on 2026-12-09 (print/PDF freeze fix). Localization is pushed to `develop` but not released.** Released: extension 2.18.1, npm family 0.4.1, Desktop 0.6.3 (Mac) and 0.6.4 (Windows).
 
-- **Plumbing:** every user-visible string goes through `l10n.t('…')` (core, webview shell) or `vscode.l10n.t` (host), English text as the key. `npm run l10n:export` writes `l10n/bundle.l10n.json` (214 strings) and `packages/core/l10n/bundle.l10n.json` (1,553). Contributions are `%key%` in `package.nls.json` (151).
-- **Translations:** fr, de, es, ja, zh-Hans, 1,918 keys each, all **drafts marked needs review**. `L check` is clean; nothing rejected.
-- **Checks:** unit 236 files pass (same 3 known jsdom errors), edge, `test:packages` (83), lint, both typechecks. English screenshots of the core demo are pixel-identical before and after. German, French and Japanese were looked at in the core demo only; **a VS Code dev host with `--locale=de` was not tried.**
-- English with no bundle is unchanged, so this is safe to ship before the review.
+- **0.6.4 fix (`185080e`):** `print_open`, `new_window` and `open_folder_window` are now `async` Tauri commands. As sync commands they built a WebView2 window on the main thread, which deadlocks on Windows (wry#583): menus died, the document still took clicks. Reported by Kevin Phifer; Mike confirmed the fix on a test build before release.
+- **Mac still on 0.6.3.** The fix is Windows-specific, so no Mac build was cut; the next full Desktop release carries it to Mac anyway. `latest.json` still says 0.6.3 (split-release rule).
+- **Localization** (built 2026-12-03, Spanish switched to es-419 since): every user string goes through `l10n.t` / `vscode.l10n.t`; drafts in fr, de, es, ja, zh-Hans, all needs review. English with no bundle is unchanged, so it is safe to ship before the review.
 
 ## What's Done
 
@@ -30,18 +29,21 @@ See `CLAUDE.md` for critical constraints (never mutate `editor.view.dom` outside
    - About 1,900 strings wrapped by area; the extractor rejects non-literal messages and `l10n.t` at module load.
    - Fixes found on the way: inline suggestions classify route errors by code (`AiError.unusable`), not by English sentence; the AI badge no longer cuts English prefixes off translated text; the Settings tab rail widens for long tab names.
    - `/iadev:localize` set up: `localization.json`, `localization-glossary.md` (never-translate list, a terms table per language), state and review sheets under `localization/`.
+5. **Desktop 0.6.3:** Windows folders with the Read-only attribute no longer lock the file tree (#13).
+6. **2026-12-09, Desktop 0.6.4 (Windows only):** print, Export to PDF and New Window no longer freeze the menus on Windows. Tag `desktop-v0.6.4` (annotated; earlier desktop tags are lightweight).
 
 ## What's Next
 
-1. **Decide how localization ships.** It adds public API to core (`setMikeDownStrings`, `strings`, `locales/*.json`, optional `AiError.unusable`), so it needs an npm minor (0.5.0) and an extension minor. Add CHANGELOG entries (none written yet). Push `develop` when ready.
+0. **Tell Kevin 0.6.4 is out** (in-app update or the download page) and confirm print works for him.
+1. **Decide how localization ships.** It adds public API to core (`setMikeDownStrings`, `strings`, `locales/*.json`, optional `AiError.unusable`), so it needs an npm minor (0.5.0) and an extension minor. Add CHANGELOG entries (none written yet). It is already pushed.
 2. **Look at it in VS Code first:** `npm run dev`, then relaunch the dev host with `--locale=de` (and `ja`). Check the Command Palette titles, Settings UI descriptions, notifications, the Settings modal's VS Code sections and the support card for clipped or odd text. Core demo: `npm run demo:core`, then `/demo/?lang=de&open=settings`.
 3. **Native review:** send `localization/review/<locale>.csv` to a reviewer per language; they edit `translation` and set `status` to `reviewed`. Then `L review import <locale>` (dry run), `--write`, re-export, commit. Drafts stay needs review until then.
 4. **English strings found wrong, not fixed** (changing one makes a new key; re-run `l10n:export` then `L update`): "1 words" (`src/statusBar.ts:42`), "1 output tokens" (`packages/core/src/ai/stats.ts:89`), "#this heading" fallback in the duplicate-heading warning, "connection failed. the server did not answer." (`ai-engine-form.ts`, lowercased by code), "This path {0}." glued to English reasons from `ai/schema.ts`.
 5. **Not localized yet:** callout labels (Note, Tip… live in CSS, `styles/editor.css` `--mikedown-callout-label`), MikeDown Desktop (native menus, `consent.rs`), the website, the web component's CDN bundle (no way to pass strings), the docs coverage note (one string goes to model and user), text inserted into documents (month names, Mermaid starter).
-6. **Glossary choices to confirm:** Spanish uses usted; Chinese uses 你; French command titles read "MikeDown : …" (thin space before the colon); font preview pangrams were replaced with native ones.
+6. **Glossary choices to confirm:** Spanish is Latin American (es-419) with usted; Chinese uses 你; French command titles read "MikeDown : …" (thin space before the colon); font preview pangrams were replaced with native ones.
 7. **Carried over:**
    - Try the in-app update on Windows (Help > Check for Updates from 0.6.1 or earlier).
-   - Site-only publish if wanted; next is `0.6.2-site.1`.
+   - Site-only publish if wanted; next is `0.6.4-site.1`.
    - Bump the core pin downstream (LymeStarter, Quantico Creek) to 0.4.1.
    - `npm whoami` before `release:npm -- --publish` (token expired 2026-12-01).
    - Finish the RAG walk from 1.2 in `workspace-rag-hands-on.md`, both hosts; then tick M11, move `workspace-rag-plan.md` to `docs/`, fix the link in `docs/ai-writing-features-plan.md`, remove the RAG entry from `.orchestrator/active-sessions.json`.
@@ -76,16 +78,16 @@ See `CLAUDE.md` for critical constraints (never mutate `editor.view.dom` outside
 - Tests: `packages/core/test/l10n.test.ts` (module, extractor, bundles current), `*-l10n.test.ts` per area, `test/unit/l10nStrings.test.ts`.
 - AI, RAG, ghost text paths: see `CLAUDE.md` (Webview section).
 
-## Recent Git Log (`develop`)
+## Recent Git Log (`develop`, in sync with origin)
 
+- `32f4506` MikeDown Desktop 0.6.4
+- `1b42734` Desktop 0.6.4 release notes
+- `185080e` Desktop: build print and new windows from async commands (sync window creation deadlocks the main thread on Windows)
+- `e22b3d1` MikeDown Desktop 0.6.3
+- `ed86fb8` Desktop 0.6.3 release notes
+- `19a68fc` Desktop: stop treating Windows folders with the read-only attribute as locked (#13)
+- `aea0b66` Make the Spanish translations Latin American (es-419)
 - `eaf7830` Add draft French, German, Spanish, Japanese and Simplified Chinese translations
-- `0192d27` Let the Settings tab rail widen for longer tab names, and other localization fixes
-- `9f3d02a` Test the extension's language bundle loader
-- `61d70fc` Document the localization rules and the core's Languages option
-- `deb1e1f` Export the English string bundles and stop parsing translated AI text
-- `6b4e6e9` Classify inline suggestion errors by the router's code, not its sentence
-- `006d64a` Add the localization plumbing for the extension and the editor core
-- `20b0d56` Move the extension's contributed strings into package.nls.json
 
 ## Any Other Notes
 
@@ -96,4 +98,6 @@ See `CLAUDE.md` for critical constraints (never mutate `editor.view.dom` outside
 - **Tests:** `npm run test:unit` exits 1 from 3 pre-existing jsdom `elementFromPoint` errors; judge by counts. Flaky: `ai-engineService.test.ts` "routes a request without a route through core". Run vitest from the repo root. Run `npm run build:core` before Desktop `tsc`.
 - **Packaging check without a bump:** `vsce package --out <scratch>/x.vsix` (never `npm run vsix` for a check). The `.vsix` also carries `planning/` (3 files), which predates this work.
 - **Release gotchas:** `npm publish` waits at "Press ENTER to open in the browser" per package (passkey; Mike runs it). A stale `packages/desktop/node_modules/@mikedown` fails `vsce package` with `ELSPROBLEMS`. Desktop: `release.sh patch --notes-file <it> --yes --publish`, stops after the Mac half (exit 10) until the bump is pushed, then `--no-bump`; tag `desktop-v<v>`.
+- **Tauri on Windows:** any command that builds a window (`WebviewWindowBuilder`) must be `async`; a sync command runs on the main thread and deadlocks WebView2.
+- **Windows test builds:** `deploy/remote-build-windows.sh --version <current> --dest <scratch>` builds a signed installer of HEAD on BEAST (commit must be pushed); scp it to `C:/Temp/` on BEAST (`michaeljoseph@192.168.50.39`) or DEVBOX1 (`michaeljoseph-work@192.168.50.42`). Windows-only release: `release.sh patch --windows-only --notes-file <it> --yes`, push, then `--no-bump --windows-only ... --publish`.
 - Never run machine-wide `pkill`; kill by PID.
