@@ -280,12 +280,14 @@ The app must have exactly one copy of ProseMirror and CodeMirror, so these are p
 | `@codemirror/lang-markdown` | `^6.3.2` |
 | `@codemirror/theme-one-dark` | `^6.1.2` |
 | `lowlight` | `^3.3.0` |
-| `mermaid` (optional) | `^11.15.0` |
-| `katex` | `^0.16.47` |
+| `mermaid` (optional) | `^11.15.0 \|\| ^12.4.0` |
+| `katex` | `>=0.16.47 <0.20.0` (0.18.2 or later recommended) |
 
 `tiptap-markdown`, `markdown-it-emoji`, `markdown-it-footnote`, `markdown-it-mark` and `nspell` are regular dependencies and install with the package.
 
 `katex` is a required peer because `styles.css` imports its stylesheet. `mermaid` is optional. Both are loaded with dynamic `import()` the first time a diagram or formula appears, so they stay out of your initial bundle. Without `mermaid` the diagram block shows an error or the raw source. Install it anyway for Angular and Next.js (Turbopack) builds, which resolve the `import('mermaid')` at build time and fail without it; Vite builds pass.
+
+On Mermaid 12 the editor keeps Mermaid 11's `dagre` layout and `classic` look, so existing diagrams do not re-lay out; a diagram's own front matter can still pick `layout: elk` or `look: neo`. KaTeX 0.18.2 fixes advisory GHSA-238p-pmpm-9mq7; older KaTeX still works.
 
 ## Bundler notes
 

@@ -1,6 +1,6 @@
 {
   "name": "@mikedown/angular",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "MikeDown WYSIWYG markdown editor as an Angular form control (reactive forms and ngModel), Angular 17+.",
   "license": "MIT",
   "keywords": [
@@ -16,11 +16,11 @@
     "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json"
   },
   "peerDependencies": {
-    "@angular/common": ">=17.0.0 <23.0.0",
-    "@angular/core": ">=17.0.0 <23.0.0",
-    "@angular/forms": ">=17.0.0 <23.0.0",
-    "@angular/router": ">=17.0.0 <23.0.0",
-    "@mikedown/core": "^0.4.1",
+    "@angular/common": ">=17.0.0 <24.0.0",
+    "@angular/core": ">=17.0.0 <24.0.0",
+    "@angular/forms": ">=17.0.0 <24.0.0",
+    "@angular/router": ">=17.0.0 <24.0.0",
+    "@mikedown/core": "^0.5.0",
     "rxjs": "^7.5.0"
   },
   "dependencies": {

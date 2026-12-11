@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- The `@angular/*` peers are now `>=17.0.0 <24.0.0`, so the package installs on Angular 23 the day it ships. Angular 17 to 22 are checked; 23 is not yet.
+- Peers on `@mikedown/core` `^0.5.0` (wider `katex` and `mermaid` ranges, see core's changelog).
+
 ## 0.2.0
 
 First release. The MikeDown editor as an Angular form control, folded from the vendored LymeStarter and Quantico Creek copies into one package.

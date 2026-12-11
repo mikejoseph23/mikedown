@@ -83,10 +83,16 @@ function forceRebuild(editor: Editor): void {
 function ensureInit(mermaid: MermaidApi, themeSource: Element): void {
   const theme = isDarkScheme(themeSource) ? 'dark' : 'default';
   if (initializedTheme === theme) {return;}
+  // layout and look are pinned to mermaid 11's defaults. Mermaid 12 switched
+  // unconfigured diagrams to ELK and the neo look, which re-lays out and
+  // recolours existing documents; 11 accepts both values as its defaults.
+  // A diagram's own front matter still overrides them.
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: 'strict',
     theme,
+    layout: 'dagre',
+    look: 'classic',
     suppressErrorRendering: true,
   });
   initializedTheme = theme;

@@ -1177,6 +1177,6 @@
     "webpack-cli": "^5.1.4"
   },
   "dependencies": {
-    "katex": "^0.16.47"
+    "katex": "^0.19.1"
   }
 }

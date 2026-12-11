@@ -1,6 +1,6 @@
 {
   "name": "@mikedown/core",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "MikeDown WYSIWYG markdown editor core (TipTap + CodeMirror), framework-agnostic.",
   "license": "MIT",
   "type": "module",
@@ -76,9 +76,9 @@
     "@tiptap/extension-text": "^3.20.0",
     "@tiptap/pm": "^3.20.0",
     "@tiptap/starter-kit": "^3.20.0",
-    "katex": "^0.16.47",
+    "katex": ">=0.16.47 <0.20.0",
     "lowlight": "^3.3.0",
-    "mermaid": "^11.15.0"
+    "mermaid": "^11.15.0 || ^12.4.0"
   },
   "peerDependenciesMeta": {
     "mermaid": {
@@ -117,9 +117,9 @@
     "@tiptap/starter-kit": "^3.20.0",
     "dictionary-en": "^4.0.0",
     "dictionary-en-gb": "^3.0.0",
-    "katex": "^0.16.47",
+    "katex": "^0.19.1",
     "lowlight": "^3.3.0",
-    "mermaid": "^11.15.0",
+    "mermaid": "^12.4.1",
     "tsup": "^9.0.0"
   },
   "publishConfig": {

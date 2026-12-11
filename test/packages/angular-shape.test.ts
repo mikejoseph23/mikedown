@@ -14,14 +14,14 @@ if (existsSync(join(pkgDir, 'package.json')) && !built) {
 }
 const suite = built ? describe : describe.skip;
 
-const NG_RANGE = '>=17.0.0 <23.0.0';
+const NG_RANGE = '>=17.0.0 <24.0.0';
 
 suite('@mikedown/angular dist', () => {
   const manifest = built ? JSON.parse(readFileSync(join(dist, 'package.json'), 'utf8')) : {};
   const fesm = built ? readFileSync(join(dist, 'fesm2022', 'mikedown-angular.mjs'), 'utf8') : '';
   const dts = built ? readFileSync(join(dist, 'index.d.ts'), 'utf8') : '';
 
-  it('peers on Angular 17 to 22, rxjs ^7.5 and core; no Angular in dependencies', () => {
+  it('peers on Angular 17 to 23, rxjs ^7.5 and core; no Angular in dependencies', () => {
     for (const name of ['@angular/core', '@angular/common', '@angular/forms', '@angular/router']) {
       expect(manifest.peerDependencies?.[name]).toBe(NG_RANGE);
       expect(manifest.dependencies?.[name]).toBeUndefined();

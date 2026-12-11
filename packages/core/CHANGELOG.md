@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Wider peers: `katex` `>=0.16.47 <0.20.0` (0.18.2 fixes advisory GHSA-238p-pmpm-9mq7, and 0.19.1 is current) and `mermaid` `^11.15.0 || ^12.4.0`. The older versions still work. KaTeX 0.18 renamed some internal CSS classes (`strut` is now `katex-strut`); MikeDown does not style them, and `styles.css` imports the stylesheet of the KaTeX you install, so the classes always match.
+- Mermaid is initialised with `layout: 'dagre'` and `look: 'classic'`, Mermaid 11's defaults. On Mermaid 12, which defaults to ELK and the `neo` look, existing diagrams keep their layout and colours. Front matter in a diagram can still choose another layout or look.
+- Mermaid 12 needs an ES2024 browser (Safari 17.4 or later).
+
 ## 0.4.1
 
 - Copying text selected inside a table cell now copies just that text, not a one-cell markdown table. The table copy serializer now leaves a selection inside one cell to the plain-text serializer.

@@ -10,7 +10,8 @@ The MikeDown WYSIWYG markdown editor as an Angular form control. The value is a 
 
 | Angular | Status |
 | --- | --- |
-| 17, 18, 19, 20, 21, 22 | Supported (peer range `>=17.0.0 <23.0.0`) |
+| 17, 18, 19, 20, 21, 22 | Supported (peer range `>=17.0.0 <24.0.0`) |
+| 23 | Allowed by the peer range so it installs on release day; not yet checked |
 | 16 and older | Not supported |
 
 Angular 22's CLI needs Node 22.22.3 or newer, 24.15 or newer, or 26. On older Node it refuses to run, whatever this package does.
