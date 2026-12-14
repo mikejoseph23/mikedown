@@ -5,6 +5,8 @@
 - Wider peers: `katex` `>=0.16.47 <0.20.0` (0.18.2 fixes advisory GHSA-238p-pmpm-9mq7, and 0.19.1 is current) and `mermaid` `^11.15.0 || ^12.4.0`. The older versions still work. KaTeX 0.18 renamed some internal CSS classes (`strut` is now `katex-strut`); MikeDown does not style them, and `styles.css` imports the stylesheet of the KaTeX you install, so the classes always match.
 - Mermaid is initialised with `layout: 'dagre'` and `look: 'classic'`, Mermaid 11's defaults. On Mermaid 12, which defaults to ELK and the `neo` look, existing diagrams keep their layout and colours. Front matter in a diagram can still choose another layout or look.
 - Mermaid 12 needs an ES2024 browser (Safari 17.4 or later).
+- Localization: every string the editor shows can be translated. Pass a bundle with the new `strings` editor option or call `setMikeDownStrings()` (exported with the `L10nBundle` type); bundles ship as `@mikedown/core/locales/<locale>.json` (`fr`, `de`, `es`, `ja`, `zh-cn`, drafts pending native review). With no bundle the editor stays in English, unchanged.
+- AI errors carry an optional `unusable` code, so hosts can classify route failures without matching English messages.
 
 ## 0.4.1
 
