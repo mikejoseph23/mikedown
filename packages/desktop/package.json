@@ -33,6 +33,6 @@
     "@playwright/test": "^1.64.0",
     "@tauri-apps/cli": "^2.12.4",
     "@types/markdown-it": "^14.1.2",
-    "vite": "^7.3.7"
+    "vite": "^7.3.8"
   }
 }

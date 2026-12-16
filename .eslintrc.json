@@ -20,20 +20,26 @@
         "format": ["camelCase", "PascalCase"]
       }
     ],
-    "@typescript-eslint/semi": ["warn", "always"],
     "@typescript-eslint/no-unused-vars": [
       "error",
       {
         "argsIgnorePattern": "^_",
         "varsIgnorePattern": "^_",
-        "caughtErrorsIgnorePattern": "^_"
+        "caughtErrorsIgnorePattern": "^_",
+        "caughtErrors": "none"
       }
     ],
     "curly": "warn",
     "eqeqeq": "warn",
     "no-constant-condition": ["error", { "checkLoops": false }],
     "no-throw-literal": "warn",
-    "semi": "off"
+    "semi": ["warn", "always"],
+    "@typescript-eslint/only-throw-error": "warn",
+    "@typescript-eslint/prefer-promise-reject-errors": "warn",
+    "@typescript-eslint/no-unused-expressions": "warn",
+    "@typescript-eslint/no-unnecessary-type-assertion": "warn",
+    "@typescript-eslint/no-base-to-string": "warn",
+    "@typescript-eslint/await-thenable": "warn"
   },
   "overrides": [
     {

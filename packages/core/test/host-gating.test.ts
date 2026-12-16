@@ -49,7 +49,7 @@ function pasteImage(handle: MikeDownEditorHandle): void {
   handle.tiptap.view.dom.dispatchEvent(event);
 }
 
-const imageCount = (handle: MikeDownEditorHandle) => handle.tiptap.view.dom.querySelectorAll('img').length;
+const imageCount = (handle: MikeDownEditorHandle) => handle.tiptap.view.dom.querySelectorAll('img:not(.ProseMirror-separator)').length;
 
 describe('image paste', () => {
   it('is a no-op when the host has no uploadImage', async () => {

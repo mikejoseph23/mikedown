@@ -424,7 +424,9 @@ export const MathBlock = Node.create({
         find: /^\$\$\s$/,
         handler: ({ state, range }) => {
           const $from = state.doc.resolve(range.from);
-          if ($from.parent.type.name !== 'paragraph' || $from.parent.textContent !== '$$') {return null;}
+          // Newer Tiptap runs the handler after the typed space is in the
+          // document, older versions before it; accept both.
+          if ($from.parent.type.name !== 'paragraph' || $from.parent.textContent.trimEnd() !== '$$') {return null;}
           const para = $from.before();
           state.tr.replaceWith(para, para + $from.parent.nodeSize, this.type.create({ latex: '', editOnMount: true }));
         },

@@ -512,6 +512,11 @@ export function updateTableToolbar(editor: Editor): void {
     if (node.type.name === 'table') {
       try {
         tableNode = view.nodeDOM($from.before(d)) as HTMLElement;
+        // Newer Tiptap wraps every table in a div.tableWrapper node view;
+        // anchor on the table itself, as with the bare table before.
+        if (tableNode?.classList?.contains('tableWrapper')) {
+          tableNode = tableNode.querySelector<HTMLElement>(':scope > table') ?? tableNode;
+        }
       } catch {
         // ignore
       }

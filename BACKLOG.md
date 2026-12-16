@@ -61,6 +61,17 @@ Deferred in `docs/wrappers-decisions.md` (M0 of `docs/wrappers-npm-plan.md`).
 - **`@mikedown/core/styles-base.css`** (no KaTeX `@import`), only needed if `katex` ever goes back to an optional peer.
 - **Ship the AI stylesheets as a separate export.** `ai.css` and `ai-rewrite.css` (about 130 kB raw) are bundled into the styles every host loads, so a host without AI pays for them. Export them on their own (for example `@mikedown/core/ai.css`) so only a host that uses the AI features loads them. LymeStarter waits on this to put its production initial bundle budget back from 1.75MB to 1.5MB (decided 2026-12-16).
 
+## Dependency advisories follow-ups
+
+From the 2026-12-16 npm audit cleanup (0 critical, 0 high in every lock file). What is left, and the pins to remove later:
+
+- **Root `prosemirror-markdown` pinned to 1.14.0** (exact, root `devDependencies`). 1.14.1 and 1.14.2 change serializer output: a trailing blank line after task lists, blockquotes with hard breaks and code fences, and other round-trip breaks (46 unit tests fail: `roundtrip-quirks`, `toc`, `footnotes`, `tags`, `table-clipboard`). The pin keeps the extension and site bundles on the old output. `@mikedown/core` consumers resolve it through `tiptap-markdown` (`^1.11.1`) and already get 1.14.2 (LymeStarter does), so they have the regression: fix the serializer path in core (or pin `prosemirror-markdown` `<1.14.1` in core's `dependencies`) in a core patch release, then drop the root pin. A root `overrides` entry did not apply to the workspace subtree with npm 11.6.1, hence the devDependency.
+- **ESLint 8 chain, moderate** (`eslint` 8.57, `file-entry-cache`, `flat-cache`, `rimraf` 3, `glob` 7, `minimatch` 3: minimatch globparts DoS and escape advisories, glob ignore-pattern advisories). Fixed only by ESLint 9 or 10, which needs a flat config. Dev only. Migrate `.eslintrc.json` to `eslint.config.mjs` with typescript-eslint 8 and ESLint 10.
+- **typescript-eslint 8 rules downgraded to warnings.** The 6 to 8 bump brought new rules and stricter checks: `only-throw-error`, `prefer-promise-reject-errors`, `no-unused-expressions`, `no-unnecessary-type-assertion`, `no-base-to-string`, `await-thenable` are `warn` in `.eslintrc.json`, and `no-unused-vars` keeps `caughtErrors: none` (the v6 default). About 80 findings; fix them and put the rules back to their defaults.
+- **`@vue/test-utils` chain, moderate** (`js-beautify` 2.0.3 pulls `glob` 13 and `editorconfig` 3 with `minimatch` 10). Dev only (`packages/vue` tests). No `js-beautify` release fixes it yet, and root `overrides` did not reach the workspace subtree with npm 11.6.1. Goes away with a `js-beautify` release on `glob` 14.0.6+ and `editorconfig` 4.
+- **Root `overrides` for `@vscode/test-cli`** (`glob` `^15.0.5`, `minimatch` `^11.0.13`). test-cli 0.0.16, mocha 12 and c8 11 still ask for `glob` 13 and `minimatch` 10 (moderate advisories). Remove once test-cli depends on fixed versions.
+- **Desktop's `@mikedown/core` 0.4.1 pin, low** (KaTeX below 0.18.2 through core 0.4.1's peer). Bump Desktop to core 0.5.0 (or the next patch) at its next release.
+
 ## Release history
 
 See [CHANGELOG.md](CHANGELOG.md).

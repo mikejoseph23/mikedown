@@ -528,7 +528,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## @tiptap/core 3.23.5
+## @tiptap/core 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -557,7 +557,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-blockquote 3.20.0
+## @tiptap/extension-blockquote 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -586,7 +586,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-bold 3.20.0
+## @tiptap/extension-bold 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -615,7 +615,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-code 3.20.0
+## @tiptap/extension-code 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -644,7 +644,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-code-block 3.20.0
+## @tiptap/extension-code-block 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -673,7 +673,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-code-block-lowlight 3.20.0
+## @tiptap/extension-code-block-lowlight 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -702,7 +702,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-document 3.20.0
+## @tiptap/extension-document 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -731,7 +731,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-hard-break 3.20.0
+## @tiptap/extension-hard-break 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -760,7 +760,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-heading 3.20.0
+## @tiptap/extension-heading 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -789,7 +789,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-highlight 3.23.5
+## @tiptap/extension-highlight 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -818,7 +818,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-horizontal-rule 3.20.0
+## @tiptap/extension-horizontal-rule 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -847,7 +847,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-image 3.20.0
+## @tiptap/extension-image 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -876,7 +876,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-italic 3.20.0
+## @tiptap/extension-italic 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -905,7 +905,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-link 3.20.0
+## @tiptap/extension-link 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -934,7 +934,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-list 3.20.0
+## @tiptap/extension-list 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -963,7 +963,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-paragraph 3.20.0
+## @tiptap/extension-paragraph 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -992,7 +992,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-placeholder 3.20.0
+## @tiptap/extension-placeholder 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1021,7 +1021,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-strike 3.20.0
+## @tiptap/extension-strike 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1050,7 +1050,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-table 3.20.0
+## @tiptap/extension-table 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1079,7 +1079,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-table-cell 3.20.0
+## @tiptap/extension-table-cell 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1108,7 +1108,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-table-header 3.20.0
+## @tiptap/extension-table-header 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1137,7 +1137,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-table-row 3.20.0
+## @tiptap/extension-table-row 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1166,7 +1166,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-task-item 3.20.0
+## @tiptap/extension-task-item 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1195,7 +1195,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-task-list 3.20.0
+## @tiptap/extension-task-list 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1224,7 +1224,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-text 3.20.0
+## @tiptap/extension-text 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1253,7 +1253,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extension-underline 3.20.0
+## @tiptap/extension-underline 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1282,7 +1282,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/extensions 3.20.0
+## @tiptap/extensions 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1311,7 +1311,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/pm 3.23.5
+## @tiptap/pm 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1340,7 +1340,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @tiptap/starter-kit 3.20.0
+## @tiptap/starter-kit 3.35.2
 
 License: MIT  
 Repository: https://github.com/ueberdosis/tiptap
@@ -1511,7 +1511,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## linkify-it 5.0.0
+## linkify-it 5.0.4
 
 License: MIT  
 Repository: markdown-it/linkify-it
@@ -1541,7 +1541,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## linkifyjs 4.3.2
+## linkifyjs 4.4.0
 
 License: MIT  
 Repository: https://github.com/nfrasser/linkifyjs.git
@@ -1598,7 +1598,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## markdown-it 14.1.1
+## markdown-it 14.3.4
 
 License: MIT  
 Repository: markdown-it/markdown-it
@@ -1849,10 +1849,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## prosemirror-commands 1.7.1
+## prosemirror-commands 1.7.2
 
 License: MIT  
-Repository: git://github.com/prosemirror/prosemirror-commands.git
+Repository: https://code.haverbeke.berlin/prosemirror/prosemirror-commands.git
 
 ```text
 Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
@@ -1876,10 +1876,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## prosemirror-dropcursor 1.8.2
+## prosemirror-dropcursor 1.8.4
 
 License: MIT  
-Repository: git://github.com/prosemirror/prosemirror-dropcursor.git
+Repository: https://code.haverbeke.berlin/prosemirror/prosemirror-dropcursor.git
 
 ```text
 Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
@@ -1903,7 +1903,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## prosemirror-gapcursor 1.4.0
+## prosemirror-gapcursor 1.4.1
 
 License: MIT  
 Repository: git://github.com/prosemirror/prosemirror-gapcursor.git
@@ -1930,10 +1930,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## prosemirror-history 1.5.0
+## prosemirror-history 1.5.3
 
 License: MIT  
-Repository: git://github.com/prosemirror/prosemirror-history.git
+Repository: https://code.haverbeke.berlin/prosemirror/prosemirror-history.git
 
 ```text
 Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
@@ -1984,10 +1984,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## prosemirror-markdown 1.13.4
+## prosemirror-markdown 1.14.0
 
 License: MIT  
-Repository: git://github.com/prosemirror/prosemirror-markdown.git
+Repository: https://code.haverbeke.berlin/prosemirror/prosemirror-markdown.git
 
 ```text
 Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
@@ -2011,10 +2011,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## prosemirror-model 1.25.4
+## prosemirror-model 1.25.13
 
 License: MIT  
-Repository: git://github.com/prosemirror/prosemirror-model.git
+Repository: https://code.haverbeke.berlin/prosemirror/prosemirror-model.git
 
 ```text
 Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
@@ -2119,10 +2119,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## prosemirror-transform 1.11.0
+## prosemirror-transform 1.13.0
 
 License: MIT  
-Repository: git://github.com/prosemirror/prosemirror-transform.git
+Repository: https://code.haverbeke.berlin/prosemirror/prosemirror-transform.git
 
 ```text
 Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
@@ -2146,10 +2146,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## prosemirror-view 1.41.6
+## prosemirror-view 1.44.4
 
 License: MIT  
-Repository: git://github.com/prosemirror/prosemirror-view.git
+Repository: https://code.haverbeke.berlin/prosemirror/prosemirror-view.git
 
 ```text
 Copyright (C) 2015-2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others

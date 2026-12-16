@@ -56,14 +56,14 @@ describe('resolveImageRenderSrc', () => {
 describe('image rendering', () => {
   it('renders a fully qualified src as is', () => {
     const { el } = mount(new NoopHost(), '![x](https://example.com/a.png)\n');
-    const img = el.querySelector<HTMLImageElement>('.ProseMirror img')!;
+    const img = el.querySelector<HTMLImageElement>('.ProseMirror img:not(.ProseMirror-separator)')!;
     expect(img.getAttribute('src')).toBe('https://example.com/a.png');
     expect(img.classList.contains('broken-image')).toBe(false);
   });
 
   it('shows the placeholder with the raw path when no host resolver exists', () => {
     const { el, handle } = mount(new NoopHost(), '![x](./pic.png)\n');
-    const img = el.querySelector<HTMLImageElement>('.ProseMirror img')!;
+    const img = el.querySelector<HTMLImageElement>('.ProseMirror img:not(.ProseMirror-separator)')!;
     expect(img.hasAttribute('src')).toBe(false);
     expect(img.classList.contains('broken-image')).toBe(true);
     expect(img.title).toContain('./pic.png');
@@ -72,7 +72,7 @@ describe('image rendering', () => {
 
   it('renders the host resolved src while the markdown keeps the raw path', () => {
     const { el, handle } = mount(new ResolvingHost(), '![x](img/a.png)\n');
-    const img = el.querySelector<HTMLImageElement>('.ProseMirror img')!;
+    const img = el.querySelector<HTMLImageElement>('.ProseMirror img:not(.ProseMirror-separator)')!;
     expect(img.getAttribute('src')).toBe('https://cdn.test/img/a.png');
     expect(img.classList.contains('broken-image')).toBe(false);
     expect(handle.getMarkdown()).toContain('![x](img/a.png)');
@@ -80,7 +80,7 @@ describe('image rendering', () => {
 
   it('shows the placeholder when the host resolver returns null', () => {
     const { el, handle } = mount(new ResolvingHost(), '![x](nope/a.png)\n');
-    const img = el.querySelector<HTMLImageElement>('.ProseMirror img')!;
+    const img = el.querySelector<HTMLImageElement>('.ProseMirror img:not(.ProseMirror-separator)')!;
     expect(img.classList.contains('broken-image')).toBe(true);
     expect(handle.getMarkdown()).toContain('![x](nope/a.png)');
   });
