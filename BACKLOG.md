@@ -73,6 +73,7 @@ From the 2026-12-16 npm audit cleanup (0 critical, 0 high in every lock file). W
 - **`@mikedown/angular` now compiles with Angular 22** (was 17, which has no fixed 17.x for its advisories). Partial declarations still need only 16.1, and the `angular-17`, `angular-19` and `angular-latest` consumer smokes pass, but the "oldest major compiles it" rule in `docs/wrappers-decisions.md` no longer holds. Before the next release, decide whether to keep the `>=17` peers (run `npm run test:consumers -- --only angular-17,angular-19,angular-latest` again) or narrow them.
 - **Angular test app overrides** (`packages/angular/test-app`: `http-proxy-middleware` `^4.2.2`, high, and `terser` `^5.51.3`, moderate). `@angular-devkit/build-angular` 22.3.2 pins the vulnerable versions. Remove once a 22.3.x release ships the fixed ones.
 - **Karma chain in the Angular test app, moderate** (`karma` 6.4 pulls `glob` 7 and `rimraf` 3). Karma is deprecated with no fix. Move the specs to the Angular 22 unit-test builder (`@angular/build:unit-test` with Vitest) and drop `karma*` and `jasmine*`.
+- **`video/` override `semver` `^7.8.6`** (moderate ReDoS). Remotion 4.0.550 pins `semver` 7.5.3 exactly in its CLI and studio packages. Remove once a Remotion release depends on 7.8.6 or later.
 - **Desktop's `@mikedown/core` 0.4.1 pin, low** (KaTeX below 0.18.2 through core 0.4.1's peer). Bump Desktop to core 0.5.0 (or the next patch) at its next release.
 
 ## Release history
