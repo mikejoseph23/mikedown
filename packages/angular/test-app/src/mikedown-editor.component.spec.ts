@@ -1,9 +1,9 @@
 // Ported from the vendored LymeStarter spec, plus the Quantico Creek legacy fork's preserveBrackets and shell-theme
 // tests, against the package's generic inputs. Compiled from the library source (tsconfig path) on Angular 19.
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import type { MikeDownAiHost, MikeDownEditorHandle } from '@mikedown/core';
 import { of } from 'rxjs';
 import {
@@ -34,6 +34,7 @@ function pasteImage(handle: MikeDownEditorHandle): void {
 
 @Component({
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MikeDownEditorComponent, ReactiveFormsModule],
   template: `<mikedown-editor
     [formControl]="control"
@@ -55,6 +56,7 @@ class ControlHostComponent {
 
 @Component({
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MikeDownEditorComponent, ReactiveFormsModule],
   template: `<form [formGroup]="form"><mikedown-editor formControlName="notes" (ready)="handle = $event" /></form>`,
 })
@@ -66,6 +68,7 @@ class FormGroupHostComponent {
 // The permanent alias selector, through the NgModule.
 @Component({
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MikeDownModule, FormsModule],
   template: `<lyme-markdown-editor [(ngModel)]="notes" (ready)="handle = $event" />`,
 })
@@ -77,6 +80,7 @@ class NgModelHostComponent {
 // Quantico Creek legacy shell: theme="auto" follows a .dark-theme wrapper class.
 @Component({
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MikeDownEditorComponent, FormsModule],
   template: `<div [class.dark-theme]="dark"><mikedown-editor darkSelector=".dark-theme" [(ngModel)]="notes" /></div>`,
 })
@@ -88,6 +92,7 @@ class ShellClassThemeHostComponent {
 // LymeStack shell: theme="auto" follows html[data-mode].
 @Component({
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MikeDownEditorComponent],
   template: `<mikedown-editor darkSelector="html[data-mode=dark]" [theme]="theme" />`,
 })
@@ -97,6 +102,7 @@ class HtmlModeThemeHostComponent {
 
 @Component({
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MikeDownEditorComponent],
   template: `<mikedown-editor />`,
 })
@@ -104,6 +110,7 @@ class OsThemeHostComponent {}
 
 @Component({
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MikeDownEditorComponent],
   template: `<label for="notes-input">Notes</label>
     <mikedown-editor inputId="notes-input" placeholder="Write the notes" [settings]="settings" />`,
@@ -267,6 +274,8 @@ describe('MikeDownEditorComponent', () => {
     }));
 
     it('removes the editor DOM and its window listeners on destroy', fakeAsync(() => {
+      // The router (Angular 22) adds its own popstate/hashchange listeners when it is created; create it first.
+      TestBed.inject(Router);
       const added: Array<[string, unknown]> = [];
       const removed: Array<[string, unknown]> = [];
       const add = window.addEventListener.bind(window);

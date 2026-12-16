@@ -19,7 +19,7 @@ const NG_RANGE = '>=17.0.0 <24.0.0';
 suite('@mikedown/angular dist', () => {
   const manifest = built ? JSON.parse(readFileSync(join(dist, 'package.json'), 'utf8')) : {};
   const fesm = built ? readFileSync(join(dist, 'fesm2022', 'mikedown-angular.mjs'), 'utf8') : '';
-  const dts = built ? readFileSync(join(dist, 'index.d.ts'), 'utf8') : '';
+  const dts = built ? readFileSync(join(dist, manifest.typings ?? 'index.d.ts'), 'utf8') : '';
 
   it('peers on Angular 17 to 23, rxjs ^7.5 and core; no Angular in dependencies', () => {
     for (const name of ['@angular/core', '@angular/common', '@angular/forms', '@angular/router']) {
@@ -37,14 +37,18 @@ suite('@mikedown/angular dist', () => {
     expect(manifest.devDependencies).toBeUndefined();
     expect(fesm).not.toMatch(/\brequire\(/);
     expect(manifest.exports?.['.']?.default).toBe('./fesm2022/mikedown-angular.mjs');
+    expect(manifest.exports?.['.']?.types).toBe(`./${manifest.typings}`);
   });
 
-  it('is compiled in partial-Ivy mode by Angular 17', () => {
+  it('is compiled in partial-Ivy mode by Angular 22, linkable from Angular 16.1', () => {
     expect(fesm).toContain('ɵɵngDeclareComponent');
     expect(fesm).not.toContain('ɵɵdefineComponent');
-    const versions = [...fesm.matchAll(/version: "(\d+)\.\d+\.\d+", ngImport/g)].map((m) => m[1]);
+    const versions = [...fesm.matchAll(/version: "(\d+)\.\d+\.\d+",\s*ngImport/g)].map((m) => m[1]);
     expect(versions.length).toBeGreaterThan(0);
-    expect(new Set(versions)).toEqual(new Set(['17']));
+    expect(new Set(versions)).toEqual(new Set(['22']));
+    const minVersions = [...fesm.matchAll(/minVersion: "(\d+\.\d+)\.\d+"/g)].map((m) => Number(m[1]));
+    expect(minVersions.length).toBeGreaterThan(0);
+    expect(Math.max(...minVersions)).toBeLessThanOrEqual(17);
   });
 
   it('registers both selectors on one standalone component', () => {
@@ -55,8 +59,8 @@ suite('@mikedown/angular dist', () => {
   it('exports the component, module, unescapeBrackets and host types', () => {
     for (const name of ['MikeDownEditorComponent', 'MikeDownModule', 'unescapeBrackets', 'AngularMikeDownHost', 'MIKEDOWN_SETTINGS_KEY']) {
       expect(fesm).toMatch(new RegExp(`export \\{[^}]*\\b${name}\\b`));
+      expect(dts).toMatch(new RegExp(`export declare (class|const|function) ${name}\\b`));
     }
-    expect(existsSync(join(dist, 'public-api.d.ts')) || dts.includes('public-api')).toBe(true);
   });
 
   it('ships README.md, LICENSE.md and CHANGELOG.md', () => {

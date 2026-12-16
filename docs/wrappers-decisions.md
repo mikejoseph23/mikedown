@@ -193,7 +193,7 @@ Assumed: Jest's resolver conditions (from its docs); not run in Jest.
 
 **Decision:** floor **17**, peer `"@angular/core": ">=17.0.0 <23.0.0"`. The same range applies to `@angular/common` and `@angular/forms`, plus `@angular/router`, which is a required peer because the component imports `Router` statically (injection stays `{ optional: true }`). Also `rxjs ^7.5`. The range widens one major at a time after a T2 smoke build.
 
-The library compiles with ng-packagr 17.3 and TypeScript ~5.4 in partial-Ivy mode.
+The library compiles with ng-packagr 17.3 and TypeScript ~5.4 in partial-Ivy mode. **Changed 2026-12-16:** it now compiles with ng-packagr 22.3, Angular 22.3 and TypeScript ~6.0, because Angular 17 and ng-packagr 17 carry npm advisories (Angular runtime XSS, `tar`) with no 17.x fix. The partial declarations still carry `minVersion` 12.0.0 and 16.1.0, and the `angular-17`, `angular-19` and `angular-latest` consumer smokes build against the new output. The test app moved from Angular 19 to 22 at the same time.
 
 **Toolchain layout:** `packages/angular` is **excluded from the root workspaces** (`"workspaces": ["packages/*", "!packages/angular", "website"]`) and has its own `package-lock.json`.
 

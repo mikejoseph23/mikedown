@@ -16,7 +16,7 @@ The MikeDown WYSIWYG markdown editor as an Angular form control. The value is a 
 
 Angular 22's CLI needs Node 22.22.3 or newer, 24.15 or newer, or 26. On older Node it refuses to run, whatever this package does.
 
-The library is compiled with Angular 17 in partial-Ivy mode, so your app's compiler links it for whichever supported version you run. The specs run on Angular 19; consumer builds are checked on 17, 19 and 22. `rxjs` `^7.5`. `@angular/router` is a peer because links use it when it is provided; an app without routes works too.
+The library is compiled in partial-Ivy mode, so your app's compiler links it for whichever supported version you run (its declarations need Angular 16.1 or later). The specs run on Angular 22; consumer builds are checked on 17, 19 and 22. `rxjs` `^7.5`. `@angular/router` is a peer because links use it when it is provided; an app without routes works too.
 
 ## Install
 

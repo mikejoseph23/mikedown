@@ -8,16 +8,16 @@
     "test:watch": "ng test"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "~19.2.27",
-    "@angular/cli": "~19.2.27",
-    "@angular/common": "~19.2.25",
-    "@angular/compiler": "~19.2.25",
-    "@angular/compiler-cli": "~19.2.25",
-    "@angular/core": "~19.2.25",
-    "@angular/forms": "~19.2.25",
-    "@angular/platform-browser": "~19.2.25",
-    "@angular/platform-browser-dynamic": "~19.2.25",
-    "@angular/router": "~19.2.25",
+    "@angular-devkit/build-angular": "~22.3.2",
+    "@angular/cli": "~22.3.2",
+    "@angular/common": "~22.3.3",
+    "@angular/compiler": "~22.3.3",
+    "@angular/compiler-cli": "~22.3.3",
+    "@angular/core": "~22.3.3",
+    "@angular/forms": "~22.3.3",
+    "@angular/platform-browser": "~22.3.3",
+    "@angular/platform-browser-dynamic": "~22.3.3",
+    "@angular/router": "~22.3.3",
     "@mikedown/core": "file:../../core",
     "@types/jasmine": "~5.1.15",
     "jasmine-core": "~5.13.0",
@@ -26,7 +26,11 @@
     "karma-jasmine": "~5.1.0",
     "rxjs": "~7.8.1",
     "tslib": "^2.3.0",
-    "typescript": "~5.8.3",
-    "zone.js": "~0.15.1"
+    "typescript": "~6.0.3",
+    "zone.js": "~0.16.4"
+  },
+  "overrides": {
+    "http-proxy-middleware": "^4.2.2",
+    "terser": "^5.51.3"
   }
 }

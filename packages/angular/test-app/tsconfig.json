@@ -15,7 +15,6 @@
     "importHelpers": true,
     "target": "ES2022",
     "module": "ES2022",
-    "baseUrl": ".",
     "paths": {
       "@mikedown/angular": ["../src/public-api.ts"],
       "@angular/*": ["./node_modules/@angular/*"],
