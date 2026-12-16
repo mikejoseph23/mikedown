@@ -59,6 +59,7 @@ Deferred in `docs/wrappers-decisions.md` (M0 of `docs/wrappers-npm-plan.md`).
 - **Svelte wrapper** (M10, deferred). The web component covers Svelte.
 - **Solid and Preact wrappers.** Covered for now by the web component (Solid) and `preact/compat` with `@mikedown/react`.
 - **`@mikedown/core/styles-base.css`** (no KaTeX `@import`), only needed if `katex` ever goes back to an optional peer.
+- **Ship the AI stylesheets as a separate export.** `ai.css` and `ai-rewrite.css` (about 130 kB raw) are bundled into the styles every host loads, so a host without AI pays for them. Export them on their own (for example `@mikedown/core/ai.css`) so only a host that uses the AI features loads them. LymeStarter waits on this to put its production initial bundle budget back from 1.75MB to 1.5MB (decided 2026-12-16).
 
 ## Release history
 
