@@ -22,7 +22,7 @@ import { TableAligned, TableCellAligned, TableHeaderAligned } from './table-alig
 import { LinkWithAutolink, shouldAutolinkText } from './linkAutolink';
 import { Image } from '@tiptap/extension-image';
 import { Placeholder } from '@tiptap/extension-placeholder';
-import { Markdown } from 'tiptap-markdown';
+import { StableMarkdown } from './markdownSerializerState';
 import { MarkdownText, MarkdownHardBreak } from './markdownText';
 import { SourceModeSync } from './sourceSync';
 import { CodeBlockLowlight } from '@tiptap/extension-code-block-lowlight';
@@ -4318,7 +4318,10 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       // inside markdown appear as plain text. A future enhancement could render
       // them as styled "HTML block" nodes with a monospace / light-gray background
       // and an "HTML" label (similar to raw-HTML block rendering in Typora).
-      Markdown.configure({
+      // StableMarkdown is tiptap-markdown's Markdown with prosemirror-markdown
+      // 1.14.0's serializer state, so output does not depend on the version
+      // the app resolves (markdownSerializerState.ts).
+      StableMarkdown.configure({
         html: false,
         tightLists: true,
         tightListClass: 'tight',
