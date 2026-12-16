@@ -1984,7 +1984,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## prosemirror-markdown 1.14.0
+## prosemirror-markdown 1.14.2
 
 License: MIT  
 Repository: https://code.haverbeke.berlin/prosemirror/prosemirror-markdown.git

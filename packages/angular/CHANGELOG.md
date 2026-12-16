@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- Peers on `@mikedown/core` `^0.5.1` (markdown saving and Tiptap 3.3x fixes, see core's changelog).
+- Built with Angular 22.3 and ng-packagr 22.3 (was Angular 17). The peers stay `>=17.0.0 <24.0.0`, and the output still needs only Angular 16.1's partial compilation; the Angular 17, 19 and latest consumer builds pass.
+
 ## 0.5.0
 
 - The `@angular/*` peers are now `>=17.0.0 <24.0.0`, so the package installs on Angular 23 the day it ships. Angular 17 to 22 are checked; 23 is not yet.

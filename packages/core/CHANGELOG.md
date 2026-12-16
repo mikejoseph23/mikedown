@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- Saved markdown no longer depends on the `prosemirror-markdown` version your app resolves. With 1.14.1 or later (which `tiptap-markdown` already pulls in), 0.5.0 added a blank line at the end after a task list, quote or code fence, dropped bold and other marks in table cells, and broke TOC, footnote and tag round trips. Core now serializes with its own copy of the 1.14.0 serializer state, so files save as before on any version.
+- The table toolbar sits on the table again with Tiptap 3.3x, which wraps every table in a `div.tableWrapper`.
+- Typing `$$` and a space on an empty line makes a display-math block again with Tiptap 3.3x.
+
 ## 0.5.0
 
 - Wider peers: `katex` `>=0.16.47 <0.20.0` (0.18.2 fixes advisory GHSA-238p-pmpm-9mq7, and 0.19.1 is current) and `mermaid` `^11.15.0 || ^12.4.0`. The older versions still work. KaTeX 0.18 renamed some internal CSS classes (`strut` is now `katex-strut`); MikeDown does not style them, and `styles.css` imports the stylesheet of the KaTeX you install, so the classes always match.
