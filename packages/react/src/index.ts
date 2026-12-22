@@ -6,6 +6,7 @@
 
 export { MikeDownEditor } from './MikeDownEditor';
 export type { MikeDownEditorProps } from './MikeDownEditor';
+export { BASIC_FEATURES } from '@mikedown/core';
 export type {
   MikeDownEditorHandle,
   MikeDownFeatures,

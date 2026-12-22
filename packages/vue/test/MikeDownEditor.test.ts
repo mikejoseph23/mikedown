@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const h_ = vi.hoisted(() => ({ calls: [] as any[], bindings: [] as any[] }));
 
 vi.mock('@mikedown/core', () => ({
+  BASIC_FEATURES: {},
   bindMikeDownValue: (el: HTMLElement, options: any) => {
     const readyFns: Array<() => void> = [];
     const handle = {

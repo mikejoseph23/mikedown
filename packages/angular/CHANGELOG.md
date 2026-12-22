@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- `flush()` updates the control with a pending change at once. The control also updates before the form submits, including from Enter in another field, so `debounceMs` no longer needs to be `0` for that.
+- `features` can switch off single block and inline types and the Settings button; `BASIC_FEATURES`, exported here too, is a ready set for a small field.
+- The text area follows `minHeight`, so a short field scrolls only when its text needs it.
+- Peers on `@mikedown/core` `^0.6.0` (emoticons kept as written, toolbar buttons that no longer submit the form, dialogs that fit a phone, see core's changelog).
+
 ## 0.5.1
 
 - Peers on `@mikedown/core` `^0.5.1` (markdown saving and Tiptap 3.3x fixes, see core's changelog).

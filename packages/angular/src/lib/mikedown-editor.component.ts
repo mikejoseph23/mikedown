@@ -79,7 +79,10 @@ export class MikeDownEditorComponent implements ControlValueAccessor, AfterViewI
    * (`contentWidth: '100%'`, `fontSize: 15`); choices the user saved from the editor's own Settings dialog win.
    */
   @Input() settings: Partial<MikeDownSettings> = {};
-  /** Feature switches (toolbar, sourceMode, slashCommands, math, mermaid, findReplace, frontmatter...). Read once, at creation. */
+  /**
+   * Feature switches (toolbar, sourceMode, settingsButton, headings, tables, images...). `BASIC_FEATURES` is a ready
+   * set for a small field: bold, italic, lists and links. Read once, at creation.
+   */
   @Input() features: Partial<MikeDownFeatures> = {};
   @Input({ transform: booleanAttribute }) readOnly = false;
   /**

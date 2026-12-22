@@ -2,6 +2,13 @@
 
 All notable changes to MikeDown Editor are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- Emoticons such as `<3`, `:)` and `;)` stay as you wrote them. Editing a document no longer saves them as `:heart:` and other shortcodes.
+- A `*` with spaces on both sides, as in `5 * 3`, is no longer saved as `\*`.
+
 ## [2.18.1] - 2026-12-01
 
 ### Fixed

@@ -3,6 +3,7 @@ import { MikeDownEditor } from './MikeDownEditor';
 
 export { MikeDownEditor } from './MikeDownEditor';
 export type { MikeDownEditorExposed } from './MikeDownEditor';
+export { BASIC_FEATURES } from '@mikedown/core';
 export type {
   BindingTheme,
   MikeDownEditorHandle,

@@ -8,7 +8,7 @@
  * comes from core's `bindMikeDownValue`.
  */
 
-import { bindMikeDownValue } from '@mikedown/core';
+import { BASIC_FEATURES, bindMikeDownValue } from '@mikedown/core';
 import type {
   BindingTheme,
   MikeDownAiHost,
@@ -303,12 +303,14 @@ export class MikeDownElement extends Base {
     this.setAttribute('debounce', String(ms));
   }
 
-  /** Feature switches. The `features` attribute takes the same object as JSON. Changing them rebuilds the editor. */
+  /** Feature switches. The `features` attribute takes the same object as JSON, or `basic` for `BASIC_FEATURES`. Changing them rebuilds the editor. */
   get features(): Partial<MikeDownFeatures> {
     const raw = this.getAttribute('features');
     if (raw !== this.#featuresAttrCache.raw) {
       let parsed: Partial<MikeDownFeatures> | null = null;
-      if (raw) {
+      if (raw?.trim() === 'basic') {
+        parsed = BASIC_FEATURES;
+      } else if (raw) {
         try {
           const json: unknown = JSON.parse(raw);
           if (json && typeof json === 'object' && !Array.isArray(json)) {parsed = json as Partial<MikeDownFeatures>;}

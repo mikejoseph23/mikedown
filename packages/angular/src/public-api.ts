@@ -11,6 +11,7 @@ export type {
   MikeDownImageSrcResolver,
   MikeDownImageUpload,
 } from './lib/angular-mikedown-host';
+export { BASIC_FEATURES } from '@mikedown/core';
 export type {
   ImageInsertResult,
   ImageUploadRequest,

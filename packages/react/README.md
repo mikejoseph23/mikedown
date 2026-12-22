@@ -58,12 +58,12 @@ The editor fills its container, so give the component a height through `style` o
 
 | Prop | Notes |
 | --- | --- |
-| `value` / `onChange` | Controlled markdown. `onChange` fires after `debounceMs` (default 150) of quiet and at once on blur. |
+| `value` / `onChange` | Controlled markdown. `onChange` fires after `debounceMs` (default 150) of quiet, at once on blur, and before the surrounding form submits. |
 | `defaultValue` | Initial markdown when uncontrolled. Read once. |
 | `theme` | `'light'`, `'dark'` or `'auto'` (default). Reactive. |
 | `darkSelector` | For `'auto'`: dark when the editor or an ancestor matches, e.g. `html[data-mode=dark]` or `.dark-theme`. Without it, `auto` follows `prefers-color-scheme`. Read at mount. |
 | `readOnly`, `disabled` | Reactive. `disabled` is read-only too. |
-| `placeholder`, `features` | Read at mount. `features` switches the toolbar, sidebar, source mode, slash commands, spellcheck, math, mermaid, find/replace and frontmatter. |
+| `placeholder`, `features` | Read at mount. `features` switches the toolbar, sidebar, source mode, slash commands, spellcheck, math, mermaid, find/replace and frontmatter. Also switches single block and inline types (`headings`, `lists`, `taskLists`, `blockquotes`, `callouts`, `codeBlocks`, `tables`, `images`, `footnotes`, `horizontalRules`, `tableOfContents`, `strikethrough`, `highlight`, `inlineCode`, `links`, `wikilinks`, `emoji`) and the Settings button (`settingsButton`). `BASIC_FEATURES` is a ready set for a small field: bold, italic, lists and links. Existing content always loads and saves unchanged. See [Features](https://github.com/mikejoseph23/mikedown/tree/main/packages/core#features). |
 | `settings` | Core settings (`fontSize`, `contentWidth`, ...). Compared by content; changes call `updateSettings`. |
 | `host` | Optional host methods (image upload, wikilinks, ...). Read through a ref, so a new object never recreates the editor. The set of methods present is fixed at mount, because a missing method turns its feature off. `host.ai` (the AI group) goes to the core untouched; see [Bring your own AI](https://github.com/mikejoseph23/mikedown/tree/main/packages/core#bring-your-own-ai). |
 | `id`, `aria-label`, `aria-labelledby` | Go on the editable surface. With only an `id`, a `<label for>` is found and used as the name. See [Accessibility](#accessibility). |
@@ -83,6 +83,21 @@ ref.current?.command('toggleBold');
 ```
 
 Calls on the ref before mount or after unmount do nothing.
+
+### Forms
+
+A change still waiting in the debounce reaches `onChange` before the form around the editor submits, so `onSubmit` sees the latest state. For anything else that needs the text now (a save shortcut, a button outside the form), call `flush()` on the ref. It calls `onChange` synchronously when a change is waiting and does nothing otherwise; as with any state, read the result from `getMarkdown()` or the next render.
+
+```tsx
+import { BASIC_FEATURES, MikeDownEditor, type MikeDownEditorHandle } from '@mikedown/react';
+
+const editor = useRef<MikeDownEditorHandle>(null);
+<MikeDownEditor ref={editor} value={bio} onChange={setBio} features={BASIC_FEATURES} style={{ height: 190, '--mikedown-min-height': 0 } as React.CSSProperties} />
+
+editor.current?.flush();
+```
+
+The text area follows the height you give the component. `--mikedown-min-height` lifts the 240px minimum for a shorter field, and `--mikedown-page-padding` sets the space around the text.
 
 ### Behavior
 

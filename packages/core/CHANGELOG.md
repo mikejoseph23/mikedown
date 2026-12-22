@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.0
+
+For editors used as a field in a form. Everything new is on by default, so an editor without options keeps its features.
+
+- Block and inline types can be switched off through `features`: `headings`, `lists`, `taskLists`, `blockquotes`, `callouts`, `codeBlocks`, `tables`, `images`, `footnotes`, `horizontalRules`, `tableOfContents`, `strikethrough`, `highlight`, `inlineCode`, `links`, `wikilinks` and `emoji`. A type that is off is gone from the menus, shortcuts, typing and pasting; a document that already has one still loads, shows and saves unchanged. `BASIC_FEATURES` is a ready set: bold, italic, lists and links.
+- `features.settingsButton: false` hides the toolbar's Settings button.
+- `flush()` on the `bindMikeDownValue` result and on the editor handle reports a pending change at once, and does nothing when there is none. The binding also flushes by itself before the surrounding form submits, including from Enter in another field. `form` names the form when the editor is not inside it, and `onValue` gets a second argument, `{ beforeSubmit }`.
+- An editor made with `bindMikeDownValue` follows its container's height, so a short field no longer scrolls while nearly empty, and a click anywhere in it places the cursor. **Changed look:** the space around the text is now `16px 20px 24px`; set `--mikedown-page-padding: 40px 48px 80px` for the old one. `createMikeDownEditor` is unchanged.
+- Every button has `type="button"`, and Enter in the editor's own fields (link, find and replace, a task checkbox) no longer submits the form around it.
+- The link and image dialogs, the find bar and the font, emoji and image menus fit a 320px wide screen. They look the same on a desktop.
+- Emoticons such as `<3`, `:)` and `;)` stay as written instead of being saved as `:heart:` and so on. Shortcodes and the emoji picker work as before.
+- `5 * 3` is no longer saved as `5 \* 3`.
+- `features.math: false` now applies to that editor only, not to every editor on the page. It also turns off typing `$x$` and the math slash entries.
+- `features.mermaid: false` also removes the Mermaid slash entry.
+
 ## 0.5.1
 
 - Saved markdown no longer depends on the `prosemirror-markdown` version your app resolves. With 1.14.1 or later (which `tiptap-markdown` already pulls in), 0.5.0 added a blank line at the end after a task list, quote or code fence, dropped bold and other marks in table cells, and broke TOC, footnote and tag round trips. Core now serializes with its own copy of the 1.14.0 serializer state, so files save as before on any version.

@@ -11,6 +11,7 @@
 
 import { MikeDownElement } from './element';
 
+export { BASIC_FEATURES } from '@mikedown/core';
 export { MikeDownElement, dedentScriptText } from './element';
 export type {
   MikeDownChangeEventDetail,

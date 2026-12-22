@@ -148,6 +148,13 @@ describe('attributes and properties', () => {
     expect(el.handle!.getMarkdown()).toContain('Keep me');
   });
 
+  it('features="basic" is the small-field set', () => {
+    const el = editor('features="basic"');
+    expect(el.features).toMatchObject({ headings: false, settingsButton: false });
+    expect(el.querySelector('.mikedown-toolbar [data-action="link"]')).not.toBeNull();
+    expect(el.querySelector('.mikedown-toolbar [data-action="settings"]')).toBeNull();
+  });
+
   it('invalid features JSON warns and falls back to defaults', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const el = editor(`features="{nope"`);

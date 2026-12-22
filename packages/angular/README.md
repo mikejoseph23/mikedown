@@ -112,12 +112,12 @@ Import it into the feature module that uses the editor (not a shared module) so 
 | `theme` | `'auto'` | `'auto'` follows `darkSelector`, or the OS (`prefers-color-scheme`) without one. `'light'` or `'dark'` pins it. |
 | `darkSelector` | none | CSS selector that means dark, matched with `closest()` from the editor: `html[data-mode=dark]`, `.dark-theme`. Changes to the attributes it names are followed. Read once. |
 | `settings` | `{}` | `Partial<MikeDownSettings>`: `fontFamily`, `headingFontFamily`, `fontSize`, `contentWidth`, `headingNumbering`... See [Settings](#settings). |
-| `features` | `{}` | `Partial<MikeDownFeatures>`: `toolbar`, `sourceMode`, `slashCommands`, `math`, `mermaid`, `findReplace`, `frontmatter`, `spellcheck`. The sidebar and support card stay off. Read once. |
+| `features` | `{}` | `Partial<MikeDownFeatures>`: `toolbar`, `sourceMode`, `slashCommands`, `math`, `mermaid`, `findReplace`, `frontmatter`, `spellcheck`. The sidebar and support card stay off. Also switches single block and inline types (`headings`, `lists`, `taskLists`, `blockquotes`, `callouts`, `codeBlocks`, `tables`, `images`, `footnotes`, `horizontalRules`, `tableOfContents`, `strikethrough`, `highlight`, `inlineCode`, `links`, `wikilinks`, `emoji`) and the Settings button (`settingsButton`). `BASIC_FEATURES` is a ready set for a small field: bold, italic, lists and links. Existing content always loads and saves unchanged. See [Features](https://github.com/mikejoseph23/mikedown/tree/main/packages/core#features). Read once. |
 | `readOnly` | `false` | Text stays selectable; the toolbar greys out. |
 | `preserveBrackets` | `false` | Report literal `[` and `]` unescaped. See [Bracket tokens](#bracket-tokens). |
 | `placeholder` | core's "Type / for commands" | Shown in an empty editor. Read once. |
-| `minHeight` | `'240px'` | Starting height and the smallest the user can drag it to (the frame resizes vertically). Any CSS length. |
-| `debounceMs` | `150` | Quiet time after the last keystroke before the control updates. Read once. |
+| `minHeight` | `'240px'` | Starting height and the smallest the user can drag it to (the frame resizes vertically). Any CSS length. The text area follows it, so a short field scrolls only when its text needs it. |
+| `debounceMs` | `150` | Quiet time after the last keystroke before the control updates. It also updates at once on blur and before the form submits, so there is no need for `0`. Read once. |
 | `spellcheckDictionaryUrl` | none | Base URL of the dictionaries folder (see angular.json above). Read once. |
 | `inputId` | none | `id` of the editable surface, so `<label for>` names and focuses it. Read once. |
 | `ariaLabel` | "Document text" | Accessible name of the editable surface. Read once. |
@@ -133,7 +133,29 @@ Import it into the feature module that uses the editor (not a shared module) so 
 | --- | --- |
 | `ready` | Emits the `MikeDownEditorHandle` (`command`, `getHtml`, `focus`, ...) once the editor exists. |
 
-The component also has a public `focus()` method and a `handle` getter.
+The component also has public `focus()` and `flush()` methods and a `handle` getter.
+
+`flush()` updates the control with a pending change now, synchronously, and does nothing when there is none. Submitting the form needs no flush, from a button or Enter in another field. Call it before code that reads the value another way, such as a shortcut that saves or a button with `type="button"`. Writing a value never marks the control dirty, with or without a flush.
+
+### A small field
+
+```ts
+import { BASIC_FEATURES, MikeDownEditorComponent } from '@mikedown/angular';
+
+@Component({
+  imports: [ReactiveFormsModule, MikeDownEditorComponent],
+  template: `
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <mikedown-editor formControlName="bio" minHeight="190px" [features]="features" />
+      <button>Save</button>
+    </form>`,
+})
+export class ProfileComponent {
+  features = BASIC_FEATURES; // or { ...BASIC_FEATURES, headings: true }
+}
+```
+
+About `190px` holds four lines and the toolbar.
 
 ## Dark mode
 
@@ -244,7 +266,7 @@ The specs here run on Angular's own runner. Jest: add `transformIgnorePatterns: 
 ## Known limitations
 
 - **`mermaid` must be installed**, even though diagrams load lazily, because the Angular builder resolves `import('mermaid')` at build time. An app that does not want diagrams can skip it instead: add `"externalDependencies": ["mermaid"]` to the build `options` in `angular.json` and set `features: { mermaid: false }`. The build then passes and about half the output goes away, but diagrams do not render.
-- **Several editors on one page share some state.** Overlays live in one portal that follows the last-focused editor, and turning `math` off in one editor's `features` turns KaTeX off page-wide.
+- **Several editors on one page share some state.** Overlays live in one portal that follows the last-focused editor.
 
 ## Migrating from the vendored copy
 

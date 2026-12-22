@@ -52,14 +52,16 @@ const field = bindMikeDownValue(container, {
 });
 
 field.setValue(fromServer);   // loads pristine; skipped when equal to the current value
-field.flush();                // report a pending change now
+field.flush();                // report a pending change now; nothing when there is none
 field.setTheme('dark');
 field.focus();
 field.handle;                 // the MikeDownEditorHandle
 field.destroy();              // flushes, then removes observers and listeners
 ```
 
-- **Change reporting.** `onValue` fires after `debounceMs` of quiet and at once on blur. `outputTransform(markdown)` maps the text on its way out; `setValue` compares against its output.
+- **Change reporting.** `onValue` fires after `debounceMs` of quiet, at once on blur, and before the surrounding form submits. `outputTransform(markdown)` maps the text on its way out; `setValue` compares against its output.
+- **Forms.** While a change is waiting, the binding reports it before the form around the container can act on the old text: on `submit`, and one step earlier on a click on a submit button (also one outside the form with `form="id"`) or Enter in another field, so validation sees it too. `form: () => HTMLFormElement` names the form when the editor is not inside it. `onValue`'s second argument has `beforeSubmit: true` then. Code that reads the value another way (`form.submit()`, which fires no event, or a shortcut that saves) calls `flush()` first; `handle.flush()` is the same function. Loading a value never reports one, with or without a flush.
+- **Size.** A bound editor is a field: its text area follows the container's height, so a short one does not scroll until the text needs it, and a click anywhere in it places the cursor. `--mikedown-page-padding` sets the space around the text (default `16px 20px 24px`; the full-page editor uses `40px 48px 80px`).
 - **Theme.** `auto` is dark when the container or an ancestor matches `darkSelector` (it uses `closest()`, so both `html[data-mode=dark]` and a `.dark-theme` wrapper work), re-checked when attributes change. Without a selector it follows `prefers-color-scheme`.
 - **Accessibility.** `id`, `ariaLabel` and `ariaLabelledBy` go on the editable surface in both views (rich text and source). With only an `id`, the binding looks up `label[for=id]`, uses it as the name and focuses the editor when it is clicked. `ariaLabelledBy` is the sturdier choice. The accessible name follows ARIA's order: `aria-labelledby`, then `aria-label`, then `<label for>` elements. A bound editor drops `role="main"` (`landmark: false`), since a field is not a page landmark; the same `landmark`, `placeholder`, `id`, `ariaLabel` and `ariaLabelledBy` options exist on `createMikeDownEditor`.
 
@@ -218,14 +220,38 @@ Switch UI blocks with `options.features`. Defaults shown.
 | `sourceMode` | on | CodeMirror view, `Cmd/Ctrl+/` |
 | `slashCommands` | on | `/` menu |
 | `spellcheck` | on | Inert unless `spellcheckDictionaryUrl` is set |
-| `math` | on | KaTeX, `$...$` and `$$...$$` |
+| `math` | on | KaTeX, `$...$` and `$$...$$`. Off shows formulas as their source |
 | `mermaid` | on | Renders `mermaid` fenced blocks |
 | `findReplace` | on | `Cmd/Ctrl+F` and `Cmd/Ctrl+H` |
 | `frontmatter` | on | Collapsible YAML block |
 | `supportCard` | off | VS Code only |
 | `customizeToolbar` | on | Settings > Toolbar section (Customize, Reset). Off keeps the toolbar fixed for the user |
+| `settingsButton` | on | The toolbar's Settings button. Off leaves `handle.command('openSettings')` working |
 
-Also built in: tables, task lists, GFM callouts (`> [!NOTE]`), `==highlight==`, footnotes, emoji, wikilinks, code blocks with language picker.
+**Block and inline types.** Each is on by default; bold, italic and paragraphs are always there.
+
+| Feature | Covers |
+| --- | --- |
+| `headings` | Heading 1 to 6, Number Headings |
+| `lists`, `taskLists` | Bullet and numbered lists; checkbox lists |
+| `blockquotes`, `callouts` | `>` quotes; GFM callouts (`> [!NOTE]`) |
+| `codeBlocks`, `inlineCode` | Fenced code with the language picker, Mermaid included; `` `code` `` |
+| `tables`, `images`, `footnotes` | Images include pasting and dropping files |
+| `horizontalRules`, `tableOfContents` | `---`; `[toc]` |
+| `strikethrough`, `highlight` | `~~text~~`; `==text==` |
+| `links`, `wikilinks` | Links and automatic links; `[[Note]]` |
+| `emoji` | `:shortcode:`, the picker and its autocomplete. Emoji characters are plain text and always work |
+
+A type that is off is gone from the toolbar, the slash and context menus, keyboard shortcuts, typing (`# `, `- `) and pasting, where the text stays and the formatting goes. **Existing content is never lost:** a document that already has a heading or a table still loads, shows and saves it unchanged, and it can be edited or taken off. Not covered: what your own code or the AI features insert, and what the user types in source mode, so turn `sourceMode` off too if that matters.
+
+`BASIC_FEATURES` is a ready set for a small field: bold, italic, lists and links, without source mode, the slash menu, find and replace, or the Settings button.
+
+```ts
+import { BASIC_FEATURES, bindMikeDownValue } from '@mikedown/core';
+
+bindMikeDownValue(el, { features: BASIC_FEATURES });
+bindMikeDownValue(el, { features: { ...BASIC_FEATURES, headings: true } });
+```
 
 **Toolbar layout.** Users can reorder, remove and add toolbar buttons in the editor (Settings, then Toolbar). The result is one JSON value, `settings.toolbarLayout` (`{ version, items, seen }`, typed `ToolbarLayout`). Pass it in `settings` to preset or restore a layout, and store the value your `host.saveSettings` receives; `null` means Reset to Default, and an absent or invalid value shows the default toolbar. Set `features.customizeToolbar: false` to hide the customize controls; a `toolbarLayout` you pass still applies. `ToolbarLayout`, `ToolbarItemId`, `TOOLBAR_ITEM_IDS`, `DEFAULT_TOOLBAR_LAYOUT` and `normalizeToolbarLayout` are exported from `@mikedown/core`.
 

@@ -95,7 +95,7 @@ Every attribute has a matching property; setting either updates the other.
 | `dark-selector` | `darkSelector` | | With `auto`: dark when `element.closest(selector)` matches (`html.dark`, `html[data-mode=dark]`, `.dark-theme`); without it `auto` follows `prefers-color-scheme`. |
 | `min-height` | `minHeight` | `240px` | Any CSS length; a bare number means pixels. Sets `--mikedown-min-height`. |
 | `spellcheck-dictionary-url` | `spellcheckDictionaryUrl` | | Folder base of the Hunspell dictionaries. Spell checking stays off without it. |
-| `features` | `features` | all on but `sidebar` | JSON object of feature switches: `toolbar`, `sidebar`, `sourceMode`, `slashCommands`, `spellcheck`, `math`, `mermaid`, `findReplace`, `frontmatter`. |
+| `features` | `features` | all on but `sidebar` | JSON object of feature switches: `toolbar`, `sidebar`, `sourceMode`, `slashCommands`, `spellcheck`, `math`, `mermaid`, `findReplace`, `frontmatter`. Also switches single block and inline types (`headings`, `lists`, `taskLists`, `blockquotes`, `callouts`, `codeBlocks`, `tables`, `images`, `footnotes`, `horizontalRules`, `tableOfContents`, `strikethrough`, `highlight`, `inlineCode`, `links`, `wikilinks`, `emoji`) and the Settings button (`settingsButton`). `BASIC_FEATURES` is a ready set for a small field: bold, italic, lists and links. Existing content always loads and saves unchanged. See [Features](https://github.com/mikejoseph23/mikedown/tree/main/packages/core#features). `features="basic"` is the attribute form of it. |
 | `debounce` | `debounce` | `150` | Milliseconds of quiet before `change` fires. |
 | `aria-label`, `aria-labelledby` | | | Forwarded to the editable surface. |
 
@@ -112,7 +112,7 @@ Every attribute has a matching property; setting either updates the other.
 | `handle` | `MikeDownEditorHandle \| null` | Read only. The core editor handle while connected (`command`, `getHtml`, `insertImage`, ...). |
 | `form`, `labels`, `validity`, `validationMessage`, `willValidate` | | As on native form controls. |
 
-Methods: `focus()`, `checkValidity()`, `reportValidity()`.
+Methods: `focus()`, `flush()`, `checkValidity()`, `reportValidity()`. `flush()` fires a waiting `change` at once and does nothing when there is none.
 
 **Toolbar layout.** Users can reorder, remove and add toolbar buttons in the editor (Settings, then Toolbar). The result is one JSON value, `settings.toolbarLayout` (`{ version, items, seen }`, typed `ToolbarLayout`). Pass it in `settings` to preset or restore a layout, and store the value your `host.saveSettings` receives; `null` means Reset to Default, and an absent or invalid value shows the default toolbar. Set `features.customizeToolbar: false` to hide the customize controls; a `toolbarLayout` you pass still applies. `ToolbarLayout`, `ToolbarItemId`, `TOOLBAR_ITEM_IDS`, `DEFAULT_TOOLBAR_LAYOUT` and `normalizeToolbarLayout` are exported from `@mikedown/core`.
 
@@ -136,7 +136,7 @@ Both bubble and are composed.
 
 | Event | `detail` | When |
 |---|---|---|
-| `change` | `{ value }` | After the user stops typing (`debounce`, 150 ms), and at once when focus leaves the editor. Not for programmatic `value` writes. |
+| `change` | `{ value }` | After the user stops typing (`debounce`, 150 ms), at once when focus leaves the editor, and before the surrounding form submits. Not for programmatic `value` writes. |
 | `ready` | `{ handle }` | A microtask after the editor is created: on connect, and again after a rebuild or a move in the DOM. |
 
 ```js
@@ -236,7 +236,7 @@ Use vitest with jsdom (the element falls back to a hidden `<input>` without form
 
 ## Known limitations
 
-- **Several editors on one page share some state.** Core's menus and dialogs live in one `.mikedown-portal` that follows the last-focused editor, Mermaid's theme is set page-wide, and turning `math` off in one editor's `features` turns KaTeX rendering off for every editor on the page. Give editors on the same page the same `math` switch.
+- **Several editors on one page share some state.** Core's menus and dialogs live in one `.mikedown-portal` that follows the last-focused editor, and Mermaid's theme is set page-wide.
 - **Moving the element** in the DOM destroys and recreates the editor (keeping the text, and reporting a pending edit as `change` first). Undo history and the caret do not survive the move.
 
 ## Theming

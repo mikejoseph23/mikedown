@@ -42,7 +42,7 @@ import MikeDown from '@mikedown/vue';
 createApp(App).use(MikeDown).mount('#app');
 ```
 
-Give the editor a height with CSS on the component (`class` and `style` land on its container).
+Give the editor a height with CSS on the component (`class` and `style` land on its container). The text area follows it; for a field under 240px also set `--mikedown-min-height: 0`.
 
 ## Nuxt
 
@@ -74,7 +74,7 @@ If the server render complains about the stylesheet import, add `@mikedown/core`
 | `readOnly` | `boolean` | Reactive. |
 | `disabled` | `boolean` | Reactive; implies read-only. |
 | `placeholder` | `string` | Read once at mount. `host.ai` goes to the core untouched; see [Bring your own AI](https://github.com/mikejoseph23/mikedown/tree/main/packages/core#bring-your-own-ai). |
-| `features` | `Partial<MikeDownFeatures>` | Read once at mount. |
+| `features` | `Partial<MikeDownFeatures>` | Read once at mount. Switches the toolbar, source mode, slash commands and so on. Also switches single block and inline types (`headings`, `lists`, `taskLists`, `blockquotes`, `callouts`, `codeBlocks`, `tables`, `images`, `footnotes`, `horizontalRules`, `tableOfContents`, `strikethrough`, `highlight`, `inlineCode`, `links`, `wikilinks`, `emoji`) and the Settings button (`settingsButton`). `BASIC_FEATURES` is a ready set for a small field: bold, italic, lists and links. Existing content always loads and saves unchanged. See [Features](https://github.com/mikejoseph23/mikedown/tree/main/packages/core#features). |
 | `settings` | `Partial<MikeDownSettings>` | Initial settings; later changes are pushed with `updateSettings`. |
 | `host` | `Partial<MikeDownHost>` | Image upload, wikilinks and other host methods. Read once at mount. |
 | `darkSelector` | `string` | CSS selector for `theme="auto"`, such as `html.dark`. |
@@ -84,14 +84,17 @@ If the server render complains about the stylesheet import, add `@mikedown/core`
 
 ## Events and expose
 
-- `update:modelValue(markdown)`: debounced while typing (150 ms), immediate on blur.
+- `update:modelValue(markdown)`: debounced while typing (150 ms), immediate on blur and before the surrounding form submits.
 - `ready(handle)`: the editor is up.
 
-A template ref exposes `handle`, the `MikeDownEditorHandle` (`null` until mounted):
+A template ref exposes `handle`, the `MikeDownEditorHandle` (`null` until mounted), and `flush()`, which emits a pending change now and does nothing when there is none. A form's submit needs no flush; a save shortcut or a button outside the form does.
 
 ```ts
-const editor = ref<{ handle: MikeDownEditorHandle | null }>();
+import type { MikeDownEditorExposed } from '@mikedown/vue';
+
+const editor = ref<MikeDownEditorExposed>();
 editor.value?.handle?.command('toggleBold');
+editor.value?.flush();
 ```
 
 ## Accessibility
