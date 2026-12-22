@@ -8,6 +8,7 @@ import { getPortal } from './portal';
 import * as l10n from './shared/l10n';
 import type { AiRewriteVariant } from './ai/prompts/rewrite';
 import type { AiRewriteMenuGroup } from './ai-rewrite';
+import type { MikeDownContentFeature, MikeDownContentFeatures } from './types';
 
 export interface ContextMenuItem {
   label: string;
@@ -48,6 +49,8 @@ export interface ContextMenuActions {
    * absent leaves one out), with or without a selection (U1).
    */
   aiRewrite?(): AiContextMenu | null;
+  /** Leaves out the entries for types that are off. Absent: everything. */
+  features?: MikeDownContentFeatures;
 }
 
 /** One document item in the `AI` submenu: enabled, or greyed with the router's reason. */
@@ -271,14 +274,17 @@ export function hideContextMenu(): void {
 export function buildTextMenu(editor: Editor, actions?: ContextMenuActions): ContextMenuEntry[] {
   const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
   const shift = navigator.platform.includes('Mac') ? '⇧' : 'Shift+';
-  return [
+  // An entry for a type the host switched off is left out, and a group with nothing left goes with it.
+  const when = <T extends ContextMenuEntry>(feature: MikeDownContentFeature, ...entries: T[]): T[] =>
+    (actions?.features && !actions.features[feature] ? [] : entries);
+  const entries: ContextMenuEntry[] = [
     ...buildAiRewriteEntries(editor, actions),
     { label: l10n.t('Bold'), shortcut: `${mod}B`, action: () => editor.chain().focus().toggleBold().run(), isActive: () => editor.isActive('bold') },
     { label: l10n.t('Italic'), shortcut: `${mod}I`, action: () => editor.chain().focus().toggleItalic().run(), isActive: () => editor.isActive('italic') },
-    { label: l10n.t('Strikethrough'), shortcut: `${mod}${shift}S`, action: () => editor.chain().focus().toggleStrike().run(), isActive: () => editor.isActive('strike') },
-    { label: l10n.t('Highlight'), shortcut: `${mod}${shift}H`, action: () => editor.chain().focus().toggleHighlight().run(), isActive: () => editor.isActive('highlight') },
+    ...when('strikethrough', { label: l10n.t('Strikethrough'), shortcut: `${mod}${shift}S`, action: () => editor.chain().focus().toggleStrike().run(), isActive: () => editor.isActive('strike') }),
+    ...when('highlight', { label: l10n.t('Highlight'), shortcut: `${mod}${shift}H`, action: () => editor.chain().focus().toggleHighlight().run(), isActive: () => editor.isActive('highlight') }),
     { separator: true },
-    {
+    ...when('headings', {
       submenu: true,
       label: l10n.t('Heading'),
       items: [
@@ -290,18 +296,18 @@ export function buildTextMenu(editor: Editor, actions?: ContextMenuActions): Con
         { label: l10n.t('Heading 5'), action: () => editor.chain().focus().toggleHeading({ level: 5 }).run(), isActive: () => editor.isActive('heading', { level: 5 }) },
         { label: l10n.t('Heading 6'), action: () => editor.chain().focus().toggleHeading({ level: 6 }).run(), isActive: () => editor.isActive('heading', { level: 6 }) },
       ],
-    },
+    }),
     {
       submenu: true,
       label: l10n.t('List'),
       items: [
-        { label: l10n.t('Bullet List'), action: () => editor.chain().focus().toggleBulletList().run(), isActive: () => editor.isActive('bulletList') },
-        { label: l10n.t('Ordered List'), action: () => editor.chain().focus().toggleOrderedList().run(), isActive: () => editor.isActive('orderedList') },
-        { label: l10n.t('Task List'), action: () => editor.chain().focus().toggleTaskList().run(), isActive: () => editor.isActive('taskList') },
+        ...when('lists', { label: l10n.t('Bullet List'), action: () => editor.chain().focus().toggleBulletList().run(), isActive: () => editor.isActive('bulletList') }),
+        ...when('lists', { label: l10n.t('Ordered List'), action: () => editor.chain().focus().toggleOrderedList().run(), isActive: () => editor.isActive('orderedList') }),
+        ...when('taskLists', { label: l10n.t('Task List'), action: () => editor.chain().focus().toggleTaskList().run(), isActive: () => editor.isActive('taskList') }),
       ],
     },
-    { label: l10n.t('Quote'), action: () => editor.chain().focus().toggleBlockquote().run(), isActive: () => editor.isActive('blockquote') },
-    {
+    ...when('blockquotes', { label: l10n.t('Quote'), action: () => editor.chain().focus().toggleBlockquote().run(), isActive: () => editor.isActive('blockquote') }),
+    ...when('callouts', {
       submenu: true,
       label: l10n.t('Callout'),
       items: [
@@ -311,21 +317,34 @@ export function buildTextMenu(editor: Editor, actions?: ContextMenuActions): Con
         { label: l10n.t('Warning'), action: () => editor.chain().focus().toggleCallout('warning').run(), isActive: () => editor.isActive('callout', { kind: 'warning' }) },
         { label: l10n.t('Caution'), action: () => editor.chain().focus().toggleCallout('caution').run(), isActive: () => editor.isActive('callout', { kind: 'caution' }) },
       ],
-    },
+    }),
     { separator: true },
     {
       submenu: true,
       label: l10n.t('Insert'),
       items: [
-        { label: l10n.t('Link…'), shortcut: `${mod}K`, action: () => actions?.showLinkDialog() },
-        { label: l10n.t('Image…'), action: () => actions?.showImageDialog() },
-        { label: l10n.t('Table…'), action: () => showTablePickerAtCursor(editor) },
-        { label: l10n.t('Horizontal Rule'), action: () => editor.chain().focus().setHorizontalRule().run() },
+        ...when('links', { label: l10n.t('Link…'), shortcut: `${mod}K`, action: () => actions?.showLinkDialog() }),
+        ...when('images', { label: l10n.t('Image…'), action: () => actions?.showImageDialog() }),
+        ...when('tables', { label: l10n.t('Table…'), action: () => showTablePickerAtCursor(editor) }),
+        ...when('horizontalRules', { label: l10n.t('Horizontal Rule'), action: () => editor.chain().focus().setHorizontalRule().run() }),
       ],
     },
     { separator: true },
-    { label: l10n.t('Insert Emoji…'), shortcut: `${mod};`, action: () => actions?.showEmojiPicker() },
+    ...when('emoji', { label: l10n.t('Insert Emoji…'), shortcut: `${mod};`, action: () => actions?.showEmojiPicker() }),
   ];
+  return actions?.features ? tidyMenu(entries) : entries;
+}
+
+/** Without empty submenus, and without separators at the edges or in pairs. */
+function tidyMenu(entries: ContextMenuEntry[]): ContextMenuEntry[] {
+  const out: ContextMenuEntry[] = [];
+  for (const entry of entries) {
+    if ('items' in entry && entry.items.length === 0) {continue;}
+    if ('separator' in entry && (out.length === 0 || 'separator' in out[out.length - 1])) {continue;}
+    out.push(entry);
+  }
+  while (out.length && 'separator' in out[out.length - 1]) {out.pop();}
+  return out;
 }
 
 /**

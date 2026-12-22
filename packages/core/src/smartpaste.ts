@@ -8,11 +8,23 @@ import type { EditorView } from '@tiptap/pm/view';
 import type { Editor } from '@tiptap/core';
 import { detectTextTable, tableCopyPlugin, textTableToNode } from './table-clipboard';
 
-export const SmartPasteExtension = Extension.create({
+export interface SmartPasteOptions {
+  /** Applied to pasted HTML before it goes in (types the host switched off, content-features.ts). */
+  simplify: ((slice: PMSlice) => PMSlice) | null;
+  /** Turn a pasted pipe table or TSV into a table. */
+  textTables: boolean;
+}
+
+export const SmartPasteExtension = Extension.create<SmartPasteOptions>({
   name: 'smartPaste',
+
+  addOptions() {
+    return { simplify: null, textTables: true };
+  },
 
   addProseMirrorPlugins() {
     const editor = this.editor;
+    const { simplify, textTables } = this.options;
     return [
       new Plugin({
         key: new PluginKey('smartPaste'),
@@ -26,7 +38,7 @@ export const SmartPasteExtension = Extension.create({
             // A pipe table or TSV in the plain-text flavour becomes a table,
             // unless the HTML flavour carries a real table (spreadsheets),
             // which the HTML path below handles with formatting.
-            if (!/<table[\s>]/i.test(htmlData) && pasteTextTable(editor, view, event)) {return true;}
+            if (textTables && !/<table[\s>]/i.test(htmlData) && pasteTextTable(editor, view, event)) {return true;}
 
             // Task 7: Guard against empty clipboard content
             if (!htmlData || !htmlData.trim()) {return false;}
@@ -47,9 +59,10 @@ export const SmartPasteExtension = Extension.create({
 
             // Use ProseMirror's DOMParser to convert to PM Slice
             const pmParser = PMDOMParser.fromSchema(view.state.schema);
-            const slice = pmParser.parseSlice(htmlDoc.body, {
+            const parsed = pmParser.parseSlice(htmlDoc.body, {
               preserveWhitespace: false,
             });
+            const slice = simplify ? simplify(parsed) : parsed;
 
             if (!slice || slice.content.childCount === 0) {return false;}
 

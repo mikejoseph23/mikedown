@@ -226,6 +226,8 @@ function listSpec(entries: TocEntry[]): DOMOutputSpec {
 export interface TableOfContentsOptions {
   /** Scroll to a heading anchor (no `#`) when a TOC link is clicked. */
   onNavigate: ((anchor: string) => void) | null;
+  /** `[toc]` and Enter makes a table of contents. */
+  typeToInsert: boolean;
 }
 
 declare module '@tiptap/core' {
@@ -249,7 +251,7 @@ export const TableOfContents = Node.create<TableOfContentsOptions>({
   draggable: true,
 
   addOptions() {
-    return { onNavigate: null };
+    return { onNavigate: null, typeToInsert: true };
   },
 
   addAttributes() {
@@ -310,7 +312,7 @@ export const TableOfContents = Node.create<TableOfContentsOptions>({
     return {
       Enter: ({ editor }) => {
         const { state } = editor;
-        if (!editor.isEditable || !isTocPlaceholderParagraph(state)) {return false;}
+        if (!this.options.typeToInsert || !editor.isEditable || !isTocPlaceholderParagraph(state)) {return false;}
         const { $from } = state.selection;
         const start = $from.before();
         const end = $from.after();

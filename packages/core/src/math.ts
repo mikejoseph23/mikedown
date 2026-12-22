@@ -62,14 +62,14 @@ export function setMathRenderingEnabled(value: boolean): void {
   for (const v of liveViews) {v.render();}
 }
 
-function renderInto(el: HTMLElement, latex: string, displayMode: boolean): void {
+function renderInto(el: HTMLElement, latex: string, displayMode: boolean, enabled: boolean): void {
   el.classList.remove('has-error', 'is-empty', 'is-raw');
   if (!latex.trim()) {
     el.classList.add('is-empty');
     el.textContent = displayMode ? l10n.t('Empty formula, click to edit') : '$ $';
     return;
   }
-  if (!renderEnabled) {
+  if (!renderEnabled || !enabled) {
     el.classList.add('is-raw');
     el.textContent = displayMode ? serializeMathBlock(latex) : `$${latex}$`;
     return;
@@ -99,7 +99,9 @@ class MathNodeView implements NodeView {
     private node: PmNode,
     private view: EditorView,
     private getPos: () => number | undefined,
-    private displayMode: boolean
+    private displayMode: boolean,
+    /** This editor's `features.math`; `renderEnabled` is the page-wide setting. */
+    private enabled: boolean
   ) {
     this.dom = document.createElement(displayMode ? 'div' : 'span');
     this.dom.className = displayMode ? 'mikedown-math-block' : 'mikedown-math-inline';
@@ -122,7 +124,7 @@ class MathNodeView implements NodeView {
 
   render(): void {
     if (this.input) {return;}
-    renderInto(this.rendered, this.node.attrs.latex as string, this.displayMode);
+    renderInto(this.rendered, this.node.attrs.latex as string, this.displayMode, this.enabled);
   }
 
   update(node: PmNode): boolean {
@@ -156,10 +158,10 @@ class MathNodeView implements NodeView {
       ta.placeholder = l10n.t('LaTeX, e.g. \\int_0^1 x^2\\,dx');
       this.preview = document.createElement('div');
       this.preview.className = 'mikedown-math-preview';
-      renderInto(this.preview, latex, true);
+      renderInto(this.preview, latex, true, this.enabled);
       ta.addEventListener('input', () => {
         ta.rows = Math.max(2, ta.value.split('\n').length);
-        if (this.preview) {renderInto(this.preview, ta.value, true);}
+        if (this.preview) {renderInto(this.preview, ta.value, true, this.enabled);}
       });
       this.input = ta;
       this.dom.append(ta, this.preview);
@@ -343,6 +345,10 @@ export const MathInline = Node.create({
   selectable: true,
   draggable: false,
 
+  addOptions() {
+    return { render: true };
+  },
+
   addAttributes() {
     return mathAttrs();
   },
@@ -356,7 +362,7 @@ export const MathInline = Node.create({
   },
 
   addNodeView() {
-    return ({ node, view, getPos }) => new MathNodeView(node, view, getPos as () => number | undefined, false);
+    return ({ node, view, getPos }) => new MathNodeView(node, view, getPos as () => number | undefined, false, this.options.render as boolean);
   },
 
   addInputRules() {
@@ -401,6 +407,10 @@ export const MathBlock = Node.create({
   selectable: true,
   draggable: false,
 
+  addOptions() {
+    return { render: true };
+  },
+
   addAttributes() {
     return mathAttrs();
   },
@@ -414,7 +424,7 @@ export const MathBlock = Node.create({
   },
 
   addNodeView() {
-    return ({ node, view, getPos }) => new MathNodeView(node, view, getPos as () => number | undefined, true);
+    return ({ node, view, getPos }) => new MathNodeView(node, view, getPos as () => number | undefined, true, this.options.render as boolean);
   },
 
   addInputRules() {

@@ -107,7 +107,46 @@ export type MikeDownSettingsPatch = Partial<MikeDownSettings> & Record<string, u
  * Feature switches. A feature that needs a host method (wikilinks, tags,
  * images, export) is also off when that method is absent.
  */
-export interface MikeDownFeatures {
+/**
+ * Block and inline types a host can switch off. Bold, italic and paragraphs
+ * are always there. Off means there is no way to add one (toolbar, slash and
+ * context menus, shortcuts, typing, pasting); a document that already has one
+ * still loads, shows and saves unchanged.
+ */
+export interface MikeDownContentFeatures {
+  /** Headings 1 to 6, and the Number Headings button. */
+  headings: boolean;
+  /** Bullet and numbered lists. */
+  lists: boolean;
+  /** Checkbox lists. */
+  taskLists: boolean;
+  blockquotes: boolean;
+  /** `> [!NOTE]` and the other GitHub callouts. */
+  callouts: boolean;
+  /** Fenced code blocks, Mermaid diagrams included. */
+  codeBlocks: boolean;
+  tables: boolean;
+  /** Images, including pasting and dropping image files. */
+  images: boolean;
+  footnotes: boolean;
+  /** `---` dividers. */
+  horizontalRules: boolean;
+  tableOfContents: boolean;
+  strikethrough: boolean;
+  /** `==highlight==`. */
+  highlight: boolean;
+  inlineCode: boolean;
+  /** Links, including turning a typed or pasted address into one. */
+  links: boolean;
+  /** `[[wikilinks]]` and their autocomplete. */
+  wikilinks: boolean;
+  /** `:shortcode:` emoji, the picker and its autocomplete. Emoji characters are plain text and always work. */
+  emoji: boolean;
+}
+
+export type MikeDownContentFeature = keyof MikeDownContentFeatures;
+
+export interface MikeDownFeatures extends MikeDownContentFeatures {
   /** Formatting toolbar. Default on. */
   toolbar: boolean;
   /** Outline / Properties / Backlinks / Tags sidebar. Default off. */
@@ -118,9 +157,9 @@ export interface MikeDownFeatures {
   slashCommands: boolean;
   /** Spell checking. Default on, but inert unless `spellcheckDictionaryUrl` is set. */
   spellcheck: boolean;
-  /** KaTeX math rendering. Default on. */
+  /** Math: KaTeX rendering, typing `$x$` and the slash entries. Default on. Off shows formulas as their source. */
   math: boolean;
-  /** Mermaid diagram rendering. Default on. */
+  /** Mermaid diagram rendering and its slash entry. Default on. */
   mermaid: boolean;
   /** Support entry point in the sidebar footer (VS Code only). Default off. */
   supportCard: boolean;
@@ -136,6 +175,8 @@ export interface MikeDownFeatures {
    * setting still applies.
    */
   customizeToolbar: boolean;
+  /** The toolbar's Settings button. Default on. Off leaves `command('openSettings')` working. */
+  settingsButton: boolean;
 }
 
 export const DEFAULT_FEATURES: MikeDownFeatures = {
@@ -151,7 +192,55 @@ export const DEFAULT_FEATURES: MikeDownFeatures = {
   frontmatter: true,
   ai: true,
   customizeToolbar: true,
+  settingsButton: true,
+  headings: true,
+  lists: true,
+  taskLists: true,
+  blockquotes: true,
+  callouts: true,
+  codeBlocks: true,
+  tables: true,
+  images: true,
+  footnotes: true,
+  horizontalRules: true,
+  tableOfContents: true,
+  strikethrough: true,
+  highlight: true,
+  inlineCode: true,
+  links: true,
+  wikilinks: true,
+  emoji: true,
 };
+
+/**
+ * A small field: bold, italic, bullet and numbered lists, and links. Pass it
+ * as `features`, or spread it and turn something back on:
+ * `{ ...BASIC_FEATURES, headings: true }`.
+ */
+export const BASIC_FEATURES: Readonly<Partial<MikeDownFeatures>> = Object.freeze({
+  sourceMode: false,
+  slashCommands: false,
+  math: false,
+  mermaid: false,
+  findReplace: false,
+  customizeToolbar: false,
+  settingsButton: false,
+  headings: false,
+  taskLists: false,
+  blockquotes: false,
+  callouts: false,
+  codeBlocks: false,
+  tables: false,
+  images: false,
+  footnotes: false,
+  horizontalRules: false,
+  tableOfContents: false,
+  strikethrough: false,
+  highlight: false,
+  inlineCode: false,
+  wikilinks: false,
+  emoji: false,
+});
 
 // ── Settings modal extension ──────────────────────────────────────────────────
 

@@ -45,7 +45,7 @@ export type {
   AiErrorCode,
 } from './host';
 export type { AiSettings } from './ai/types';
-export { DEFAULT_FEATURES } from './types';
+export { BASIC_FEATURES, DEFAULT_FEATURES } from './types';
 export type {
   MikeDownSettings,
   MikeDownSettingsPatch,
@@ -62,6 +62,8 @@ export type {
   MikeDownSettingsSection,
   MikeDownSettingsSectionBuild,
   MikeDownSettingsSectionContext,
+  MikeDownContentFeature,
+  MikeDownContentFeatures,
 } from './types';
 
 export { TOOLBAR_ITEM_IDS } from './toolbar-ids';

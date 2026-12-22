@@ -10,7 +10,7 @@
  * TipTap (ProseMirror) renders the WYSIWYG surface with tiptap-markdown for
  * parse/serialize; CodeMirror 6 is the source view (Cmd+/).
  */
-import { Editor, Extension, mergeAttributes } from '@tiptap/core';
+import { Editor, Extension, flattenExtensions, mergeAttributes, type Extensions } from '@tiptap/core';
 import * as l10n from './shared/l10n';
 import { Selection, TextSelection, EditorState as PmEditorState } from '@tiptap/pm/state';
 import { undoDepth as pmUndoDepth, closeHistory } from '@tiptap/pm/history';
@@ -119,6 +119,7 @@ import type { GhostSession } from './ai-ghost-session';
 import type { AiCursorTarget, AiRewritePopover, AiRewriteBadge, AiRewriteTarget, AiTitleEffect } from './ai-rewrite';
 import type { AiRewriteParams, AiRewriteVariant } from './ai/prompts/rewrite';
 import type {
+  MikeDownContentFeature,
   MikeDownEditorHandle,
   MikeDownEvent,
   MikeDownFeatures,
@@ -132,6 +133,7 @@ import type {
   SidebarStateUpdate,
 } from './types';
 import { DEFAULT_FEATURES } from './types';
+import { commandIsOn, contentFeatureExtensions, simplifySlice, slashIdsOff, typesOff } from './content-features';
 
 // ── CodeMirror 6 — Source Mode (M4) ───────────────────────────────────────────
 import { Compartment, EditorState, Transaction as CmTransaction, type Extension as CmExtension } from '@codemirror/state';
@@ -490,6 +492,9 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
   const hiddenSlashCommands: string[] = [];
   if (!host.pickImage) {hiddenSlashCommands.push('image');}
   if (!features.sidebar) {hiddenSlashCommands.push('properties');}
+  /** Schema names of the block and inline types this host switched off (content-features.ts). */
+  const offTypes = typesOff(features);
+  hiddenSlashCommands.push(...slashIdsOff(features));
   // The AI group stays hidden until syncAiSlashCommands knows the AI state.
   setSlashHiddenCommands([...hiddenSlashCommands, ...AI_SLASH_COMMANDS.summary, ...AI_SLASH_COMMANDS.title]);
 
@@ -765,6 +770,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
   function showLinkDialog(editor: Editor, slashRange?: { from: number; to: number }): void {
     const existing = editor.getAttributes('link').href as string | undefined;
+    // Links switched off: one that is already there can still be edited or removed.
+    if (!features.links && !editor.isActive('link')) {return;}
 
     // Build modal overlay
     const overlay = document.createElement('div');
@@ -1074,6 +1081,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     // (e.g. "Cmd+B / Ctrl+B") consistent for every viewer.
     const tbody = document.createElement('tbody');
     for (const hk of MIKEDOWN_HOTKEYS) {
+      if (!commandIsOn(hk.command.replace('mikedown.', ''), features)) {continue;}
       const row = document.createElement('tr');
       const labelCell = document.createElement('td');
       labelCell.textContent = l10n.lookup(hk.label);
@@ -1088,8 +1096,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     tableHeadCell.scope = 'rowgroup';
     tableHeadCell.textContent = l10n.t('In a table');
     tableHead.appendChild(tableHeadCell);
-    tbody.appendChild(tableHead);
-    for (const hk of MIKEDOWN_TABLE_HOTKEYS) {
+    if (features.tables) {tbody.appendChild(tableHead);}
+    for (const hk of features.tables ? MIKEDOWN_TABLE_HOTKEYS : []) {
       const row = document.createElement('tr');
       const labelCell = document.createElement('td');
       labelCell.textContent = l10n.lookup(hk.label);
@@ -1849,7 +1857,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       currentCtrlWheelZoom = ctrlWheelZoomField.input.checked;
       currentRenderMermaidDiagrams = mermaidField.input.checked;
       currentRenderMath = mathField.input.checked;
-      setMathRenderingEnabled(features.math && currentRenderMath);
+      if (features.math) {setMathRenderingEnabled(currentRenderMath);}
       currentTagsEnabled = tagsField.input.checked;
       applyTocStyle(parseTocStyle(tocStyleField.select.value));
       applyTablePadColumns(tablePadField.input.checked);
@@ -3326,6 +3334,18 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       return btn;
     }
 
+    /** Dropdown entries, unless the host switched their type off. */
+    function when<T>(feature: MikeDownContentFeature, ...entries: T[]): T[] {
+      return features[feature] ? entries : [];
+    }
+
+    /** Open a dropdown, minus separators left without something on both sides. */
+    function openEntries(anchor: HTMLElement, entries: ToolbarDropdownEntry[]): void {
+      const shown = entries.filter((entry, i) => entry.type !== 'separator'
+        || (i > 0 && entries[i - 1].type !== 'separator' && entries.slice(i + 1).some((e) => e.type !== 'separator')));
+      showToolbarDropdown(anchor, shown);
+    }
+
     // How a button runs from the More menu when it has overflowed: dropdown
     // triggers and the emoji picker open against the More button (their own
     // button is hidden), everything else is a plain click.
@@ -3352,21 +3372,22 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
         // The accessible name includes the visible label ("Aa", "H1"; WCAG 2.5.3).
         textFormatBtn.setAttribute('aria-label', l10n.t('{0} Text Format', getBlockLabel()));
         wireDropdown(textFormatBtn, (anchor) => {
-          showToolbarDropdown(anchor, [
-            { type: 'action', id: 'h1', label: l10n.t('Heading 1'), icon: '<span style="font-weight:700;font-size:14px">H1</span>', isActive: () => editor.isActive('heading', { level: 1 }), action: () => editor.chain().focus().toggleHeading({ level: 1 }).run() },
-            { type: 'action', id: 'h2', label: l10n.t('Heading 2'), icon: '<span style="font-weight:600;font-size:13px">H2</span>', isActive: () => editor.isActive('heading', { level: 2 }), action: () => editor.chain().focus().toggleHeading({ level: 2 }).run() },
-            { type: 'action', id: 'h3', label: l10n.t('Heading 3'), icon: '<span style="font-weight:500;font-size:12px">H3</span>', isActive: () => editor.isActive('heading', { level: 3 }), action: () => editor.chain().focus().toggleHeading({ level: 3 }).run() },
-            { type: 'action', id: 'h4', label: l10n.t('Heading 4'), icon: '<span style="font-weight:500;font-size:11px">H4</span>', isActive: () => editor.isActive('heading', { level: 4 }), action: () => editor.chain().focus().toggleHeading({ level: 4 }).run() },
-            { type: 'action', id: 'h5', label: l10n.t('Heading 5'), icon: '<span style="font-weight:500;font-size:11px">H5</span>', isActive: () => editor.isActive('heading', { level: 5 }), action: () => editor.chain().focus().toggleHeading({ level: 5 }).run() },
-            { type: 'action', id: 'h6', label: l10n.t('Heading 6'), icon: '<span style="font-weight:500;font-size:11px">H6</span>', isActive: () => editor.isActive('heading', { level: 6 }), action: () => editor.chain().focus().toggleHeading({ level: 6 }).run() },
-            { type: 'action', id: 'paragraph', label: l10n.t('Paragraph'), action: () => editor.chain().focus().setParagraph().run(), isActive: () => !editor.isActive('heading') && !editor.isActive('codeBlock') },
+          openEntries(anchor, [
+            ...when('headings', { type: 'action' as const, id: 'h1', label: l10n.t('Heading 1'), icon: '<span style="font-weight:700;font-size:14px">H1</span>', isActive: () => editor.isActive('heading', { level: 1 }), action: () => editor.chain().focus().toggleHeading({ level: 1 }).run() }),
+            ...when('headings', { type: 'action' as const, id: 'h2', label: l10n.t('Heading 2'), icon: '<span style="font-weight:600;font-size:13px">H2</span>', isActive: () => editor.isActive('heading', { level: 2 }), action: () => editor.chain().focus().toggleHeading({ level: 2 }).run() }),
+            ...when('headings', { type: 'action' as const, id: 'h3', label: l10n.t('Heading 3'), icon: '<span style="font-weight:500;font-size:12px">H3</span>', isActive: () => editor.isActive('heading', { level: 3 }), action: () => editor.chain().focus().toggleHeading({ level: 3 }).run() }),
+            ...when('headings', { type: 'action' as const, id: 'h4', label: l10n.t('Heading 4'), icon: '<span style="font-weight:500;font-size:11px">H4</span>', isActive: () => editor.isActive('heading', { level: 4 }), action: () => editor.chain().focus().toggleHeading({ level: 4 }).run() }),
+            ...when('headings', { type: 'action' as const, id: 'h5', label: l10n.t('Heading 5'), icon: '<span style="font-weight:500;font-size:11px">H5</span>', isActive: () => editor.isActive('heading', { level: 5 }), action: () => editor.chain().focus().toggleHeading({ level: 5 }).run() }),
+            ...when('headings', { type: 'action' as const, id: 'h6', label: l10n.t('Heading 6'), icon: '<span style="font-weight:500;font-size:11px">H6</span>', isActive: () => editor.isActive('heading', { level: 6 }), action: () => editor.chain().focus().toggleHeading({ level: 6 }).run() }),
+            // Also the way back from a heading a document already has.
+            ...(features.headings || editor.isActive('heading') ? [{ type: 'action' as const, id: 'paragraph', label: l10n.t('Paragraph'), action: () => editor.chain().focus().setParagraph().run(), isActive: () => !editor.isActive('heading') && !editor.isActive('codeBlock') }] : []),
             { type: 'separator' },
             { type: 'mini-row', items: [
               { id: 'bold', icon: icons.bold, title: l10n.t('Bold'), isActive: () => editor.isActive('bold'), action: () => editor.chain().focus().toggleBold().run() },
               { id: 'italic', icon: icons.italic, title: l10n.t('Italic'), isActive: () => editor.isActive('italic'), action: () => editor.chain().focus().toggleItalic().run() },
-              { id: 'strike', icon: icons.strike, title: l10n.t('Strikethrough'), isActive: () => editor.isActive('strike'), action: () => editor.chain().focus().toggleStrike().run() },
-              { id: 'highlight', icon: icons.highlight, title: l10n.t('Highlight'), isActive: () => editor.isActive('highlight'), action: () => editor.chain().focus().toggleHighlight().run() },
-              { id: 'code', icon: icons.code, title: l10n.t('Inline Code'), isActive: () => editor.isActive('code'), action: () => editor.chain().focus().toggleCode().run() },
+              ...when('strikethrough', { id: 'strike', icon: icons.strike, title: l10n.t('Strikethrough'), isActive: () => editor.isActive('strike'), action: () => editor.chain().focus().toggleStrike().run() }),
+              ...when('highlight', { id: 'highlight', icon: icons.highlight, title: l10n.t('Highlight'), isActive: () => editor.isActive('highlight'), action: () => editor.chain().focus().toggleHighlight().run() }),
+              ...when('inlineCode', { id: 'code', icon: icons.code, title: l10n.t('Inline Code'), isActive: () => editor.isActive('code'), action: () => editor.chain().focus().toggleCode().run() }),
             ]},
           ]);
         });
@@ -3388,29 +3409,30 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const listBlockDef: ToolbarItemDef = {
       id: 'listBlock', label: l10n.t('Lists & Blocks'), kind: 'dropdown',
       removable: true,
+      available: () => features.lists || features.taskLists || features.blockquotes || features.codeBlocks || features.callouts,
       render: () => {
         // ── List & Block dropdown (≡ ▾) ─────────────────────────────────────────
         const listBlockBtn = makeDropdownTrigger('listBlock', l10n.t('Lists & Blocks'), icons.ul);
         wireDropdown(listBlockBtn, (anchor) => {
-          showToolbarDropdown(anchor, [
-            { type: 'action', id: 'bulletList', label: l10n.t('Bullet List'), icon: icons.ul, isActive: () => editor.isActive('bulletList'), action: () => editor.chain().focus().toggleBulletList().run() },
-            { type: 'action', id: 'orderedList', label: l10n.t('Ordered List'), icon: icons.ol, isActive: () => editor.isActive('orderedList'), action: () => editor.chain().focus().toggleOrderedList().run() },
-            { type: 'action', id: 'taskList', label: l10n.t('Task List'), icon: icons.task, isActive: () => editor.isActive('taskList'), action: () => editor.chain().focus().toggleTaskList().run() },
+          openEntries(anchor, [
+            ...when('lists', { type: 'action' as const, id: 'bulletList', label: l10n.t('Bullet List'), icon: icons.ul, isActive: () => editor.isActive('bulletList'), action: () => editor.chain().focus().toggleBulletList().run() }),
+            ...when('lists', { type: 'action' as const, id: 'orderedList', label: l10n.t('Ordered List'), icon: icons.ol, isActive: () => editor.isActive('orderedList'), action: () => editor.chain().focus().toggleOrderedList().run() }),
+            ...when('taskLists', { type: 'action' as const, id: 'taskList', label: l10n.t('Task List'), icon: icons.task, isActive: () => editor.isActive('taskList'), action: () => editor.chain().focus().toggleTaskList().run() }),
             { type: 'separator' },
-            { type: 'action', id: 'blockquote', label: l10n.t('Blockquote'), icon: icons.quote, isActive: () => editor.isActive('blockquote'), action: () => editor.chain().focus().toggleBlockquote().run() },
-            { type: 'action', id: 'codeBlock', label: l10n.t('Code Block'), icon: icons.codeBlock, isActive: () => editor.isActive('codeBlock'), action: () => editor.chain().focus().toggleCodeBlock().run() },
+            ...when('blockquotes', { type: 'action' as const, id: 'blockquote', label: l10n.t('Blockquote'), icon: icons.quote, isActive: () => editor.isActive('blockquote'), action: () => editor.chain().focus().toggleBlockquote().run() }),
+            ...when('codeBlocks', { type: 'action' as const, id: 'codeBlock', label: l10n.t('Code Block'), icon: icons.codeBlock, isActive: () => editor.isActive('codeBlock'), action: () => editor.chain().focus().toggleCodeBlock().run() }),
             { type: 'separator' },
             // Five GitHub-style callouts — one click each, kind picked via the
             // mini-row of badge-style buttons so the user doesn't have to remember
             // the marker syntax.
-            { type: 'action', id: 'callout', label: l10n.t('Callout'), icon: icons.callout, isActive: () => editor.isActive('callout'), action: () => editor.chain().focus().toggleCallout('note').run() },
-            { type: 'mini-row', items: CALLOUT_KINDS.map((kind) => ({
+            ...when('callouts', { type: 'action' as const, id: 'callout', label: l10n.t('Callout'), icon: icons.callout, isActive: () => editor.isActive('callout'), action: () => editor.chain().focus().toggleCallout('note').run() }),
+            ...when('callouts', { type: 'mini-row' as const, items: CALLOUT_KINDS.map((kind) => ({
               id: `callout-${kind}`,
               icon: calloutBadgeIcon(kind),
               title: calloutKindLabel(kind),
               isActive: () => editor.isActive('callout', { kind }),
               action: () => editor.chain().focus().toggleCallout(kind).run(),
-            })) },
+            })) }),
           ]);
         });
         refs.listBlock = listBlockBtn;
@@ -3424,6 +3446,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const linkDef: ToolbarItemDef = {
       id: 'link', label: l10n.t('Insert Link'), kind: 'button',
       removable: true,
+      available: () => features.links,
       render: () => {
         // ── Link (direct action) ────────────────────────────────────────────────
         const linkBtn = makeBtn('link', l10n.t('Insert Link (Cmd+K)'), icons.link);
@@ -3439,15 +3462,16 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const insertDef: ToolbarItemDef = {
       id: 'insert', label: l10n.t('Insert'), kind: 'dropdown',
       removable: true,
+      available: () => features.images || features.tables || features.horizontalRules || features.tableOfContents,
       render: () => {
         // ── Insert dropdown (Image, Table, HR) ──────────────────────────────────
         const insertBtn = makeDropdownTrigger('insert', l10n.t('Insert'), icons.image);
         wireDropdown(insertBtn, (anchor) => {
-          showToolbarDropdown(anchor, [
-            { type: 'action', id: 'image', label: l10n.t('Image'), icon: icons.image, action: () => showImageInsertDialog(editor) },
-            { type: 'action', id: 'table', label: l10n.t('Table'), icon: icons.table, isActive: () => editor.isActive('table'), action: () => showTableGridPicker(editor, anchor) },
-            { type: 'action', id: 'hr', label: l10n.t('Horizontal Rule'), icon: icons.hr, action: () => editor.chain().focus().setHorizontalRule().run() },
-            { type: 'action', id: 'toc', label: l10n.t('Table of Contents'), icon: icons.toc, action: () => editor.chain().focus().insertTableOfContents().run() },
+          openEntries(anchor, [
+            ...when('images', { type: 'action' as const, id: 'image', label: l10n.t('Image'), icon: icons.image, action: () => showImageInsertDialog(editor) }),
+            ...when('tables', { type: 'action' as const, id: 'table', label: l10n.t('Table'), icon: icons.table, isActive: () => editor.isActive('table'), action: () => showTableGridPicker(editor, anchor) }),
+            ...when('horizontalRules', { type: 'action' as const, id: 'hr', label: l10n.t('Horizontal Rule'), icon: icons.hr, action: () => editor.chain().focus().setHorizontalRule().run() }),
+            ...when('tableOfContents', { type: 'action' as const, id: 'toc', label: l10n.t('Table of Contents'), icon: icons.toc, action: () => editor.chain().focus().insertTableOfContents().run() }),
           ]);
         });
         return insertBtn;
@@ -3457,6 +3481,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const emojiDef: ToolbarItemDef = {
       id: 'emoji', label: l10n.t('Insert Emoji'), kind: 'button',
       removable: true,
+      available: () => features.emoji,
       render: () => {
         const emojiBtn = makeBtn('emoji', l10n.t('Insert Emoji (Cmd+;)'), icons.emoji);
         emojiBtn.addEventListener('mousedown', (e) => e.preventDefault());
@@ -3473,7 +3498,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     // ── Number headings (only while mikedown.headingNumbering is on) ─────────
     const headingNumbersDef: ToolbarItemDef = {
       id: 'headingNumbers', label: l10n.t('Number Headings'), kind: 'button', removable: true,
-      available: () => currentHeadingNumbering !== 'off',
+      available: () => features.headings && currentHeadingNumbering !== 'off',
       render: () => {
         const headingNumbersBtn = makeBtn('headingNumbers', l10n.t('Number Headings'), icons.headingNumbers);
         headingNumbersBtn.addEventListener('mousedown', (e) => e.preventDefault());
@@ -3619,6 +3644,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const settingsDef: ToolbarItemDef = {
       id: 'settings', label: l10n.t('Settings'), kind: 'button',
       removable: false,
+      available: () => features.settingsButton,
       render: () => {
         const settingsBtn = makeBtn('settings', l10n.t('Settings'), icons.gear);
         settingsBtn.addEventListener('click', () => showSettingsModal());
@@ -4098,9 +4124,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
   // ── TipTap Initialisation ──────────────────────────────────────────────────────
 
-  const editor = new Editor({
-    element: editorContainer,
-    extensions: [
+  const extensions: Extensions = [
       // ── StarterKit (M2b/M2c/M2d verification) ───────────────────────────────
       //
       // StarterKit bundles the following extensions that handle GFM input rules:
@@ -4205,8 +4229,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
       // ── Math ──────────────────────────────────────────────────────────────────
       // `$inline$` and `$$display$$` LaTeX rendered with KaTeX; click to edit.
-      MathInline,
-      MathBlock,
+      MathInline.configure({ render: features.math }),
+      MathBlock.configure({ render: features.math }),
 
       // ── Footnotes ─────────────────────────────────────────────────────────────
       // `[^1]` references and `[^1]: text` definitions, kept in place on save.
@@ -4216,7 +4240,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       // ── Table of contents ─────────────────────────────────────────────────────
       // `<!-- toc -->` … `<!-- tocstop -->` around a list of heading links,
       // kept current as headings change (see the TOC sync below).
-      TableOfContents.configure({ onNavigate: (anchor) => scrollToAnchor(anchor) }),
+      TableOfContents.configure({ onNavigate: (anchor) => scrollToAnchor(anchor), typeToInsert: features.tableOfContents }),
 
       // ── Task Lists (M2c) ──────────────────────────────────────────────────────
       // "- [ ] " and "- [x] " input rules convert to checkable task list items.
@@ -4270,7 +4294,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       // marking the file dirty on open.
       // shouldAutoLink: don't turn bare filenames (`build.sh`, `notes.md`) into
       // links just because the extension collides with a ccTLD — issue #4.
-      LinkWithAutolink.configure({ openOnClick: false, isAllowedUri: () => true, shouldAutoLink: shouldAutolinkText }),
+      LinkWithAutolink.configure({ openOnClick: false, isAllowedUri: () => true, shouldAutoLink: shouldAutolinkText, autolink: features.links, linkOnPaste: features.links }),
 
       // ── Images (M2b) ──────────────────────────────────────────────────────────
       // tiptap-markdown handles "![alt](src)" syntax and creates Image nodes.
@@ -4359,7 +4383,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       // priority than SmartPaste so it wins when the clipboard carries both
       // image bytes and HTML (some screenshot apps include both).
       ImagePasteExtension.configure({
-        upload: host.uploadImage ? (file) => host.uploadImage!(file) : null,
+        upload: host.uploadImage && features.images ? (file) => host.uploadImage!(file) : null,
       }),
 
       // ── Smart Paste (M12a) ─────────────────────────────────────────────────
@@ -4369,7 +4393,10 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       // DOMParser. Falls back to tiptap-markdown's built-in paste handling when
       // no HTML data is present or when the payload exceeds 500 KB.
       PlainPasteExtension,
-      SmartPasteExtension,
+      SmartPasteExtension.configure({
+        simplify: offTypes.size ? (slice) => simplifySlice(slice, offTypes) : null,
+        textTables: features.tables,
+      }),
 
       // ── Find & Replace (M13) ───────────────────────────────────────────────
       // ProseMirror decoration plugin that highlights all search matches in the
@@ -4397,14 +4424,14 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       // Renders `:smile:` as 😄 in WYSIWYG while preserving the shortcode
       // form in saved markdown for GitHub/GitLab server-side rendering.
       Emoji,
-      EmojiAutocomplete,
+      ...(features.emoji ? [EmojiAutocomplete] : []),
       // `[[` and `#` autocompletes need the host's file list / tag index.
       // The wikilink one is always registered: its candidates come from
       // `host.getLinkSuggestions`, looked up when the popup first opens, so a
       // host that gains the method after construction (the desktop app when
       // a window opens a folder) gets the popup; without it there are never
       // candidates and the popup never renders.
-      WikilinkAutocomplete,
+      ...(features.wikilinks ? [WikilinkAutocomplete] : []),
       ...(tagsAvailable ? [TagAutocomplete] : []),
       // "/" command menu. Priority 1000 so its keys win over the autocompletes.
       SlashCommands,
@@ -4430,7 +4457,19 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       // Inline atomic node. Name-based (basename) resolution is done host-side;
       // see resolveWikilinksInDoc() / the 'wikilinksResolved' handler below.
       Wikilink,
-    ],
+
+      // ── Types the host switched off (none in VS Code and Desktop) ──────────
+      ...contentFeatureExtensions(offTypes),
+    ];
+
+  // Typing and paste rules by extension name; `true` (all of them) unless something is off.
+  const rules = offTypes.size ? flattenExtensions(extensions).map((e) => e.name).filter((name) => !offTypes.has(name)) : true;
+
+  const editor = new Editor({
+    element: editorContainer,
+    extensions,
+    enableInputRules: rules,
+    enablePasteRules: rules,
     content: '',
 
     // ── Keyboard shortcuts ──────────────────────────────────────────────────────
@@ -4453,7 +4492,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
         // M3 — Cmd+K / Ctrl+K: Insert/edit link (not inside a table).
         // (Not with Alt: Ctrl+Alt+K is the AI rewrite.)
-        if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key === 'k' && !editor.isActive('table')) {
+        if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key === 'k' && !editor.isActive('table')
+          && (features.links || editor.isActive('link'))) {
           event.preventDefault();
           showLinkDialog(editor);
           return true;
@@ -4653,6 +4693,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
   // Actions the right-click menus trigger on this editor.
   const menuActions: ContextMenuActions = {
+    features,
     showLinkDialog: () => showLinkDialog(editor),
     showImageDialog: () => showImageInsertDialog(editor),
     showEmojiPicker: () => showEmojiPicker(editor, {}),
@@ -5126,7 +5167,11 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     return true;
   }
 
-  editor.on('focus', () => syncAiSlashCommands());
+  editor.on('focus', () => {
+    syncAiSlashCommands();
+    // On or off is shared the same way, and an editor without the menu must not take it from the others.
+    setSlashCommandsConfig({ enabled: features.slashCommands && currentSlashCommandsEnabled });
+  });
 
   // Wikilink autocomplete: lazily ask the host for the workspace file list the
   // first time the `[[` popup opens with an empty candidate cache.
@@ -7275,6 +7320,10 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
 
   /** Run a toolbar / keybinding command (M3). */
   function runCommand(name: string, args?: { tab?: string; page?: boolean }): void {
+    if (name === 'openEmojiPicker' || name.startsWith('insert')) {
+      // These open a picker or a dialog; the toggles are held back at the command itself.
+      if (!commandIsOn(name, features)) {return;}
+    }
     switch (name) {
       // Same desync hazard as the list toggles below: no-op in source mode.
       case 'toggleBold': if (!sourceMode) {editor.chain().focus().toggleBold().run();} break;
@@ -7462,7 +7511,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     }
     if (typeof patch.renderMath === 'boolean') {
       currentRenderMath = patch.renderMath;
-      setMathRenderingEnabled(features.math && patch.renderMath);
+      if (features.math) {setMathRenderingEnabled(patch.renderMath);}
     }
     if (typeof patch.tagsEnabled === 'boolean') {
       currentTagsEnabled = patch.tagsEnabled;
@@ -7753,7 +7802,6 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
   // ── Initial state from options ─────────────────────────────────────────────
   // Feature-off renderers stay off whatever the settings say.
   if (!features.mermaid) {setMermaidEnabled(editor, false);}
-  if (!features.math) {setMathRenderingEnabled(false);}
   if (!features.slashCommands) {setSlashCommandsConfig({ enabled: false });}
   outlineSidebar?.setTagsSectionEnabled(tagsAvailable && currentTagsEnabled);
   if (options.settings) {updateSettings(options.settings);}
