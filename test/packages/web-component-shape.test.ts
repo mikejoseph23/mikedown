@@ -15,11 +15,12 @@ const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
 const standalonePath = join(dist, 'mikedown-editor.standalone.js');
 
 /**
- * Budget: 850 kB gzipped for what a page loads up front (the entry and the
+ * Budget: 860 kB gzipped for what a page loads up front (the entry and the
  * chunks it imports statically), CSS included. The AI UI is a lazy chunk
- * outside it (it was 900 kB while AI was in the one file).
+ * outside it (it was 900 kB while AI was in the one file). 850 kB until 0.6.0:
+ * 0.5.1 was at 848.4, and the block type switches and form handling add 3.7.
  */
-const BUDGET = 850 * 1024;
+const BUDGET = 860 * 1024;
 
 const built = existsSync(join(dist, 'index.js')) && existsSync(standalonePath);
 if (!built) {
