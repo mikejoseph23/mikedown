@@ -7731,6 +7731,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     isModalOpen: () => !!settingsOverlay?.isConnected || !!aiPage?.overlay.isConnected || !!aiActivityPage?.overlay.isConnected,
     getViewState,
     setViewState,
+    // Changes go to the host at once here; bindMikeDownValue puts its own over this.
+    flush: () => { /* nothing waits */ },
     focus: () => { if (sourceMode && cmView) {cmView.focus();} else {editor.commands.focus();} },
     on: (event, fn) => {
       let set = eventListeners.get(event);

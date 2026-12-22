@@ -213,6 +213,27 @@
   caret-color: var(--mikedown-text, #aeafad);
 }
 
+/* A bound editor (bindMikeDownValue: every wrapper) is a form field, not a
+   page: the text area fills whatever height the container has instead of the
+   window, so a short field does not scroll until its text needs it. */
+:is(.mikedown-root, .mikedown-portal).mikedown-embedded .mikedown-editor-container {
+  display: flex;
+  flex-direction: column;
+  padding: var(--mikedown-page-padding, 16px 20px 24px);
+}
+:is(.mikedown-root, .mikedown-portal).mikedown-embedded .mikedown-editor-container > * {
+  flex: none;
+}
+:is(.mikedown-root, .mikedown-portal).mikedown-embedded .mikedown-editor-container > .ProseMirror {
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: 0;
+}
+/* The last block's bottom margin alone would make a full field scroll. */
+:is(.mikedown-root, .mikedown-portal).mikedown-embedded .ProseMirror > :last-child {
+  margin-bottom: 0;
+}
+
 /* Placeholder text */
 :is(.mikedown-root, .mikedown-portal) .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);

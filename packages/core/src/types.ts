@@ -345,6 +345,13 @@ export interface MikeDownEditorHandle {
   /** Replace the document. `pristine` (default true) makes it the clean baseline. */
   setMarkdown(markdown: string, opts?: { pristine?: boolean }): void;
   getMarkdown(): string;
+  /**
+   * Report a change that is still waiting in the debounce now, synchronously.
+   * Does nothing when there is none, and never after a load. An editor made
+   * with `createMikeDownEditor` reports every change at once, so only editors
+   * bound with `bindMikeDownValue` (every wrapper) have anything to flush.
+   */
+  flush(): void;
   focus(): void;
   setReadOnly(readOnly: boolean): void;
   setTheme(theme: 'light' | 'dark' | 'auto'): void;

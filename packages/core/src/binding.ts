@@ -36,6 +36,11 @@ export interface MikeDownBindingOptions extends Omit<MikeDownOptions, 'host' | '
   darkSelector?: string;
   /** Maps the markdown on its way out (e.g. to preserve brackets). `setValue` compares against its output. */
   outputTransform?: (markdown: string) => string;
+  /**
+   * The form whose submit reports a pending change first. Default: the form around the container. Only needed when
+   * the editor belongs to a form it is not inside of.
+   */
+  form?: () => HTMLFormElement | null;
   /** Optional host methods (image upload, wikilinks, ...). `onChange` is run before the binding's own. */
   host?: Partial<MikeDownHost>;
 }
@@ -45,7 +50,11 @@ export interface MikeDownBinding {
   readonly handle: MikeDownEditorHandle;
   /** Load an external value as the pristine baseline. Skipped when it equals the current value. */
   setValue(markdown: string): void;
-  /** Report a pending change now. */
+  /**
+   * Report a pending change now, synchronously; nothing when there is none (`handle.flush()` does the same). It runs
+   * by itself on blur, on destroy and before the surrounding form submits. Call it before reading the value from
+   * code that bypasses those, such as `form.submit()` or a keyboard shortcut that saves.
+   */
   flush(): void;
   setTheme(theme: BindingTheme): void;
   /** Read-only is `readOnly || disabled`. */
@@ -76,6 +85,7 @@ export function bindMikeDownValue(container: HTMLElement, options: MikeDownBindi
     theme: initialTheme = 'auto',
     darkSelector,
     outputTransform,
+    form: formOption,
     host: hostOverrides,
     ...editorOptions
   } = options;
@@ -90,7 +100,39 @@ export function bindMikeDownValue(container: HTMLElement, options: MikeDownBindi
   let readOnly = editorOptions.readOnly === true;
   let disabled = initialDisabled;
 
+  // ── The surrounding form ─────────────────────────────────────────────────
+  // While a change is waiting, report it before the form can act on the old
+  // value: on submit, and one step earlier (a click on a submit button, Enter
+  // in another field), so validation and the page's own handlers see it too.
+  // Capture on the form's tree root runs ahead of any listener on the page.
+  let stopWatchingForm: (() => void) | null = null;
+  const watchForm = (): void => {
+    if (stopWatchingForm) {return;}
+    const form = formOption ? formOption() : container.closest('form');
+    if (!form) {return;}
+    const tree = form.getRootNode();
+    const onFormEvent = (event: Event): void => {
+      const target = event.target as Element | null;
+      if (event.type !== 'submit') {
+        const control = target?.closest?.<HTMLInputElement | HTMLButtonElement>('button, input');
+        if (!control || control.form !== form || container.contains(control)) {return;}
+        const submits = control.type === 'submit' || control.type === 'image';
+        if (event.type === 'click' ? !submits : (event as KeyboardEvent).key !== 'Enter') {return;}
+      } else if (target !== form) {
+        return;
+      }
+      flush();
+    };
+    const types = ['submit', 'click', 'keydown'];
+    for (const t of types) {tree.addEventListener(t, onFormEvent, true);}
+    stopWatchingForm = () => {
+      for (const t of types) {tree.removeEventListener(t, onFormEvent, true);}
+      stopWatchingForm = null;
+    };
+  };
+
   const flush = (): void => {
+    stopWatchingForm?.();
     if (timer !== undefined) {
       clearTimeout(timer);
       timer = undefined;
@@ -149,9 +191,35 @@ export function bindMikeDownValue(container: HTMLElement, options: MikeDownBindi
         }
         if (timer !== undefined) {clearTimeout(timer);}
         timer = setTimeout(flush, debounceMs);
+        watchForm();
       },
     },
   });
+  handle.flush = flush;
+
+  // A field, not a full page: the text area follows the container's height
+  // (editor.css, `.mikedown-embedded`), and a click in the margin around the
+  // text puts the cursor at the nearest place, like a textarea.
+  const root = handle.tiptap.view.dom.closest<HTMLElement>('.mikedown-root');
+  root?.classList.add('mikedown-embedded');
+  const page = root?.querySelector<HTMLElement>('.mikedown-editor-container');
+  const onPageMouseDown = (event: MouseEvent): void => {
+    if (!page || event.target !== page || event.button !== 0) {return;}
+    const outer = page.getBoundingClientRect();
+    // The scrollbar is part of the same element.
+    if (event.clientX - outer.left > page.clientWidth) {return;}
+    event.preventDefault();
+    const { view, commands } = handle.tiptap;
+    const box = view.dom.getBoundingClientRect();
+    const clamp = (n: number, min: number, max: number): number => Math.max(min, Math.min(n, max));
+    const hit = view.posAtCoords({
+      left: clamp(event.clientX, box.left + 1, box.right - 1),
+      top: clamp(event.clientY, box.top + 1, box.bottom - 1),
+    });
+    if (hit) {commands.setTextSelection(hit.pos);}
+    view.focus();
+  };
+  page?.addEventListener('mousedown', onPageMouseDown);
 
   const unBlur = handle.on('blur', flush);
 
@@ -210,6 +278,7 @@ export function bindMikeDownValue(container: HTMLElement, options: MikeDownBindi
     setValue(markdown: string): void {
       if (destroyed) {return;}
       // An external write wins over keystrokes still waiting in the debounce.
+      stopWatchingForm?.();
       if (timer !== undefined) {
         clearTimeout(timer);
         timer = undefined;
@@ -246,6 +315,7 @@ export function bindMikeDownValue(container: HTMLElement, options: MikeDownBindi
       stopFollowing();
       unBlur();
       container.removeEventListener('focusout', onFocusOut);
+      page?.removeEventListener('mousedown', onPageMouseDown);
       labelEl?.removeEventListener('click', onLabelClick);
       handle.destroy();
     },
