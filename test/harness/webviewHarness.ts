@@ -98,6 +98,15 @@ export function stubLayoutMeasurement(): void {
   if (!Element.prototype.getClientRects) {
     Element.prototype.getClientRects = () => emptyRects;
   }
+  // ProseMirror asks what is under a point; without layout, nothing is.
+  if (!document.elementFromPoint) {
+    document.elementFromPoint = () => null;
+  }
+  // A click that follows needs this too. ProseMirror checks where it landed and
+  // sets the selection itself when it did nothing.
+  if (!Selection.prototype.modify) {
+    Selection.prototype.modify = () => {};
+  }
 }
 
 export async function bootWebview(): Promise<Harness> {
@@ -124,6 +133,17 @@ export async function bootWebview(): Promise<Harness> {
       original(type, listener, options);
     };
   });
+
+  // The same for intervals: the sidebar footer's 60 s tick would otherwise fire
+  // after a slow test file has finished and its document is gone.
+  const intervals: number[] = [];
+  const originalSetInterval = window.setInterval;
+  const recordingSetInterval = ((...args: Parameters<typeof window.setInterval>) => {
+    const id = originalSetInterval.apply(window, args);
+    intervals.push(id);
+    return id;
+  }) as typeof window.setInterval;
+  window.setInterval = recordingSetInterval;
 
   vi.resetModules();
   await import('../../src/webview/editor-main');
@@ -190,6 +210,8 @@ export async function bootWebview(): Promise<Harness> {
     dispose() {
       added.forEach(([t, type, listener, options]) => t.removeEventListener(type, listener, options));
       added.length = 0;
+      intervals.splice(0).forEach((id) => window.clearInterval(id));
+      if (window.setInterval === recordingSetInterval) {window.setInterval = originalSetInterval;}
     },
   };
 }
