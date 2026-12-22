@@ -12,13 +12,18 @@ import type { MikeDownEditorHandle, MikeDownOptions } from './types';
 
 export type BindingTheme = 'light' | 'dark' | 'auto';
 
+export interface MikeDownValueInfo {
+  /** The surrounding form is about to submit, so a framework that applies state later must apply this one now. */
+  beforeSubmit: boolean;
+}
+
 export interface MikeDownBindingOptions extends Omit<MikeDownOptions, 'host' | 'initialMarkdown' | 'theme'> {
   /** Loaded as the pristine baseline. Default ''. */
   initialValue?: string;
   /** Quiet time after the last keystroke before `onValue` fires. Default 150. 0 reports at once. */
   debounceMs?: number;
-  /** Called with the markdown after the debounce, and at once on blur. Not called when the text equals the last value. */
-  onValue?: (markdown: string) => void;
+  /** Called with the markdown after the debounce, at once on blur and before the form submits. Not called when the text equals the last value. */
+  onValue?: (markdown: string, info: MikeDownValueInfo) => void;
   /**
    * Called when focus leaves the whole control (editor and toolbar), like a native input's blur. Moving into the
    * core's menus and dialogs (`.mikedown-portal`) does not count. A pending change is flushed first.
@@ -121,7 +126,7 @@ export function bindMikeDownValue(container: HTMLElement, options: MikeDownBindi
       } else if (target !== form) {
         return;
       }
-      flush();
+      report(true);
     };
     const types = ['submit', 'click', 'keydown'];
     for (const t of types) {tree.addEventListener(t, onFormEvent, true);}
@@ -131,7 +136,7 @@ export function bindMikeDownValue(container: HTMLElement, options: MikeDownBindi
     };
   };
 
-  const flush = (): void => {
+  const report = (beforeSubmit: boolean): void => {
     stopWatchingForm?.();
     if (timer !== undefined) {
       clearTimeout(timer);
@@ -143,8 +148,9 @@ export function bindMikeDownValue(container: HTMLElement, options: MikeDownBindi
     // Typing and undoing back to the loaded text reports nothing.
     if (value === lastValue) {return;}
     lastValue = value;
-    onValue?.(value);
+    onValue?.(value, { beforeSubmit });
   };
+  const flush = (): void => report(false);
 
   // ── Accessible name: look up <label for> when only an id was given ───────
   let labelEl: HTMLElement | null = null;

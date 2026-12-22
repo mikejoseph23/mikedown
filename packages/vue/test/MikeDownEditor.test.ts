@@ -25,6 +25,7 @@ vi.mock('@mikedown/core', () => ({
       setTheme: vi.fn(),
       setReadOnly: vi.fn(),
       setDisabled: vi.fn(),
+      flush: vi.fn(),
       destroy: vi.fn(),
     };
     h_.bindings.push(binding);
@@ -131,6 +132,17 @@ describe('MikeDownEditor', () => {
     const w = mount(MikeDownEditor);
     await nextTick();
     expect((w.vm as any).handle).toBe(last().handle);
+  });
+
+  it('exposes flush(), safe after unmount', () => {
+    const w = mount(MikeDownEditor);
+    const b = last();
+    const { flush } = w.vm as any;
+    flush();
+    expect(b.flush).toHaveBeenCalledTimes(1);
+    w.unmount();
+    flush();
+    expect(b.flush).toHaveBeenCalledTimes(1);
   });
 
   it('destroys the binding on unmount and clears the handle', () => {

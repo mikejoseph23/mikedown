@@ -295,6 +295,47 @@ describe('prop updates', () => {
   });
 });
 
+describe('flush and forms', () => {
+  it('ref.flush() reports a pending change now, and nothing without one', () => {
+    const onChange = vi.fn();
+    const ref = createRef<MikeDownEditorHandle>();
+    render(<MikeDownEditor ref={ref} defaultValue="A" onChange={onChange} />);
+    act(() => ref.current!.flush());
+    expect(onChange).not.toHaveBeenCalled();
+    type(ref.current!, 'B');
+    act(() => ref.current!.flush());
+    expect(onChange).toHaveBeenCalledTimes(1);
+    act(() => ref.current!.flush());
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['button', 'requestSubmit'])('onSubmit sees the latest state (%s)', (how) => {
+    const seen: string[] = [];
+    const ref = createRef<MikeDownEditorHandle>();
+    function Form() {
+      const [md, setMd] = useState('A');
+      return (
+        <form onSubmit={(e) => { e.preventDefault(); seen.push(md); }}>
+          <MikeDownEditor ref={ref} value={md} onChange={setMd} />
+          <button>Save</button>
+        </form>
+      );
+    }
+    const { container } = render(<Form />);
+    type(ref.current!, 'B');
+    // No act(): the page has none, and it would hide when React applies the state.
+    const g = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    g.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      if (how === 'button') {container.querySelector<HTMLButtonElement>('form > button')!.click();}
+      else {container.querySelector('form')!.requestSubmit();}
+    } finally {
+      g.IS_REACT_ACT_ENVIRONMENT = true;
+    }
+    expect(seen).toEqual(['AB']);
+  });
+});
+
 describe('unmount', () => {
   it('removes the editor DOM and flushes a pending change', () => {
     const onChange = vi.fn();

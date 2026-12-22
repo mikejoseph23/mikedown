@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type ForwardedRef,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { bindMikeDownValue } from '@mikedown/core';
 import type {
   BindingTheme,
@@ -22,7 +23,7 @@ export interface MikeDownEditorProps {
   value?: string;
   /** Initial markdown of an uncontrolled editor. Read once, at mount. */
   defaultValue?: string;
-  /** Called with the markdown after `debounceMs` of quiet, and at once on blur. */
+  /** Called with the markdown after `debounceMs` of quiet, at once on blur, and before the surrounding form submits. */
   onChange?: (markdown: string) => void;
   /** Default 'auto': follows `darkSelector`, else `prefers-color-scheme`. */
   theme?: BindingTheme;
@@ -132,7 +133,11 @@ function MikeDownEditorImpl(props: MikeDownEditorProps, ref: ForwardedRef<MikeDo
     const binding = bindMikeDownValue(container, {
       initialValue: p.value ?? p.defaultValue ?? '',
       debounceMs: p.debounceMs,
-      onValue: (markdown) => latest.current.onChange?.(markdown),
+      onValue: (markdown, { beforeSubmit }) => {
+        // React applies state set outside its own events a little later; the form's onSubmit runs right after this.
+        if (beforeSubmit) {flushSync(() => latest.current.onChange?.(markdown));}
+        else {latest.current.onChange?.(markdown);}
+      },
       onTouched: () => latest.current.onBlur?.(),
       theme: p.theme ?? 'auto',
       darkSelector: p.darkSelector,

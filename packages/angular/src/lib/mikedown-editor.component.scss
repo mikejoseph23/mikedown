@@ -46,6 +46,7 @@
   height: 100%;
   // The frame owns the minimum; the core's own 240px floor would fight a smaller minHeight.
   --mikedown-min-height: 0;
+  --mikedown-page-padding: var(--mikedown-field-padding, 16px 20px 24px);
 }
 
 // Invalid after the user has been in the control
@@ -71,11 +72,6 @@
     pointer-events: none;
     opacity: 0.5;
   }
-}
-
-// The core pads its page for a full-window editor; a form field wants a tighter page
-:host ::ng-deep .mikedown-root .mikedown-editor-container {
-  padding: var(--mikedown-field-padding, 16px 20px 24px);
 }
 
 @media (prefers-reduced-motion: reduce) {

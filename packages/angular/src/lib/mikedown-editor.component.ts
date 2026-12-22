@@ -257,6 +257,15 @@ export class MikeDownEditorComponent implements ControlValueAccessor, AfterViewI
     this.binding?.focus();
   }
 
+  /**
+   * Update the form control with a pending change now, synchronously; nothing when there is none. It happens by itself
+   * on blur and before the surrounding form submits. Call it before code that reads the value another way (a shortcut
+   * that saves, a button outside the form). Loading a value never marks the control dirty, with or without this.
+   */
+  flush(): void {
+    this.binding?.flush();
+  }
+
   /** Form-field defaults < the `settings` input < the user's saved Settings-dialog choices. */
   private mergedSettings(): Partial<MikeDownSettings> {
     return { ...MIKEDOWN_FORM_FIELD_SETTINGS, ...this.settings, ...AngularMikeDownHost.loadSettings() };

@@ -58,10 +58,13 @@ class ControlHostComponent {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MikeDownEditorComponent, ReactiveFormsModule],
-  template: `<form [formGroup]="form"><mikedown-editor formControlName="notes" (ready)="handle = $event" /></form>`,
+  template: `<form [formGroup]="form" (ngSubmit)="submitted.push(form.controls.notes.value)">
+    <mikedown-editor formControlName="notes" (ready)="handle = $event" /><button>Save</button>
+  </form>`,
 })
 class FormGroupHostComponent {
   form = new FormGroup({ notes: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }) });
+  submitted: string[] = [];
   handle?: MikeDownEditorHandle;
 }
 
@@ -248,6 +251,25 @@ describe('MikeDownEditorComponent', () => {
       fixture.destroy();
     }));
 
+    it('flush() updates the control at once, and a load followed by flush() leaves it pristine', fakeAsync(() => {
+      setup();
+      const editor = fixture.debugElement.children[0].componentInstance as MikeDownEditorComponent;
+      host.control.setValue('* loaded   <3');
+      emitted.length = 0;
+      editor.flush();
+      expect(emitted).toEqual([]);
+      expect(host.control.pristine).toBeTrue();
+      typeInto(host.handle!, 'typed');
+      editor.flush();
+      expect(emitted.length).toBe(1);
+      expect(host.control.value).toContain('typed');
+      expect(host.control.dirty).toBeTrue();
+      editor.flush();
+      tick(500);
+      expect(emitted.length).toBe(1);
+      fixture.destroy();
+    }));
+
     it('setDisabledState makes the editor read-only and the frame inert', fakeAsync(() => {
       setup();
       host.control.disable();
@@ -398,6 +420,16 @@ describe('MikeDownEditorComponent', () => {
       expect(control.valid).toBeTrue();
       expect(control.value).toContain('some text');
       expect(control.dirty).toBeTrue();
+
+      // Submitting inside the debounce still sends the latest text, and the toolbar never submits.
+      typeInto(host.handle!, ' more');
+      const el = fixture.nativeElement as HTMLElement;
+      el.querySelector<HTMLButtonElement>('.mikedown-toolbar button[data-action="undo"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      el.querySelector<HTMLButtonElement>('.mikedown-toolbar button[data-action="redo"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      expect(host.submitted).toEqual([]);
+      el.querySelector<HTMLButtonElement>('form > button')!.click();
+      expect(host.submitted.length).toBe(1);
+      expect(host.submitted[0]).toContain('more');
 
       host.form.reset();
       fixture.detectChanges();

@@ -73,4 +73,4 @@ export { setMikeDownStrings } from './shared/l10n';
 export type { L10nBundle } from './shared/l10n';
 
 export { bindMikeDownValue } from './binding';
-export type { MikeDownBinding, MikeDownBindingOptions, BindingTheme } from './binding';
+export type { MikeDownBinding, MikeDownBindingOptions, MikeDownValueInfo, BindingTheme } from './binding';

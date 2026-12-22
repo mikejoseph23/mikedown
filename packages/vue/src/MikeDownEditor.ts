@@ -23,6 +23,8 @@ import type {
 export interface MikeDownEditorExposed {
   /** The underlying editor handle; null until mounted. */
   handle: MikeDownEditorHandle | null;
+  /** Emit a pending change now, synchronously. Nothing when there is none. */
+  flush: () => void;
 }
 
 export const MikeDownEditor = defineComponent({
@@ -56,7 +58,7 @@ export const MikeDownEditor = defineComponent({
     const handle: ShallowRef<MikeDownEditorHandle | null> = shallowRef(null);
     let binding: MikeDownBinding | null = null;
 
-    expose({ handle });
+    expose({ handle, flush: () => binding?.flush() });
 
     onMounted(() => {
       if (!container.value) {return;}

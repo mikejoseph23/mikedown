@@ -368,6 +368,14 @@ export class MikeDownElement extends Base {
     return this.#binding?.handle ?? null;
   }
 
+  /**
+   * Report a pending change now: fires `change` synchronously, or does nothing when none is waiting. `value` and the
+   * form value are always current, so a form needs no flush.
+   */
+  flush(): void {
+    this.#binding?.flush();
+  }
+
   // ── Form and validity ─────────────────────────────────────────────────────
 
   get form(): HTMLFormElement | null {
@@ -473,6 +481,7 @@ export class MikeDownElement extends Base {
       settings: this.#settings,
       ariaLabel,
       ariaLabelledBy,
+      form: () => this.form,
       host: {
         ...userHost,
         ...(ai ? { ai } : {}),

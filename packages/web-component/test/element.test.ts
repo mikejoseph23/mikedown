@@ -308,6 +308,32 @@ describe('events', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
+  it('flush() fires a waiting change at once, and nothing without one', () => {
+    const el = editor('value="Hello"');
+    const onChange = vi.fn();
+    el.addEventListener('change', onChange);
+    el.flush();
+    el.value = 'Loaded';
+    el.flush();
+    expect(onChange).not.toHaveBeenCalled();
+    type(el, 'Y');
+    el.flush();
+    el.flush();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0].detail.value).toBe('LoadedY');
+  });
+
+  it('change comes before the submit of the surrounding form', () => {
+    const host = html('<form><mikedown-editor name="md" value="Hello"></mikedown-editor><button id="go">Go</button></form>');
+    const el = host.querySelector('mikedown-editor') as MikeDownElement;
+    const log: string[] = [];
+    el.addEventListener('change', () => log.push('change'));
+    host.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); log.push('submit'); });
+    type(el, 'Y');
+    host.querySelector<HTMLElement>('#go')!.click();
+    expect(log).toEqual(['change', 'submit']);
+  });
+
   it('native change events from inputs inside the editor do not escape', () => {
     const el = editor();
     const outer = vi.fn();
