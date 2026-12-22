@@ -57,6 +57,7 @@
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32), 0 2px 4px rgba(0, 0, 0, 0.18);
   border-radius: var(--mikedown-radius-lg, 8px);
   width: 360px;
+  max-width: calc(100vw - 8px);
   max-height: 420px;
   display: flex;
   flex-direction: column;

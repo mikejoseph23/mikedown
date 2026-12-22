@@ -461,6 +461,12 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
   setPortalSource(root);
   listen(root, 'focusin', () => setPortalSource(root));
   listen(root, 'pointerdown', () => setPortalSource(root));
+  // Enter in an input submits the form around it. The find bar, the sidebar's
+  // fields and the checkboxes are ours, not the page's, so it must not. (Enter
+  // presses a button by itself, and dialogs are in the portal, outside any form.)
+  listen(root, 'keydown', (event: KeyboardEvent) => {
+    if (event.key === 'Enter' && !event.isComposing && event.target instanceof HTMLInputElement) {event.preventDefault();}
+  });
   disposers.push(() => releasePortalSource(root));
 
   // ── Events ─────────────────────────────────────────────────────────────────
@@ -778,7 +784,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       'border:1px solid var(--mikedown-border,rgba(128,128,128,0.35))',
       'border-radius:8px',
       'padding:16px 20px',
-      'min-width:420px',
+      'min-width:min(420px, calc(100vw - 24px))',
+      'max-width:calc(100vw - 24px)',
       'box-shadow:0 8px 24px rgba(0,0,0,0.4)',
       'display:flex',
       'flex-direction:column',
@@ -817,6 +824,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     btnRow.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;padding-top:4px';
 
     const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
     cancelBtn.textContent = l10n.t('Cancel');
     cancelBtn.style.cssText = [
       'padding:5px 14px',
@@ -829,6 +837,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     ].join(';');
 
     const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button';
     confirmBtn.textContent = existing ? l10n.t('Update') : l10n.t('Insert');
     confirmBtn.style.cssText = [
       'padding:5px 14px',
@@ -914,7 +923,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       'border:1px solid var(--mikedown-border,rgba(128,128,128,0.35))',
       'border-radius:8px',
       'padding:16px 20px',
-      'min-width:360px',
+      'min-width:min(360px, calc(100vw - 24px))',
+      'max-width:calc(100vw - 24px)',
       'box-shadow:0 8px 24px rgba(0,0,0,0.4)',
       'display:flex',
       'flex-direction:column',
@@ -957,6 +967,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     btnRow.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;padding-top:4px';
 
     const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
     cancelBtn.textContent = l10n.t('Cancel');
     cancelBtn.style.cssText = [
       'padding:5px 14px',
@@ -969,6 +980,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     ].join(';');
 
     const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button';
     confirmBtn.textContent = l10n.t('Insert');
     confirmBtn.style.cssText = [
       'padding:5px 14px',
@@ -1155,6 +1167,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     titleText.textContent = l10n.t('Settings');
     titleText.className = 'settings-title';
     const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
     closeBtn.innerHTML = '&times;';
     closeBtn.className = 'settings-close';
     closeBtn.addEventListener('click', () => closeSettingsModal());
@@ -1228,6 +1241,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     const themeIndicator = document.createElement('span');
     themeIndicator.textContent = l10n.t('Current: {0}', currentThemeLabel);
     const themeRevertBtn = document.createElement('button');
+    themeRevertBtn.type = 'button';
     themeRevertBtn.textContent = l10n.t('Revert');
     themeRevertBtn.className = 'settings-btn';
     themeRevertBtn.style.display = 'none';
@@ -1783,6 +1797,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     note.textContent = options.settingsFooterNote
       ?? (host.saveSettings ? l10n.t('Changes apply instantly.') : l10n.t('Changes apply for this session only.'));
     const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
     saveBtn.textContent = host.saveSettings ? l10n.t('Save to Settings') : l10n.t('Apply');
     saveBtn.className = 'settings-btn settings-btn--primary';
     /** The settings the modal's fields hold now: what Save sends, and what the dirty check compares. */
@@ -3234,7 +3249,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
         return '<div class="toolbar-separator" role="separator"></div>';
       }
       const b = btn as { id: string; title: string; icon: string };
-      return `<button data-action="${b.id}" data-tip="${b.title}" aria-label="${b.title}" tabindex="0">${b.icon}</button>`;
+      return `<button type="button" data-action="${b.id}" data-tip="${b.title}" aria-label="${b.title}" tabindex="0">${b.icon}</button>`;
     }).join('');
 
     // Wire click handlers
@@ -3295,6 +3310,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     // Helper to create a toolbar button
     function makeBtn(id: string, title: string, innerHTML: string): HTMLButtonElement {
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.dataset.action = id;
       btn.dataset.tip = title;
       btn.setAttribute('aria-label', title);
@@ -3705,7 +3721,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       fontPicker = dropdown;
       // Fixed under the anchor (the font button, or More when it has overflowed), right-aligned to it
       const anchorRect = anchor.getBoundingClientRect();
-      dropdown.style.cssText = `position:fixed;top:${anchorRect.bottom}px;right:${Math.max(0, window.innerWidth - anchorRect.right)}px;z-index:1100;background:var(--mikedown-surface-raised,#252526);border:1px solid var(--mikedown-border,rgba(128,128,128,0.3));border-radius:var(--mikedown-radius,6px);box-shadow:0 6px 20px var(--mikedown-shadow,rgba(0,0,0,0.3));padding:4px;min-width:300px;max-height:400px;overflow-y:auto`;
+      dropdown.style.cssText = `position:fixed;top:${anchorRect.bottom}px;right:${Math.max(0, Math.min(window.innerWidth - anchorRect.right, window.innerWidth - 308))}px;z-index:1100;background:var(--mikedown-surface-raised,#252526);border:1px solid var(--mikedown-border,rgba(128,128,128,0.3));border-radius:var(--mikedown-radius,6px);box-shadow:0 6px 20px var(--mikedown-shadow,rgba(0,0,0,0.3));padding:4px;min-width:min(300px, calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:400px;overflow-y:auto`;
 
       const currentBody = getComputedStyle(root).getPropertyValue('--mikedown-font-family').trim();
       const currentHeading = getComputedStyle(root).getPropertyValue('--mikedown-heading-font-family').trim();
@@ -3963,21 +3979,21 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
     bar.innerHTML = `
       <div class="fr-row">
         <input data-fr="fr-find-input" type="text" placeholder="${a(l10n.t('Find…'))}" autocomplete="off" spellcheck="false" />
-        <button data-fr="fr-prev-btn" title="${a(l10n.t('Previous (Shift+Enter)'))}">↑</button>
-        <button data-fr="fr-next-btn" title="${a(l10n.t('Next (Enter)'))}">↓</button>
+        <button type="button" data-fr="fr-prev-btn" title="${a(l10n.t('Previous (Shift+Enter)'))}">↑</button>
+        <button type="button" data-fr="fr-next-btn" title="${a(l10n.t('Next (Enter)'))}">↓</button>
         <span data-fr="fr-match-count" class="fr-count"></span>
         <div class="fr-options">
           <label title="${a(l10n.t('Match Case'))}" aria-label="${a(l10n.t('Match Case'))}"><input type="checkbox" data-fr="fr-case" /><span title="${a(l10n.t('Match Case'))}">Aa</span></label>
           <label title="${a(l10n.t('Whole Word'))}" aria-label="${a(l10n.t('Whole Word'))}"><input type="checkbox" data-fr="fr-word" /><span title="${a(l10n.t('Whole Word'))}">|W|</span></label>
           <label title="${a(l10n.t('Use Regex'))}" aria-label="${a(l10n.t('Use Regex'))}"><input type="checkbox" data-fr="fr-regex" /><span title="${a(l10n.t('Use Regex'))}">.*</span></label>
         </div>
-        <button data-fr="fr-replace-toggle" title="${a(l10n.t('Toggle replace'))}">≡</button>
-        <button data-fr="fr-close-btn" title="${a(l10n.t('Close (Escape)'))}">✕</button>
+        <button type="button" data-fr="fr-replace-toggle" title="${a(l10n.t('Toggle replace'))}">≡</button>
+        <button type="button" data-fr="fr-close-btn" title="${a(l10n.t('Close (Escape)'))}">✕</button>
       </div>
       <div class="fr-row" data-fr="fr-replace-row" style="display:none">
         <input data-fr="fr-replace-input" type="text" placeholder="${a(l10n.t('Replace…'))}" autocomplete="off" spellcheck="false" />
-        <button data-fr="fr-replace-btn" class="fr-replace-btn">${a(l10n.t('Replace'))}</button>
-        <button data-fr="fr-replace-all-btn" class="fr-replace-all-btn">${a(l10n.t('Replace All'))}</button>
+        <button type="button" data-fr="fr-replace-btn" class="fr-replace-btn">${a(l10n.t('Replace'))}</button>
+        <button type="button" data-fr="fr-replace-all-btn" class="fr-replace-all-btn">${a(l10n.t('Replace All'))}</button>
       </div>
     `;
     root.appendChild(bar);
@@ -5391,8 +5407,8 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
   <label>${escapeMarkup(l10n.t('Path or URL'))}</label>
   <input data-img="src" type="text" placeholder="${escapeMarkup(l10n.t('./image.png or https://...'))}">
   <div class="popover-actions">
-    <button class="secondary" data-img="cancel">${escapeMarkup(l10n.t('Cancel'))}</button>
-    <button data-img="ok">${escapeMarkup(l10n.t('Update'))}</button>
+    <button type="button" class="secondary" data-img="cancel">${escapeMarkup(l10n.t('Cancel'))}</button>
+    <button type="button" data-img="ok">${escapeMarkup(l10n.t('Update'))}</button>
   </div>
   `;
   root.appendChild(imagePopover);
@@ -5425,7 +5441,7 @@ export function createMikeDownEditor(container: HTMLElement, options: MikeDownOp
       const rect = img.getBoundingClientRect();
       imagePopover.style.display = 'block';
       imagePopover.style.top = `${rect.bottom + 8}px`;
-      imagePopover.style.left = `${Math.min(rect.left, window.innerWidth - 300)}px`;
+      imagePopover.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 308))}px`;
     });
   }
 

@@ -300,6 +300,7 @@ function buildMiniRow(entry: ToolbarDropdownMiniRow): HTMLElement {
 
   for (const btn of entry.items) {
     const el = document.createElement('button');
+    el.type = 'button';
     el.className = 'tdd-mini-btn';
     el.setAttribute('role', 'menuitem');
     el.setAttribute('tabindex', '-1');

@@ -34,7 +34,8 @@
   border-radius: var(--mikedown-radius-lg, 8px);
   z-index: 200;
   box-shadow: 0 6px 20px rgba(0,0,0,0.25), 0 0 1px rgba(0,0,0,0.1);
-  min-width: 300px;
+  width: 300px;
+  max-width: calc(100vw - 16px);
   animation: mikedown-img-pop-in 0.1s ease-out;
 }
 

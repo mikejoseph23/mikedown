@@ -394,6 +394,7 @@ export function showTableToolbar(editor: Editor, tableEl: HTMLElement): void {
       return;
     }
     const el = document.createElement('button');
+    el.type = 'button';
     el.className = 'tt-btn';
     el.innerHTML = btn.label;
     el.setAttribute('aria-label', btn.title);

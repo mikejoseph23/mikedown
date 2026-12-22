@@ -253,8 +253,9 @@ export function showContextMenu(
 
   const vw = window.innerWidth, vh = window.innerHeight;
   const rect = menuEl.getBoundingClientRect();
-  const left = Math.min(x, vw - rect.width - 4);
-  const top = Math.min(y, vh - rect.height - 4);
+  // The opening animation starts scaled down; the layout size is the final one.
+  const left = Math.min(x, vw - Math.max(rect.width, menuEl.offsetWidth) - 4);
+  const top = Math.min(y, vh - Math.max(rect.height, menuEl.offsetHeight) - 4);
   menuEl.style.left = `${Math.max(4, left)}px`;
   menuEl.style.top = `${Math.max(4, top)}px`;
 }

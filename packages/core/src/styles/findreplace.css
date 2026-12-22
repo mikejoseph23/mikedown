@@ -13,7 +13,9 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 360px;
+  /* Never wider than the editor: in a narrow one the controls wrap instead. */
+  min-width: min(360px, 100% - 28px);
+  max-width: calc(100% - 28px);
   animation: mikedown-fr-slide-in 0.12s ease-out;
 }
 
@@ -24,12 +26,14 @@
 
 :is(.mikedown-root, .mikedown-portal) .fr-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
 }
 
 :is(.mikedown-root, .mikedown-portal) .mikedown-find-replace-bar input[type="text"] {
   flex: 1;
+  min-width: 100px;
   background: var(--mikedown-input-bg);
   color: var(--mikedown-text-ui);
   border: 1px solid var(--mikedown-input-border, transparent);
