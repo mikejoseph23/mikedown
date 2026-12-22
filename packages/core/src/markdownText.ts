@@ -40,6 +40,7 @@ import { escapeMarkdownRun } from './markdownEscape';
 interface SerializerState {
   text(text: string, escape?: boolean): void;
   write(content?: string): void;
+  out?: string;
   atBlockStart?: boolean;
   inTable?: boolean;
   mikedownAfterHardBreak?: boolean;
@@ -58,8 +59,10 @@ export const MarkdownText = Text.extend({
           const { html } = markdownOptions((this as any).editor);
           const startOfLine = state.atBlockStart === true || state.mikedownAfterHardBreak === true;
           state.mikedownAfterHardBreak = false;
+          // At the start of a line `out` still ends with the previous block.
+          const before = startOfLine ? '' : (state.out ?? '').slice((state.out ?? '').lastIndexOf('\n') + 1);
           state.text(
-            escapeMarkdownRun(node.text ?? '', { startOfLine, html, inTable: state.inTable === true }),
+            escapeMarkdownRun(node.text ?? '', { startOfLine, html, inTable: state.inTable === true, before }),
             false
           );
         },

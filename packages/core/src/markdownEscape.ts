@@ -17,6 +17,8 @@
  *   • escapes `|` inside table cells so a literal pipe can't split the row;
  *   • escapes `$` only where it would open inline math (`$x$`) or a display
  *     block (`$$` at line start), so prices like `$5` stay untouched;
+ *   • leaves a `*` with a space on both sides alone (`5 * 3`), except where it
+ *     would start a list item;
  *   • otherwise keeps prosemirror-markdown's escape set byte-for-byte, so no
  *     round-trip that worked before starts failing.
  *
@@ -43,6 +45,20 @@ const TABLE_CHECKBOX = /^\[[ xX]\](?![([])/;
 /** Named / decimal / hex character reference, e.g. `&amp;` `&#60;` `&#x3C;`. */
 const ENTITY = /^&(?:#[0-9]{1,7}|#[xX][0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});/;
 
+/** Nothing but whitespace and block markers (`- `, `> `, `1. `, `# `, `[^1]: `), after which `* ` starts a list. */
+const ONLY_BLOCK_MARKERS = /^\s*(?:(?:[-+*>]|\d{1,9}[.)]|#{1,6}|\[\^[^\]]+\]:)\s+|>)*$/;
+
+/**
+ * True when the `*` at `index` cannot be read as markup: a delimiter run with
+ * whitespace on both sides neither opens nor closes emphasis (CommonMark
+ * flanking rules), and other text before it on the line rules out a list item.
+ * `before` is what the output line already holds. At the edge of a run the
+ * neighbour is unknown, so it counts as unsafe.
+ */
+export function isLiteralAsterisk(line: string, index: number, before = ''): boolean {
+  return line[index - 1] === ' ' && line[index + 1] === ' ' && !ONLY_BLOCK_MARKERS.test(before + line.slice(0, index));
+}
+
 export interface MarkdownEscapeOptions {
   /** Apply the escapes that only matter at the start of a line (`- `, `> `, `# `, `1. `). */
   startOfLine?: boolean;
@@ -50,6 +66,8 @@ export interface MarkdownEscapeOptions {
   html?: boolean;
   /** Inside a GFM table cell — a bare `|` would end the cell. */
   inTable?: boolean;
+  /** What the output line holds before this text (nothing, when unknown). Applies to the run's first line. */
+  before?: string;
 }
 
 /** True when the `<` at `index` would be consumed as an autolink or raw HTML. */
@@ -77,8 +95,10 @@ export function escapeMarkdownText(line: string, opts: MarkdownEscapeOptions = {
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
     switch (ch) {
-      case '`':
       case '*':
+        out += isLiteralAsterisk(line, i, opts.before) ? ch : '\\*';
+        break;
+      case '`':
       case '\\':
       case '~':
       case '[':
@@ -135,6 +155,6 @@ export function escapeMarkdownText(line: string, opts: MarkdownEscapeOptions = {
 export function escapeMarkdownRun(text: string, opts: MarkdownEscapeOptions = {}): string {
   return text
     .split('\n')
-    .map((line, i) => escapeMarkdownText(line, { ...opts, startOfLine: i === 0 ? opts.startOfLine : true }))
+    .map((line, i) => escapeMarkdownText(line, i === 0 ? opts : { ...opts, startOfLine: true, before: '' }))
     .join('\n');
 }

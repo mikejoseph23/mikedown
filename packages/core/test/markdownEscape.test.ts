@@ -56,7 +56,8 @@ describe('escapeMarkdownText', () => {
   });
 
   it('keeps prosemirror-markdown\u2019s escape set for emphasis and link syntax', () => {
-    expect(escapeMarkdownText('5 * 3')).toBe('5 \\* 3');
+    expect(escapeMarkdownText('5*3')).toBe('5\\*3');
+    expect(escapeMarkdownText('5 * 3')).toBe('5 * 3');
     expect(escapeMarkdownText('a `b` c')).toBe('a \\`b\\` c');
     expect(escapeMarkdownText('[x]')).toBe('\\[x\\]');
     expect(escapeMarkdownText('~x~')).toBe('\\~x\\~');
